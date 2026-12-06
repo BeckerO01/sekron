@@ -12,6 +12,7 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="preload" as="image" href="assets/img/eventos/maio-amarelo.jpg">
   <link rel="stylesheet" href="css/style.css?v=20261206q">
+  <link rel="stylesheet" href="css/eventos.css?v=20261206a">
   <script>
     (function () {
       var root = document.documentElement;
@@ -105,7 +106,7 @@
               <span class="am-label">Ver os eventos</span>
               <span class="am-accent" data-chevrons aria-hidden="true"></span>
             </a>
-            <a href="/contato#vagas" class="btn btn--ghost btn--lg">Trabalhe conosco</a>
+            <a href="#natal" class="btn btn--ghost btn--lg xm-hero-link"><span aria-hidden="true">✦</span> Especial de Natal</a>
           </div>
         </div>
       </div>
@@ -115,68 +116,156 @@
       </div>
     </section>
 
-    <!-- ============ EVENTOS ============ -->
-    <section class="section block section--light ev" id="eventos">
+    <!-- ============ AGENDA (uma cor para cada ação) ============ -->
+    <section class="section block section--light evt-agenda" id="eventos">
       <div class="container">
         <div class="section-head">
           <span class="kicker" data-reveal>Nossas ações</span>
           <h2 class="h2" data-reveal>Momentos que fortalecem<br><span class="gold-text">a nossa família.</span></h2>
         </div>
+        <div class="evt-cal">
+          <a href="#outubro-rosa" class="evt-day evt-day--rosa" data-reveal>
+            <span class="evt-day-m">Out</span>
+            <strong>Outubro Rosa</strong>
+            <span>Prevenção ao câncer de mama e do colo do útero</span>
+            <em>2 edições</em>
+          </a>
+          <a href="#maio-amarelo" class="evt-day evt-day--amarelo" data-reveal>
+            <span class="evt-day-m">Mai</span>
+            <strong>Maio Amarelo</strong>
+            <span>Atenção e cuidado com a vida no trânsito</span>
+            <em>1 edição</em>
+          </a>
+          <a href="#natal" class="evt-day evt-day--natal" data-reveal>
+            <span class="evt-day-m">Dez</span>
+            <strong>Natal Sekron</strong>
+            <span>Especial de fim de ano com a equipe</span>
+            <em>Especial</em>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ OUTUBRO ROSA ============ -->
+    <section class="section block evt evt--rosa" id="outubro-rosa">
+      <div class="evt-deco" aria-hidden="true">
+        <svg class="evt-ribbon" viewBox="0 0 100 130" aria-hidden="true"><path d="M36 122 L62 54 C70 32 64 12 50 12 C36 12 30 32 38 54 L64 122"/></svg>
+        <span class="evt-blob"></span><span class="evt-blob evt-blob--2"></span>
+      </div>
+      <div class="container">
+        <header class="evt-head">
+          <svg class="evt-ribbon" viewBox="0 0 100 130" aria-hidden="true"><path d="M36 122 L62 54 C70 32 64 12 50 12 C36 12 30 32 38 54 L64 122"/></svg>
+          <div>
+            <span class="kicker" data-reveal>Outubro · Conscientização</span>
+            <h2 class="h2" data-reveal>Outubro <span class="evt-accent">Rosa.</span></h2>
+            <p data-reveal>Um mês para falar de prevenção, cuidado e força, junto das nossas colaboradoras.</p>
+          </div>
+        </header>
 
         <div class="ev-list">
-          <!-- 01 -->
           <article class="ev-row">
             <div class="ev-media" data-reveal>
               <span class="ev-index" aria-hidden="true">01</span>
               <div class="ev-img" data-zoom><img src="assets/img/eventos/outubro-rosa-2-edicao.jpg" alt="Colaboradoras da Sekron reunidas, vestidas de rosa, no Outubro Rosa 2022" loading="lazy"></div>
             </div>
             <div class="ev-copy">
-              <div class="ev-meta" data-reveal><span class="ev-chip ev-chip--rosa">Outubro Rosa</span><span class="ev-chip">2.ª edição · 22/10/2022</span></div>
+              <div class="ev-meta" data-reveal><span class="ev-chip ev-chip--rosa">2.ª edição</span><span class="ev-chip">22/10/2022</span></div>
               <h3 data-reveal>O que desafia, te transforma.</h3>
               <p data-reveal>Na segunda edição, realizada na nossa filial do Hauer, convidamos representantes da área da saúde mental para falar sobre os aspectos psicológicos enfrentados durante a doença e sobre a importância das nossas colaboradoras no bem-estar social.</p>
               <p data-reveal>Com coffee break, bingo com brindes e mimos, reunimos as nossas guerreiras da portaria, do administrativo e do monitoramento em um momento de descontração e troca de vivências.</p>
             </div>
           </article>
 
-          <!-- 02 -->
           <article class="ev-row">
             <div class="ev-media" data-reveal>
               <span class="ev-index" aria-hidden="true">02</span>
               <div class="ev-img" data-zoom><img src="assets/img/eventos/outubro-rosa-1-edicao.jpg" alt="Bolo rosa com topo Outubro Rosa Cuide-se no evento da Sekron" loading="lazy"></div>
             </div>
             <div class="ev-copy">
-              <div class="ev-meta" data-reveal><span class="ev-chip ev-chip--rosa">Outubro Rosa</span><span class="ev-chip">1.ª edição · 16/10/2021</span></div>
+              <div class="ev-meta" data-reveal><span class="ev-chip ev-chip--rosa">1.ª edição</span><span class="ev-chip">16/10/2021</span></div>
               <h3 data-reveal>Um toque de amor.</h3>
               <p data-reveal>A primeira edição do nosso Outubro Rosa, mês da conscientização sobre o câncer de mama e do colo do útero, reuniu as colaboradoras do facilities em um coffee break com troca de experiências e informações sobre prevenção, mediado pela nossa equipe de D.H.O.</p>
               <p data-reveal>Uma oportunidade de conhecer melhor a nossa equipe e criar um momento de descontração e partilha.</p>
             </div>
           </article>
+        </div>
+      </div>
+    </section>
 
-          <!-- 03 -->
+    <!-- ============ MAIO AMARELO ============ -->
+    <section class="section block evt evt--amarelo" id="maio-amarelo">
+      <div class="evt-hazard" aria-hidden="true"></div>
+      <div class="evt-road" aria-hidden="true"></div>
+      <div class="container">
+        <header class="evt-head">
+          <svg class="evt-ribbon" viewBox="0 0 100 130" aria-hidden="true"><path d="M36 122 L62 54 C70 32 64 12 50 12 C36 12 30 32 38 54 L64 122"/></svg>
+          <div>
+            <span class="kicker" data-reveal>Maio · Trânsito</span>
+            <h2 class="h2" data-reveal>Maio <span class="evt-accent">Amarelo.</span></h2>
+            <p data-reveal>Quem passa o dia nas ruas, em rondas e atendimentos, merece atenção redobrada.</p>
+          </div>
+        </header>
+
+        <div class="ev-list">
           <article class="ev-row">
             <div class="ev-media" data-reveal>
               <span class="ev-index" aria-hidden="true">03</span>
               <div class="ev-img" data-zoom><img src="assets/img/eventos/maio-amarelo.jpg" alt="Equipes Delta e Alfa da Sekron em frente à sede" loading="lazy"></div>
             </div>
             <div class="ev-copy">
-              <div class="ev-meta" data-reveal><span class="ev-chip ev-chip--amarelo">Maio Amarelo</span><span class="ev-chip">1.ª edição</span></div>
+              <div class="ev-meta" data-reveal><span class="ev-chip ev-chip--amarelo">1.ª edição</span><span class="ev-chip">Equipes Delta e Alfa</span></div>
               <h3 data-reveal>No trânsito, o sentido é a vida.</h3>
               <p data-reveal>Com foco em prevenção e conscientização, promovemos um encontro com as nossas equipes Delta e Alfa, trazendo informações e incentivo ao autocuidado no trânsito.</p>
             </div>
           </article>
+        </div>
+      </div>
+      <div class="evt-hazard evt-hazard--bottom" aria-hidden="true"></div>
+    </section>
 
-          <!-- 04 -->
-          <article class="ev-row">
-            <div class="ev-media" data-reveal>
-              <span class="ev-index" aria-hidden="true">04</span>
-              <div class="ev-img" data-zoom><img src="assets/img/eventos/natal.jpg" alt="Papai e Mamãe Noel ao lado das viaturas da Sekron" loading="lazy"></div>
+    <!-- ============ ESPECIAL DE NATAL ============ -->
+    <section class="section block evt evt--natal" id="natal">
+      <canvas class="xm-snow" aria-hidden="true"></canvas>
+      <div class="xm-lights" aria-hidden="true"></div>
+      <div class="xm-balls" aria-hidden="true">
+        <span class="xm-ball xm-ball--1"></span><span class="xm-ball xm-ball--2"></span><span class="xm-ball xm-ball--3"></span>
+      </div>
+      <div class="container">
+        <header class="evt-head evt-head--center">
+          <div>
+            <span class="kicker" data-reveal><span class="xm-star" aria-hidden="true">✦</span> Especial de Natal <span class="xm-star" aria-hidden="true">✦</span></span>
+            <h2 class="h2" data-reveal>Boas festas da<br><span class="evt-accent">família Sekron.</span></h2>
+            <p data-reveal>O ano termina do jeito que a gente gosta: com a equipe reunida e um obrigado a cada um que cuidou de tantas famílias ao longo do ano.</p>
+          </div>
+        </header>
+
+        <div class="xm-count" id="xmCount" data-reveal aria-live="polite">
+          <p class="xm-count-label">Faltam para o Natal</p>
+          <div class="xm-count-grid">
+            <div><strong data-xm="d">--</strong><span>dias</span></div>
+            <div><strong data-xm="h">--</strong><span>horas</span></div>
+            <div><strong data-xm="m">--</strong><span>min</span></div>
+            <div><strong data-xm="s">--</strong><span>seg</span></div>
+          </div>
+        </div>
+
+        <div class="xm-feature">
+          <figure class="xm-photo" data-reveal>
+            <span class="xm-tape" aria-hidden="true"></span>
+            <div class="ev-img" data-zoom><img src="assets/img/eventos/natal.jpg" alt="Papai e Mamãe Noel ao lado das viaturas da Sekron" loading="lazy"></div>
+            <figcaption>Papai e Mamãe Noel com a frota Sekron</figcaption>
+          </figure>
+          <div class="xm-copy">
+            <div class="ev-meta" data-reveal><span class="ev-chip ev-chip--natal">Natal Sekron</span><span class="ev-chip">1.ª edição</span></div>
+            <h3 data-reveal>Natal Sekron.</h3>
+            <p data-reveal>Papai e Mamãe Noel ao lado da frota Sekron para celebrar o fim do ano com a nossa equipe.</p>
+            <div class="xm-card" data-reveal>
+              <span class="xm-bow" aria-hidden="true"></span>
+              <p class="xm-card-h">Nossa mensagem</p>
+              <p>A todos os colaboradores, clientes e parceiros: obrigado pela confiança em mais um ano. Que o seu Natal seja de paz e o novo ano, de muita segurança para quem você ama.</p>
+              <p class="xm-sign">Grupo Sekron</p>
             </div>
-            <div class="ev-copy">
-              <div class="ev-meta" data-reveal><span class="ev-chip ev-chip--natal">Natal</span><span class="ev-chip">1.ª edição</span></div>
-              <h3 data-reveal>Natal Sekron.</h3>
-              <p data-reveal>Papai e Mamãe Noel ao lado da frota Sekron para celebrar o fim do ano com a nossa equipe.</p>
-            </div>
-          </article>
+          </div>
         </div>
       </div>
     </section>
@@ -334,5 +423,6 @@
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
   <script src="js/edges-shader.js?v=20261206q"></script>
   <script src="js/main.js?v=20261206q"></script>
+  <script src="js/eventos.js?v=20261206a"></script>
 </body>
 </html>
