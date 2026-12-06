@@ -1,4 +1,4 @@
-/* Página Eventos: pisca-pisca, neve e contagem para o Natal */
+/* Página Eventos: pisca-pisca e neve do especial de Natal */
 (function () {
   var section = document.getElementById('natal');
   if (!section) return;
@@ -23,28 +23,6 @@
   }
   buildLights();
   var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(buildLights, 200); });
-
-  // Contagem regressiva até 25/12 (no dia 25 e até o fim do ano, mostra boas festas)
-  var box = document.getElementById('xmCount');
-  if (box) {
-    var label = box.querySelector('.xm-count-label');
-    var f = {}; ['d', 'h', 'm', 's'].forEach(function (k) { f[k] = box.querySelector('[data-xm="' + k + '"]'); });
-    var pad = function (n) { return n < 10 ? '0' + n : '' + n; };
-    var tick = function () {
-      var now = new Date(), y = now.getFullYear();
-      if (now.getMonth() === 11 && now.getDate() >= 25) {
-        box.classList.add('is-day');
-        label.textContent = now.getDate() === 25 ? 'Feliz Natal! 🎄' : 'Boas festas e feliz ' + (y + 1) + '!';
-        return;
-      }
-      var diff = Math.max(0, new Date(y, 11, 25) - now) / 1000;
-      f.d.textContent = Math.floor(diff / 86400);
-      f.h.textContent = pad(Math.floor(diff % 86400 / 3600));
-      f.m.textContent = pad(Math.floor(diff % 3600 / 60));
-      f.s.textContent = pad(Math.floor(diff % 60));
-    };
-    tick(); setInterval(tick, 1000);
-  }
 
   // Neve: só anima com a seção visível
   var cv = section.querySelector('.xm-snow');
