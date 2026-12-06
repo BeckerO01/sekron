@@ -2,7 +2,7 @@
 
 Site institucional do **Grupo Sekron**, de segurança patrimonial, portaria e eventos.
 
-No ar em: https://sekron.pedroprendim.com
+No ar em: https://gruposekron.pedroprendim.com (versão com hero novo). A versão com cartões 3D, em https://sekron.pedroprendim.com, está na branch `main`.
 
 ## Páginas
 
@@ -10,7 +10,7 @@ No ar em: https://sekron.pedroprendim.com
 | --- | --- |
 | `index.html` | Home |
 | `quem-somos.html` | Quem somos |
-| `servicos.html` | Serviços (cartões 3D com rolagem) |
+| `servicos.html` | Serviços |
 | `eventos.html` | Eventos |
 | `contato.html` | Contato |
 | `404.html` | Página não encontrada |
@@ -26,8 +26,8 @@ No ar em: https://sekron.pedroprendim.com
 
 ```
 assets/   imagens e logo
-css/      style.css (todo o estilo do site)
-js/       main.js (animações e interações), morph-card.js, edges-shader.js
+css/      style.css (estilo geral), hero.css (hero da home)
+js/       main.js (animações e interações), hero.js (hero da home)
 ```
 
 ## Rodando localmente

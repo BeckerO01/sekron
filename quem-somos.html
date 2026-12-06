@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="preload" as="image" href="assets/img/quem-somos-img.png">
-  <link rel="stylesheet" href="css/style.css?v=20261206q">
+  <link rel="stylesheet" href="css/style.css?v=20261125b">
   <script>
     (function () {
       var root = document.documentElement;
@@ -85,14 +85,14 @@
 
   <main>
     <!-- ============ TOPO DA PÁGINA ============ -->
-    <section class="hero hero--stage hero--photo" id="topo" data-edges>
-      <div class="hero-veil" aria-hidden="true"></div>
+    <section class="hero hero--page" id="topo">
       <div class="container hero-inner">
         <div class="hero-copy">
-          <p class="hero-eyebrow" data-hero><span class="eyebrow-line"></span>Quem somos<span class="eyebrow-line"></span></p>
+          <p class="hero-eyebrow" data-hero><span class="eyebrow-line"></span>Quem somos</p>
 
           <h1 class="hero-title" id="heroTitle">
-            <span class="line"><span class="w">23 anos protegendo</span></span>
+            <span class="line"><span class="w">23 anos</span></span>
+            <span class="line"><span class="w">protegendo</span></span>
             <span class="line"><span class="w">o que é <span class="gold-text">seu.</span></span></span>
           </h1>
 
@@ -101,9 +101,9 @@
           </p>
 
           <div class="hero-ctas" data-hero>
-            <a href="https://wa.me/554198750995" class="am-btn" target="_blank" rel="noopener">
-              <span class="am-label">Fale com a gente</span>
-              <span class="am-accent" data-chevrons aria-hidden="true"></span>
+            <a href="https://wa.me/554198750995" class="btn btn--gold btn--lg" target="_blank" rel="noopener">
+              Fale com a gente
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
             </a>
             <a href="#dna" class="btn btn--ghost btn--lg">Nosso D.N.A.</a>
           </div>
@@ -112,6 +112,13 @@
 
       <div class="hero-media" id="heroMedia">
         <img src="assets/img/quem-somos-img.png" alt="Sede do Grupo Sekron com viaturas e motos da equipe" fetchpriority="high" width="826" height="826">
+        <div class="hero-card" id="heroCard">
+          <div class="qs-card-num">23</div>
+          <div>
+            <strong>anos de história</strong>
+            <span>Curitiba e região</span>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -264,103 +271,70 @@
   </main>
 
   <!-- ============ FOOTER ============ -->
-  <footer class="footer block wf">
-    <div class="container wf-top">
-      <div class="wf-brand">
-        <a href="/" class="wf-name" aria-label="Grupo Sekron, página inicial">
-          <img src="assets/img/logo.png" alt="" width="44" height="44" loading="lazy"><span>Grupo Sekron</span>
+  <footer class="footer block">
+    <!-- Colunas -->
+    <div class="container f-main">
+      <div class="f-brand">
+        <a href="/" class="f-logo" aria-label="Grupo Sekron, página inicial">
+          <img src="assets/img/logo.png" alt="Grupo Sekron" width="72" height="72" loading="lazy">
+          <span>GRUPO<strong>SEKRON</strong></span>
         </a>
         <p>Há 23 anos, nossa família cuidando da sua. Segurança patrimonial, portaria, monitoramento e limpeza para empresas e condomínios de Curitiba e região.</p>
-        <p class="wf-status"><span class="wf-dot" aria-hidden="true"></span>Central 24h online agora</p>
         <div class="socials">
           <a href="https://www.instagram.com/gruposekronseg/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6" fill="currentColor"/></svg></a>
           <a href="https://www.facebook.com/gruposekron" target="_blank" rel="noopener" aria-label="Facebook"><svg viewBox="0 0 24 24"><path d="M14 8h3V4h-3a4 4 0 0 0-4 4v3H7v4h3v6h4v-6h3l1-4h-4V8z"/></svg></a>
           <a href="https://www.linkedin.com/company/69454421/" target="_blank" rel="noopener" aria-label="LinkedIn"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 10v7M8 7v.01M12 17v-4a2 2 0 0 1 4 0v4M12 10v7"/></svg></a>
         </div>
       </div>
-      <!-- computador: colunas abertas -->
-      <nav class="wf-cols" aria-label="Rodapé">
-        <div>
-          <p class="wf-h">Navegação</p>
-          <ul>
-            <li><a href="/">Home</a></li>
-            <li><a href="/quem-somos">Quem Somos</a></li>
-            <li><a href="/servicos">Serviços</a></li>
-            <li><a href="/eventos">Eventos</a></li>
-            <li><a href="/contato">Contato</a></li>
-            <li><a href="/contato#vagas">Trabalhe conosco</a></li>
-            <li><a href="https://app.gruposekron.com/" target="_blank" rel="noopener">Área do cliente ↗</a></li>
-          </ul>
-        </div>
-        <div>
-          <p class="wf-h">Serviços</p>
-          <ul>
-            <li><a href="/servicos/portaria-remota">Portaria remota</a></li>
-            <li><a href="/servicos/identificacao-facial">Identificação facial</a></li>
-            <li><a href="/servicos/monitoramento-24-horas">Monitoramento 24h</a></li>
-            <li><a href="/servicos/vigilancia-armada">Vigilância armada</a></li>
-            <li><a href="/servicos/portaria">Portaria 24h</a></li>
-            <li><a href="/servicos/vigia-ronda">Vigia e ronda</a></li>
-            <li><a href="/servicos/software-condominial">Software condominial</a></li>
-            <li><a href="/servicos/limpeza-e-conservacao">Limpeza e conservação</a></li>
-          </ul>
-        </div>
-        <div>
-          <p class="wf-h">Contato</p>
-          <ul>
-            <li><a href="tel:+554133441642">(41) 3344-1642</a></li>
-            <li><a href="https://wa.me/554198750995" target="_blank" rel="noopener">WhatsApp (41) 99875-0995</a></li>
-            <li><a href="https://www.google.com/maps/search/?api=1&amp;query=Rua%20Vicente%20Costa%2055%20Alto%20Boqueir%C3%A3o%20Curitiba%20PR" target="_blank" rel="noopener">Boqueirão · Rua Vicente Costa, 55</a></li>
-            <li><a href="https://www.google.com/maps/search/?api=1&amp;query=Rua%20Oliveira%20Viana%20932%20Hauer%20Curitiba%20PR" target="_blank" rel="noopener">Hauer · Rua Oliveira Viana, 932</a></li>
-          </ul>
-        </div>
+
+      <nav class="f-col" aria-label="Navegação do rodapé">
+        <h4>Navegação</h4>
+        <a href="/">Home</a>
+        <a href="/quem-somos">Quem Somos</a>
+        <a href="/servicos">Serviços</a>
+        <a href="/eventos">Eventos</a>
+        <a href="/contato">Contato</a>
+        <a href="/contato#vagas">Trabalhe conosco</a>
+        <a href="https://app.gruposekron.com/" target="_blank" rel="noopener">Área do cliente <span class="f-ext">↗</span></a>
       </nav>
-      <!-- celular: cada coluna fica dobrada; toque no título para abrir -->
-      <nav class="wf-fold" aria-label="Rodapé">
-        <details>
-          <summary><span class="wf-h">Navegação</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary>
-          <ul>
-            <li><a href="/">Home</a></li>
-            <li><a href="/quem-somos">Quem Somos</a></li>
-            <li><a href="/servicos">Serviços</a></li>
-            <li><a href="/eventos">Eventos</a></li>
-            <li><a href="/contato">Contato</a></li>
-            <li><a href="/contato#vagas">Trabalhe conosco</a></li>
-            <li><a href="https://app.gruposekron.com/" target="_blank" rel="noopener">Área do cliente ↗</a></li>
-          </ul>
-        </details>
-        <details>
-          <summary><span class="wf-h">Serviços</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary>
-          <ul>
-            <li><a href="/servicos/portaria-remota">Portaria remota</a></li>
-            <li><a href="/servicos/identificacao-facial">Identificação facial</a></li>
-            <li><a href="/servicos/monitoramento-24-horas">Monitoramento 24h</a></li>
-            <li><a href="/servicos/vigilancia-armada">Vigilância armada</a></li>
-            <li><a href="/servicos/portaria">Portaria 24h</a></li>
-            <li><a href="/servicos/vigia-ronda">Vigia e ronda</a></li>
-            <li><a href="/servicos/software-condominial">Software condominial</a></li>
-            <li><a href="/servicos/limpeza-e-conservacao">Limpeza e conservação</a></li>
-          </ul>
-        </details>
-        <details>
-          <summary><span class="wf-h">Contato</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary>
-          <ul>
-            <li><a href="tel:+554133441642">(41) 3344-1642</a></li>
-            <li><a href="https://wa.me/554198750995" target="_blank" rel="noopener">WhatsApp (41) 99875-0995</a></li>
-            <li><a href="https://www.google.com/maps/search/?api=1&amp;query=Rua%20Vicente%20Costa%2055%20Alto%20Boqueir%C3%A3o%20Curitiba%20PR" target="_blank" rel="noopener">Boqueirão · Rua Vicente Costa, 55</a></li>
-            <li><a href="https://www.google.com/maps/search/?api=1&amp;query=Rua%20Oliveira%20Viana%20932%20Hauer%20Curitiba%20PR" target="_blank" rel="noopener">Hauer · Rua Oliveira Viana, 932</a></li>
-          </ul>
-        </details>
+
+      <nav class="f-col" aria-label="Serviços">
+        <h4>Serviços</h4>
+        <a href="/servicos/portaria-remota">Portaria remota</a>
+        <a href="/servicos/identificacao-facial">Identificação facial</a>
+        <a href="/servicos/monitoramento-24-horas">Monitoramento 24h</a>
+        <a href="/servicos/vigilancia-armada">Vigilância armada</a>
+        <a href="/servicos/portaria">Portaria 24h</a>
+        <a href="/servicos/vigia-ronda">Vigia e ronda</a>
+        <a href="/servicos/software-condominial">Software condominial</a>
+        <a href="/servicos/limpeza-e-conservacao">Limpeza e conservação</a>
       </nav>
+
+      <div class="f-col f-contact">
+        <h4>Contato</h4>
+        <span class="f-label">Telefone</span>
+        <a href="tel:+554133441642" class="f-big">(41) 3344-1642</a>
+        <span class="f-label">WhatsApp</span>
+        <a href="https://wa.me/554198750995" target="_blank" rel="noopener" class="f-big">(41) 99875-0995</a>
+        <span class="f-status"><span class="live-dot"></span>Central 24h online agora</span>
+        <span class="f-label f-label--gap">Bases</span>
+        <a href="https://www.google.com/maps/search/?api=1&amp;query=Rua%20Vicente%20Costa%2055%20Alto%20Boqueir%C3%A3o%20Curitiba%20PR" target="_blank" rel="noopener" class="f-addr"><strong>Boqueirão</strong>Rua Vicente Costa, 55</a>
+        <a href="https://www.google.com/maps/search/?api=1&amp;query=Rua%20Oliveira%20Viana%20932%20Hauer%20Curitiba%20PR" target="_blank" rel="noopener" class="f-addr"><strong>Hauer</strong>Rua Oliveira Viana, 932</a>
+      </div>
     </div>
 
-    <div class="container wf-bottom">
-      <p class="wf-copy">© <span id="year">2026</span> Grupo Sekron</p>
-      <a href="#">Política de Privacidade</a>
-      <a href="#">Termos de Serviço</a>
+    <div class="container footer-bottom">
+      <span>© <span id="year">2026</span> Grupo Sekron. Todos os direitos reservados.</span>
+      <span class="f-legal"><a href="#">Política de Privacidade</a><a href="#">Termos de Serviço</a></span>
       <button type="button" class="f-top" id="toTop">Voltar ao topo <span aria-hidden="true">↑</span></button>
     </div>
 
+    <!-- Espaço onde o brilho dourado "pousa" no fim da página; a marca aparece recortada contra a luz -->
+    <div class="f-glow-space" aria-hidden="true">
+      <div class="f-wordmark">SEKRON</div>
+    </div>
+    <!-- Brilho preso ao rodapé da tela; sobe conforme a rolagem chega ao fim (desenhado pelo main.js) -->
+    <div class="f-glow" id="fGlow" aria-hidden="true"></div>
   </footer>
 
   <a href="https://wa.me/554198750995" class="wa-float" target="_blank" rel="noopener" aria-label="Falar no WhatsApp">
@@ -370,7 +344,6 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
-  <script src="js/edges-shader.js?v=20261206q"></script>
-  <script src="js/main.js?v=20261206q"></script>
+  <script src="js/main.js?v=20261125b"></script>
 </body>
 </html>

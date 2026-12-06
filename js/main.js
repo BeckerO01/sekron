@@ -7,8 +7,6 @@
   const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const hasGsap = !!window.gsap;
   if (hasGsap && window.ScrollTrigger) gsap.registerPlugin(ScrollTrigger);
-  // animações com lista vazia (páginas sem foto no topo, por exemplo) são normais aqui: sem aviso no console
-  if (hasGsap) gsap.config({ nullTargetWarn: false });
 
   /* ---------- Rolagem suave (Lenis), como no site de referência ---------- */
   let lenis = null;
@@ -25,40 +23,13 @@
   const year = $("#year");
   if (year) year.textContent = new Date().getFullYear();
 
-  /* ---------- Depoimentos: parede 3D com 4 colunas ----------
-     Cada coluna mostra todos os depoimentos, começando num ponto diferente da lista, repetidos 3 vezes para a volta
-     não ter emenda. O leitor de tela lê só a primeira volta da primeira coluna. */
-  const t3d = $("#t3d");
-  if (t3d) {
-    const list = $(".t3d-list", t3d), plane = $(".t3d-plane", t3d);
-    const cards = Array.from(list.children);
-    const COLS = innerWidth > 860 ? 7 : 4, REPEAT = 3, n = cards.length;
-    for (let c = 0; c < COLS; c++) {
-      const start = Math.floor((c * n) / COLS);
-      const order = [...cards.slice(start), ...cards.slice(0, start)];
-      const col = document.createElement("div");
-      col.className = "t3d-col";
-      if (c % 2) col.dataset.reverse = "";
-      if (c > 0) col.setAttribute("aria-hidden", "true");
-      for (let r = 0; r < REPEAT; r++) {
-        const g = document.createElement("div");
-        g.className = "t3d-group";
-        if (r > 0) g.setAttribute("aria-hidden", "true");
-        order.forEach((card) => g.appendChild(card.cloneNode(true)));
-        col.appendChild(g);
-      }
-      plane.appendChild(col);
-    }
-    list.remove();
-    // foto que não carrega vira a inicial do nome
-    $$("figcaption img", t3d).forEach((img) => img.addEventListener("error", () => {
-      const s = document.createElement("span");
-      s.className = "t3d-initial";
-      s.textContent = (img.parentElement.textContent.trim()[0] || "").toUpperCase();
-      img.replaceWith(s);
-    }, { once: true }));
-    t3d.classList.add("is-ready");
-  }
+  /* ---------- Depoimentos: duplica os cards para o loop infinito ---------- */
+  const tTrack = $("#tTrack");
+  if (tTrack) Array.from(tTrack.children).forEach((c) => {
+    const clone = c.cloneNode(true);
+    clone.setAttribute("aria-hidden", "true");
+    tTrack.appendChild(clone);
+  });
 
   /* ---------- Rodapé: voltar ao topo ---------- */
   const toTop = $("#toTop");
@@ -129,31 +100,10 @@
     });
   });
 
-  /* ---------- Serviços: no computador, rolagem lateral presa à rolagem da página;
-     no celular (ou sem GSAP, ou com "reduzir movimento"), carrossel automático em loop, com seta ---------- */
-  const HS_SCROLL = hasGsap && !!window.ScrollTrigger && !reduceMotion && matchMedia("(min-width: 861px)").matches;
+  /* ---------- Serviços: carrossel automático em loop, com seta ---------- */
   (() => {
     const viewport = $("#hsViewport"), track = $("#hsTrack"), bar = $("#hsBar");
     if (!viewport || !track) return;
-    // No computador a rolagem é que leva os painéis para o lado (montado mais abaixo, junto do GSAP)
-    if (HS_SCROLL) return;
-    // No celular: deslizar nativo do próprio aparelho (o cartão acompanha o dedo e encaixa), sem troca automática,
-    // para não brigar com a rolagem da página. A barrinha mostra quanto já foi visto.
-    if (matchMedia("(max-width: 860px)").matches) {
-      viewport.classList.add("hs-native");
-      const upd = () => {
-        const max = track.scrollWidth - track.clientWidth;
-        if (bar) bar.style.transform = `scaleX(${max > 0 ? Math.min(1, track.scrollLeft / max) : 0})`;
-      };
-      track.addEventListener("scroll", upd, { passive: true });
-      upd();
-      $$("[data-hs-next]").forEach((b) => b.addEventListener("click", () => {
-        const w = track.firstElementChild.getBoundingClientRect().width;
-        const atEnd = track.scrollLeft >= track.scrollWidth - track.clientWidth - 4;
-        track.scrollTo({ left: atEnd ? 0 : track.scrollLeft + w, behavior: reduceMotion ? "auto" : "smooth" });
-      }));
-      return;
-    }
     const DELAY = 4500;
     let busy = false, timer = null, paused = false, visible = false;
 
@@ -197,7 +147,7 @@
       reduceMotion ? done() : track.addEventListener("transitionend", done, { once: true });
     }
 
-    $("#hsNext")?.addEventListener("click", next);
+    $("#hsNext").addEventListener("click", next);
     $$("[data-hs-next]").forEach((b) => b.addEventListener("click", next));
 
     // Pausa com o mouse em cima, fora da tela ou com a aba escondida
@@ -278,28 +228,6 @@
       $("#ctDone").hidden = false;
     });
     ctForm.addEventListener("input", (e) => { const fld = e.target.closest(".ct-field"); if (fld) fld.classList.remove("is-invalid"); });
-  }
-
-  /* ---------- Botão Anti-Metal: chevrons de pontinhos animados (adaptado do componente React) ---------- */
-  const CHEV_DOTS = [[2, 2, 0], [5, 5, .05], [8, 8, .1], [5, 11, .15], [2, 14, .2], [6, 2, .05], [9, 5, .1], [12, 8, .15], [9, 11, .2], [6, 14, .25]];
-  const chevron = (index) => `<svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true" focusable="false"><g fill="#0f0f0f">${
-    CHEV_DOTS.map(([x, y, d]) => `<circle class="am-dot" cx="${x}" cy="${y}" r="1" style="animation-delay:${(index * 0.12 + d).toFixed(2)}s"/>`).join("")}</g></svg>`;
-  $$("[data-chevrons]").forEach((el) => { el.innerHTML = [0, 1, 2, 3, 4].map(chevron).join(""); });
-
-  /* ---------- Home: cartões que inclinam em 3D seguindo o mouse (como no inkgames) ---------- */
-  if (matchMedia("(hover: hover)").matches && !reduceMotion) {
-    $$(".tcard").forEach((card) => {
-      const inner = $(".tcard-inner", card);
-      card.addEventListener("pointermove", (e) => {
-        const r = card.getBoundingClientRect();
-        const x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height;
-        inner.style.transition = "transform .15s ease-out";
-        inner.style.transform = `rotateY(${(x - 0.5) * 14}deg) rotateX(${(0.5 - y) * 14}deg) translateZ(10px)`;
-        inner.style.setProperty("--gx", `${x * 100}%`);
-        inner.style.setProperty("--gy", `${y * 100}%`);
-      });
-      card.addEventListener("pointerleave", () => { inner.style.transition = ""; inner.style.transform = ""; });
-    });
   }
 
   /* ---------- Counters ---------- */
@@ -403,6 +331,13 @@
      HERO INTRO
      ========================================================= */
   function heroIntro() {
+    // Home: hero "Ronda" tem entrada própria (js/hero.js)
+    if (window.SekronHero) {
+      gsap.set(header, { visibility: "visible" });
+      gsap.from(header, { y: -20, opacity: 0, duration: 1, ease: "expo.out" });
+      window.SekronHero.intro();
+      return;
+    }
     const words = $$(".hero-title .w");
     const items = $$("[data-hero]");
     // listas (e não seletores): páginas sem foto no topo, como Contato, não geram avisos
@@ -414,20 +349,11 @@
     gsap.set(mediaImg, { scale: 1.15 });
     gsap.set(card, { opacity: 0, y: 20 });
 
-    // Home: a luz das bordas acende e a frase sobe palavra por palavra, saindo de um leve desfoque
-    $(".hero--glow")?.classList.add("is-lit");
-    const stage = $(".hero--stage");
-    if (stage) {
-      stage.classList.add("is-lit");
-      gsap.set(words, { filter: "blur(10px)" });
-      gsap.fromTo($$(".eyebrow-line", stage), { scaleX: 0 }, { scaleX: 1, duration: 1.2, ease: "expo.out", delay: 0.5 });
-    }
-
     gsap.timeline({ defaults: { ease: "expo.out" } })
       .from(header, { y: -20, opacity: 0, duration: 1 }, 0)
       .to(media, { clipPath: "inset(0 0 0 0%)", duration: 1.4, ease: "expo.inOut" }, 0)
       .to(mediaImg, { scale: 1, duration: 2 }, 0.2)
-      .to(words, { yPercent: 0, filter: "blur(0px)", duration: 1.3, stagger: 0.12, clearProps: "filter" }, 0.25)
+      .to(words, { yPercent: 0, duration: 1.2, stagger: 0.1 }, 0.25)
       .to(items, { y: 0, opacity: 1, duration: 1, stagger: 0.1 }, 0.5)
       .to(card, { opacity: 1, y: 0, duration: 1 }, 1.1)
       .add(() => $$(".hero [data-count]").forEach((el) => runCounter(el)), 1.1)
@@ -479,8 +405,7 @@
     const P0 = -1, P1 = n - 1 + 0.3;         // p = -1: só o título; p = i: cartão i em foco
     const toProg = (p) => (p - P0) / (P1 - P0);
     const stops = [0];                       // paradas: título, e frente/verso de cada cartão
-    const flip = !d3.classList.contains("d3--mc");   // cartões de serviço (que abrem no hover) não viram
-    for (let i = 0; i < n; i++) { if (flip) stops.push(toProg(i - 0.25), toProg(i + 0.25)); else stops.push(toProg(i)); }
+    for (let i = 0; i < n; i++) stops.push(toProg(i - 0.25), toProg(i + 0.25));
     const ease = (x) => (x <= 0 ? 0 : x >= 1 ? 1 : x * x * (3 - 2 * x));
     const clamp01 = (x) => Math.max(0, Math.min(1, x));
     let active = -1;
@@ -505,7 +430,7 @@
         card.style.opacity = o;
         card.style.visibility = o < 0.01 ? "hidden" : "visible";
         card.style.transform = `translate(-50%, -50%) translate3d(${side * spread}px, ${side * -12}px, ${z}px) rotateY(${-side * 10}deg)`;
-        if (flip) inners[i].style.transform = `rotateY(${ease((t + 0.12) / 0.24) * 180}deg)`;  // vira no meio da parada
+        inners[i].style.transform = `rotateY(${ease((t + 0.12) / 0.24) * 180}deg)`;  // vira no meio da parada
         card.style.pointerEvents = Math.abs(t) < 0.35 ? "auto" : "none";
       });
       const io = clamp01((-p - 0.75) / 0.25);
@@ -519,8 +444,8 @@
         nameEl.textContent = cards[a].dataset.name;
       }
       bar.style.transform = `scaleX(${prog})`;
-      if (prevBtn) prevBtn.disabled = prog < 0.01;
-      if (nextBtn) nextBtn.disabled = prog > stops[stops.length - 1] - 0.005;
+      prevBtn.disabled = prog < 0.01;
+      nextBtn.disabled = prog > stops[stops.length - 1] - 0.005;
     };
 
     const st = ScrollTrigger.create({
@@ -552,64 +477,6 @@
     render(0);
   }
 
-  // Home: o topo fica preso e recua enquanto o bloco escuro sobe por cima (transição para o 2º bloco)
-  const trio = $("#trio"), topo = $("#topo");
-  if (trio && topo) {
-    ScrollTrigger.create({ trigger: topo, start: "bottom bottom", end: () => "+=" + innerHeight, pin: true, pinSpacing: false });
-    gsap.fromTo(topo, { scale: 1, "--dim": 0 }, { scale: 0.9, "--dim": 0.65, ease: "none", transformOrigin: () => `50% ${Math.max(35, 100 - (innerHeight * 0.65) / topo.offsetHeight * 100)}%`,
-      scrollTrigger: { trigger: trio, start: "top bottom", end: "top top", scrub: true } });
-    gsap.fromTo(".trio-panel",
-      { clipPath: "inset(0% 6% 0% 6% round 72px 72px 0px 0px)" },
-      { clipPath: "inset(0% 0% 0% 0% round 40px 40px 0px 0px)", ease: "none",
-        scrollTrigger: { trigger: trio, start: "top bottom", end: "top 15%", scrub: true } });
-    gsap.fromTo(".trio-kicker", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.8, ease: "power3.out",
-      scrollTrigger: { trigger: ".trio-head", start: "top 85%", once: true } });
-    gsap.fromTo(".trio-title .tw > span", { yPercent: 115 }, { yPercent: 0, duration: 1.2, ease: "expo.out", stagger: 0.12,
-      scrollTrigger: { trigger: ".trio-title", start: "top 85%", once: true } });
-    gsap.fromTo(".tcard", { y: 140, rotateX: -22, opacity: 0 }, { y: 0, rotateX: 0, opacity: 1, duration: 1.3, ease: "expo.out", stagger: 0.12,
-      clearProps: "transform", scrollTrigger: { trigger: ".trio-cards", start: "top 88%", once: true } });
-    gsap.fromTo(".trio-cta", { opacity: 0, y: 30 }, { opacity: 1, y: 0, duration: 1, ease: "power3.out",
-      scrollTrigger: { trigger: ".trio-cta", start: "top 92%", once: true } });
-  }
-
-  // Home, serviços (computador): a seção fica presa e a rolagem leva os painéis para o lado, parando em cada serviço.
-  const hsSec = $("#hs"), hsTrack = $("#hsTrack"), hsView = $("#hsViewport");
-  if (HS_SCROLL && hsSec && hsTrack && hsView) {
-    const bar = $("#hsBar");
-    const panelW = () => hsTrack.firstElementChild.getBoundingClientRect().width;
-    const dist = () => Math.max(0, hsTrack.scrollWidth - hsView.clientWidth);
-    hsTrack.style.transition = "none";
-    $$("img", hsTrack).forEach((img) => (img.loading = "eager"));
-    const tween = gsap.to(hsTrack, {
-      x: () => -dist(), ease: "none",
-      scrollTrigger: {
-        trigger: hsSec, start: "top top", end: () => "+=" + dist(), pin: true, scrub: 0.6, anticipatePin: 1, invalidateOnRefresh: true,
-        // para em cada painel
-        snap: {
-          snapTo: (v) => {
-            const d = dist(), w = panelW();
-            if (!d || !w) return v;
-            const pts = [];
-            for (let x = 0; x < d - 1; x += w) pts.push(x / d);
-            pts.push(1);
-            return pts.reduce((a, b) => (Math.abs(b - v) < Math.abs(a - v) ? b : a));
-          },
-          duration: { min: 0.25, max: 0.7 }, delay: 0.12, ease: "power2.inOut",
-        },
-        onUpdate: (self) => { if (bar) bar.style.transform = `scaleX(${self.progress})`; },
-      },
-    });
-    const st = tween.scrollTrigger;
-    // Seta e "Ver o próximo serviço": rolam até o próximo painel; no último, seguem para a próxima seção
-    const goNext = () => {
-      const w = panelW(), cur = Math.max(0, (lenis ? lenis.scroll : scrollY) - st.start);
-      const target = cur >= dist() - 4 ? st.end + 2 : st.start + Math.min(dist(), (Math.floor(cur / w + 0.05) + 1) * w);
-      if (lenis) lenis.scrollTo(target, { duration: 1.1 }); else window.scrollTo({ top: target, behavior: "smooth" });
-    };
-    $("#hsNext")?.addEventListener("click", goNext);
-    $$("[data-hs-next]").forEach((b) => b.addEventListener("click", goNext));
-  }
-
   // Zoom: fotos entram "de perto" e abrem (zoom-out) conforme a rolagem
   $$("[data-zoom] img").forEach((img) => {
     gsap.fromTo(img, { scale: 1.2 }, { scale: 1, ease: "none",
@@ -617,170 +484,5 @@
   });
 
   // Foto do hero com leve parallax ao rolar (como antes)
-  if ($("#heroMedia > img")) gsap.to("#heroMedia > img", { yPercent: 8, ease: "none", scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true } });
-
-  // Home: ao rolar, o topo fica parado e o bloco 2 (Sobre) sobe por cima dele com os cantos arredondados;
-  // enquanto isso a frase se apaga devagar e o topo escurece (sem encolher, para não abrir borda nas laterais).
-  const stageEl = $(".hero--stage");
-  if (stageEl && !reduceMotion) {
-    document.body.classList.add("has-flood");
-    ScrollTrigger.create({ trigger: stageEl, start: "top top", end: () => "+=" + innerHeight, pin: true, pinSpacing: false });
-    // início e fim em números: o topo começa no 0 da página e o elemento preso confundiria o cálculo
-    gsap.timeline({ scrollTrigger: { start: 0, end: () => innerHeight, scrub: true, invalidateOnRefresh: true } })
-      .to($(".hero-copy", stageEl), { y: -60, opacity: 0, ease: "power1.in" }, 0)
-      .fromTo(stageEl, { "--dim": 0 }, { "--dim": 0.6, ease: "none" }, 0);
-  }
-  // Home, "Como funciona": um risco dourado se desenha conforme a rolagem e vai mostrando o caminho entre as etapas,
-  // em diagonal e para os lados. Uma bolinha acompanha a ponta do risco e cada etapa acende quando ele chega nela.
-  const route = $("#techRoute");
-  if (route) {
-    const base = $(".route-base", route), line = $(".route-line", route), dot = $(".route-dot", route);
-    const head = $(".tech-copy", route), cards = $$(".steps li", route);
-    let total = 1, ys = [], marks = [], shown = -1;
-    const box = (el, r) => {
-      const b = el.getBoundingClientRect(), x = b.left - r.left, y = b.top - r.top - (el.classList.contains("is-on") ? -6 : 0);
-      return { l: x, t: y, r: x + b.width, b: y + b.height, cx: x + b.width / 2, cy: y + b.height / 2 };
-    };
-    // curva de a até b; "v" sai/chega na vertical, "h" na horizontal
-    const curve = (a, b, da, db) => {
-      const kx = (b.x - a.x) * 0.6, ky = (b.y - a.y) * 0.6;
-      const c1 = da === "v" ? [a.x, a.y + ky] : [a.x + kx, a.y];
-      const c2 = db === "v" ? [b.x, b.y - ky] : [b.x - kx, b.y];
-      return ` C${c1[0].toFixed(1)} ${c1[1].toFixed(1)} ${c2[0].toFixed(1)} ${c2[1].toFixed(1)} ${b.x.toFixed(1)} ${b.y.toFixed(1)}`;
-    };
-    const build = () => {
-      const r = route.getBoundingClientRect(), W = r.width, H = r.height;
-      const c = cards.map((el) => box(el, r)), h = box(head, r);
-      // pontos do caminho: [ponto, direção de chegada, direção de saída, índice da etapa que acende ali]
-      let pts;
-      // ["volta", raio, sentido] (sem uso agora): uma volta da guia no ponto anterior
-      if (innerWidth > 860) {
-        pts = [
-          [{ x: h.l + 4, y: -70 }, "h", "h"],
-          [{ x: c[0].cx - 60, y: c[0].t }, "v", "v", 0], [{ x: c[0].cx, y: c[0].b }, "v", "v"],
-          [{ x: c[1].cx + 40, y: c[1].t }, "v", "v", 1], [{ x: c[1].r, y: c[1].cy }, "h", "h"],
-          [{ x: c[2].cx - 40, y: c[2].t }, "v", "v", 2], [{ x: c[2].cx, y: c[2].b }, "v", "v"],
-          [{ x: W - 6, y: H - 10 }, "h", "h"],
-        ];
-      } else {
-        // no celular as etapas alternam de lado: a guia toca cada etapa na margem livre e, entre elas,
-        // faz uma curva larga e solta de um lado ao outro (sem trecho reto)
-        const side = (i) => (i % 2 ? W - 18 : 18);
-        pts = [[{ x: W * 0.62, y: h.b + 6 }, "v", "v"]];
-        c.forEach((k, i) => {
-          pts.push([{ x: side(i), y: k.t + (k.b - k.t) * 0.45 }, "v", "v", i]);
-          const nx = c[i + 1];
-          if (nx) pts.push([{ x: i % 2 ? W * 0.3 : W * 0.7, y: (k.b + nx.t) / 2 }, "h", "h"]);
-        });
-        const last = c[c.length - 1];
-        pts.push([{ x: W * 0.5, y: Math.min(H, last.b + 70) }, "h", "h"]);
-      }
-      const f = (n) => n.toFixed(1);
-      let prev = pts[0][0], out = pts[0][2];
-      let d = `M${f(prev.x)} ${f(prev.y)}`;
-      marks = [];
-      for (let i = 1; i < pts.length; i++) {
-        const p = pts[i];
-        if (p[0] === "volta") {
-          // círculo logo abaixo do ponto: sai e volta a ele na mesma direção, sem quebra
-          const [, R, sw] = p, rx = R * 0.62; // oval: mais alta que larga
-          d += ` A${f(rx)} ${R} 0 0 ${sw} ${f(prev.x)} ${f(prev.y + 2 * R)} A${f(rx)} ${R} 0 0 ${sw} ${f(prev.x)} ${f(prev.y)}`;
-          continue;
-        }
-        d += curve(prev, p[0], out, p[1]);
-        prev = p[0]; out = p[2];
-        if (p[3] !== undefined) { line.setAttribute("d", d); marks[p[3]] = line.getTotalLength(); }
-      }
-      base.setAttribute("d", d);
-      line.setAttribute("d", d);
-      total = line.getTotalLength();
-      line.style.strokeDasharray = total + " " + total;
-      // altura de cada trecho do risco, para a ponta seguir a rolagem
-      ys = [];
-      let top = -Infinity;
-      for (let l = 0; l <= total; l += 4) { top = Math.max(top, line.getPointAtLength(l).y); ys.push(top); }
-      shown = -1;
-    };
-    const lenAtY = (y) => {
-      let lo = 0, hi = ys.length - 1;
-      if (y <= ys[0]) return 0;
-      if (y >= ys[hi]) return total;
-      while (lo < hi) { const m = (lo + hi) >> 1; ys[m] < y ? (lo = m + 1) : (hi = m); }
-      return Math.min(total, lo * 4);
-    };
-    const render = (l) => {
-      if (Math.abs(l - shown) < 0.3) return;
-      shown = l;
-      line.style.strokeDashoffset = total - l;
-      const p = line.getPointAtLength(l);
-      dot.style.transform = `translate(${p.x}px, ${p.y}px)`;
-      cards.forEach((el, i) => el.classList.toggle("is-on", l >= marks[i] - 4));
-    };
-    const still = !hasGsap || reduceMotion;
-    const proxy = { l: 0 };
-    const go = still ? null : gsap.quickTo(proxy, "l", { duration: 0.7, ease: "power3.out", onUpdate: () => render(proxy.l) });
-    const update = () => {
-      if (still) return render(total);
-      go(lenAtY(innerHeight * 0.6 - route.getBoundingClientRect().top));
-    };
-    const rebuild = () => { build(); if (still) render(total); else { render(proxy.l); update(); } };
-    new ResizeObserver(rebuild).observe(route);
-    addEventListener("scroll", update, { passive: true });
-    rebuild();
-  }
-  // Fita dourada: uma faixa larga atravessa a tela numa curva e se desenha devagar conforme a rolagem
-  // (da ponta direita para a esquerda); o texto corre por dentro dela, sem parar, enquanto ela está na tela.
-  $$("[data-fita]").forEach((wrap) => {
-    const svg = $("svg", wrap), band = $(".fita-band", wrap), maskPath = $(".fita-mask", wrap), path = $(".fita-path", wrap);
-    const tp = $("textPath", wrap), text = $(".fita-text", wrap);
-    const UNIT = wrap.dataset.fita.trim() + " \u2022 ";
-    let len = 1, unitLen = 1, offset = 0, visible = false;
-    const layout = () => {
-      const W = wrap.clientWidth, H = wrap.clientHeight, m = innerWidth <= 760;
-      svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
-      const d = m
-        ? `M-60 ${H * 0.78} C${W * 0.3} ${H * 0.92} ${W * 0.62} ${H * 0.2} ${W + 60} ${H * 0.26}`
-        : `M-80 ${H * 0.74} C${W * 0.32} ${H * 0.9} ${W * 0.64} ${H * 0.18} ${W + 80} ${H * 0.28}`;
-      [band, maskPath, path].forEach((p) => p.setAttribute("d", d));
-      len = path.getTotalLength();
-      [band, maskPath].forEach((p) => (p.style.strokeDasharray = len + " " + len));
-      // mede uma repetição do texto e repete o bastante para cobrir a curva inteira
-      tp.textContent = UNIT;
-      unitLen = text.getComputedTextLength() || 400;
-      tp.textContent = UNIT.repeat(Math.ceil(len / unitLen) + 2);
-    };
-    const setDraw = (p) => [band, maskPath].forEach((el) => (el.style.strokeDashoffset = -len * (1 - p)));
-    layout();
-    new ResizeObserver(() => { const p = wrap._p ?? 1; layout(); setDraw(p); }).observe(wrap);
-    if (!hasGsap || reduceMotion) { setDraw(1); return; }
-    setDraw(0);
-    wrap._p = 0;
-    const prog = { p: 0 };
-    gsap.to(prog, { p: 1, ease: "power2.out", onUpdate: () => { wrap._p = prog.p; setDraw(prog.p); },
-      scrollTrigger: { trigger: wrap, start: "top 95%", end: "top 35%", scrub: 1.2 } });
-    new IntersectionObserver(([e]) => (visible = e.isIntersecting)).observe(wrap);
-    gsap.ticker.add((t, dt) => {
-      if (!visible) return;
-      offset = (offset + (dt / 1000) * 68) % unitLen;
-      tp.setAttribute("startOffset", -offset);
-    });
-  });
-  // Quem Somos: cada bloco fica preso no alto e o próximo sobe por cima dele; o de baixo recua e escurece de leve.
-  // Os números contam quando o bloco chega.
-  const abCards = $$(".ab4-card");
-  if (abCards.length) {
-    if (!hasGsap || reduceMotion) {
-      $$(".ab4-card [data-count]").forEach((el) => (el.textContent = fmt(+el.dataset.count)));
-    } else {
-      abCards.forEach((cardEl, i) => {
-        $$("[data-count]", cardEl).forEach((n) => ScrollTrigger.create({ trigger: cardEl, start: "top 80%", once: true, onEnter: () => runCounter(n) }));
-        gsap.from(cardEl, { y: 80, rotate: i % 2 ? 2.5 : -2.5, ease: "power3.out", duration: 1,
-          scrollTrigger: { trigger: cardEl, start: "top 95%", toggleActions: "play none none reverse" } });
-        const next = abCards[i + 1];
-        if (!next) return;
-        gsap.fromTo(cardEl, { scale: 1, "--shade": 0 }, { scale: 0.92 + i * 0.015, "--shade": 0.15, ease: "none",
-          scrollTrigger: { trigger: next, start: "top bottom", end: () => "top " + (parseFloat(getComputedStyle(next).top) || 100), scrub: true } });
-      });
-    }
-  }
+  if ($("#heroMedia")) gsap.to("#heroMedia > img", { yPercent: 8, ease: "none", scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true } });
 })();

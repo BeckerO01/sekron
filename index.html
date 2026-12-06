@@ -11,7 +11,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="preload" as="image" href="assets/img/logo.png">
-  <link rel="stylesheet" href="css/style.css?v=20261206q">
+  <link rel="stylesheet" href="css/style.css?v=20261125b">
+  <link rel="stylesheet" href="css/hero.css?v=20261204">
   <script>
     (function () {
       var root = document.documentElement;
@@ -94,92 +95,91 @@
   </header>
 
   <main>
-    <!-- ============ HERO ============ -->
-    <section class="hero hero--stage" id="topo" data-edges>
-      <div class="hero-veil" aria-hidden="true"></div>
-      <div class="container hero-inner">
-        <div class="hero-copy">
-          <p class="hero-eyebrow" data-hero><span class="eyebrow-line"></span>Segurança patrimonial em Curitiba e região<span class="eyebrow-line"></span></p>
+    <!-- ============ HERO "RONDA" ============ -->
+    <section class="xhero" id="topo" aria-labelledby="xhTitle">
+      <div class="xh-grid" aria-hidden="true"></div>
+      <div class="xh-glow" aria-hidden="true"></div>
+      <div class="xh-grain" aria-hidden="true"></div>
 
-          <h1 class="hero-title" id="heroTitle">
-            <span class="line"><span class="w">Nossa família</span></span>
-            <span class="line"><span class="w">cuidando da <span class="gold-text">sua.</span></span></span>
-          </h1>
+      <p class="xh-side xh-side--l" data-xh>Desde <b>2003</b> · Curitiba / PR</p>
+      <p class="xh-side xh-side--r" data-xh>Autorizada pela <b>Polícia Federal</b></p>
 
-          <p class="hero-lead" data-hero>
-            Há 23 anos, o Grupo Sekron protege empresas, condomínios e famílias com vigilância, portaria e monitoramento 24 horas, feitos por equipes treinadas e de confiança.
-          </p>
-
-          <div class="hero-ctas" data-hero>
-            <a href="https://wa.me/554198750995" class="am-btn" target="_blank" rel="noopener">
-              <span class="am-label">Solicitar orçamento</span>
-              <span class="am-accent" data-chevrons aria-hidden="true"></span>
-            </a>
-            <a href="#servicos" class="btn btn--ghost btn--lg">Conheça os serviços</a>
+      <div class="xh-stage">
+        <figure class="xh-cam" id="xhCam">
+          <div class="xh-cam-inner">
+            <img class="xh-img xh-img--base" src="assets/img/hero-vigilante.jpg" alt="Vigilante do Grupo Sekron em ronda num condomínio residencial" fetchpriority="high" width="750" height="1000">
+            <img class="xh-img xh-img--lit" src="assets/img/hero-vigilante.jpg" alt="" aria-hidden="true" width="750" height="1000">
+            <span class="xh-scan" aria-hidden="true"></span>
+            <span class="xh-reticle" aria-hidden="true"></span>
           </div>
+          <span class="xh-corner xh-corner--tl" aria-hidden="true"></span>
+          <span class="xh-corner xh-corner--tr" aria-hidden="true"></span>
+          <span class="xh-corner xh-corner--bl" aria-hidden="true"></span>
+          <span class="xh-corner xh-corner--br" aria-hidden="true"></span>
+          <div class="xh-hud xh-hud--tl" aria-hidden="true"><i class="xh-rec"></i>REC · CAM 01</div>
+          <div class="xh-hud xh-hud--tr" id="xhClock" aria-hidden="true">00:00:00</div>
+          <div class="xh-hud xh-hud--bl" aria-hidden="true">25°25′S 49°16′O</div>
+          <div class="xh-hud xh-hud--br" aria-hidden="true">● Ao vivo</div>
+        </figure>
 
-        </div>
+        <h1 class="xh-title" id="xhTitle" aria-label="Nossa família cuidando da sua.">
+          <span class="xh-row xh-row--1" aria-hidden="true"><span class="xh-split">Nossa família</span></span>
+          <span class="xh-row xh-row--2" aria-hidden="true"><span class="xh-split">cuidando da</span> <em class="xh-split">sua.</em></span>
+        </h1>
       </div>
 
+      <div class="container xh-bottom">
+        <p class="xh-lead" data-xh>Há <strong>23 anos</strong> protegendo empresas, condomínios e famílias com vigilância, portaria e monitoramento <strong>24 horas</strong>.</p>
+        <div class="xh-ctas" data-xh>
+          <a href="https://wa.me/554198750995" class="btn btn--gold btn--lg" target="_blank" rel="noopener" data-magnet>
+            Solicitar orçamento
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </a>
+          <a href="#servicos" class="btn btn--ghost btn--lg" data-magnet>Conheça os serviços</a>
+        </div>
+        <div class="xh-meta" data-xh>
+          <div class="xh-stat"><strong><span data-count="1589">1.589</span></strong><span>Clientes protegidos</span></div>
+          <a href="#sobre" class="xh-scroll" aria-label="Rolar para a próxima seção">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>
+          </a>
+        </div>
+      </div>
     </section>
 
-    <!-- ============ SOBRE ============ -->
-    <section class="section ab2 ab3 block block--first section--light" id="sobre">
-      <div class="fita" data-fita="Vigilância 24 horas • Portaria • Monitoramento • Nossa família cuidando da sua" aria-hidden="true">
-        <svg preserveAspectRatio="none">
-          <defs>
-            <path id="fitaPath" class="fita-path" />
-            <mask id="fitaMask" maskUnits="userSpaceOnUse" x="-200" y="-200" width="4000" height="1200"><path class="fita-mask" /></mask>
-          </defs>
-          <path class="fita-band" />
-          <text class="fita-text" mask="url(#fitaMask)"><textPath href="#fitaPath"></textPath></text>
-        </svg>
+    <!-- ============ TICKER ============ -->
+    <div class="ticker" id="ticker" aria-hidden="true">
+      <div class="ticker-track">
+        <span>Vigilância armada</span><b>✦</b><span>Portaria 24h</span><b>✦</b><span>Portaria remota</span><b>✦</b><span>Monitoramento 24h</span><b>✦</b><span>Identificação facial</span><b>✦</b><span>Software condominial</span><b>✦</b><span>Vigia / ronda</span><b>✦</b><span>Limpeza e conservação</span><b>✦</b>
+        <span>Vigilância armada</span><b>✦</b><span>Portaria 24h</span><b>✦</b><span>Portaria remota</span><b>✦</b><span>Monitoramento 24h</span><b>✦</b><span>Identificação facial</span><b>✦</b><span>Software condominial</span><b>✦</b><span>Vigia / ronda</span><b>✦</b><span>Limpeza e conservação</span><b>✦</b>
       </div>
-      <div class="container">
-        <div class="ab2-head">
-          <div>
-            <span class="kicker" data-reveal>Quem somos</span>
-            <h2 class="h2" data-reveal>Tradição de família.<br><span class="gold-text">Precisão de tecnologia.</span></h2>
+    </div>
+
+    <!-- ============ SOBRE ============ -->
+    <section class="section about block block--first section--light" id="sobre">
+      <div class="container about-inner">
+        <div class="about-media" data-reveal="zoom">
+          <div class="about-img" data-zoom>
+            <img src="assets/img/quem-somos-img.png" alt="Sede do Grupo Sekron com viaturas e motos da equipe" loading="lazy">
+            <span class="about-img-scan"></span>
           </div>
-          <div class="ab2-side">
-            <p data-reveal>Especialistas em segurança patrimonial e terceirização de portaria, vigias, limpeza e conservação, com foco em <strong>segurança preventiva</strong>. Unimos inteligência artificial a treinamento contínuo e recrutamento criterioso.</p>
-            <a href="/quem-somos" class="link-arrow" data-reveal>Conheça nossa história <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+          <div class="about-badge">
+            <strong>23</strong>
+            <span>anos protegendo<br>Curitiba e região</span>
           </div>
         </div>
+        <div class="about-copy">
+          <span class="kicker" data-reveal>Quem somos</span>
+          <h2 class="h2" data-reveal>Tradição de família.<br><span class="gold-text">Precisão de tecnologia.</span></h2>
+          <p data-reveal>Especialistas em segurança patrimonial e terceirização de portaria, vigias, limpeza e conservação. Criamos soluções sob medida, com foco em <strong>segurança preventiva</strong>, cuidado com as pessoas e controle de risco patrimonial.</p>
+          <p data-reveal>Unimos análise de dados e inteligência artificial a treinamento contínuo e recrutamento criterioso. É assim que nossa família cuida da sua.</p>
 
-      </div>
+          <div class="numbers" data-reveal="pop">
+            <div class="number"><strong data-count="1589">0</strong><span>Clientes satisfeitos</span></div>
+            <div class="number"><strong data-count="370">0</strong><span>Colaboradores</span></div>
+            <div class="number"><strong><span data-count="240">0</span>+</strong><span>Postos atendidos</span></div>
+          </div>
 
-      <!-- os números em blocos que se empilham um sobre o outro com a rolagem -->
-      <div class="container">
-        <div class="ab4-stack">
-          <article class="ab4-card ab4-card--gold" style="--i:0">
-            <h3>Anos de história</h3>
-            <div class="ab4-row">
-              <strong class="ab4-num"><span data-count="23">0</span><small>anos</small></strong>
-              <p>Uma empresa de família que cresceu em Curitiba e região cuidando de empresas, condomínios e famílias desde o primeiro posto.</p>
-            </div>
-          </article>
-          <article class="ab4-card ab4-card--black" style="--i:1">
-            <h3>Clientes</h3>
-            <div class="ab4-row">
-              <strong class="ab4-num"><span data-count="1589">0</span></strong>
-              <p>Empresas, condomínios e famílias que confiam a segurança do seu patrimônio à nossa equipe.</p>
-            </div>
-          </article>
-          <article class="ab4-card ab4-card--light" style="--i:2">
-            <h3>Colaboradores</h3>
-            <div class="ab4-row">
-              <strong class="ab4-num"><span data-count="370">0</span></strong>
-              <p>Vigilantes, porteiros, operadores e equipe de limpeza, todos treinados e recrutados com critério.</p>
-            </div>
-          </article>
-          <article class="ab4-card ab4-card--dark" style="--i:3">
-            <h3>Postos atendidos</h3>
-            <div class="ab4-row">
-              <strong class="ab4-num"><span data-count="240">0</span>+</strong>
-              <p>Postos cobertos todos os dias, com supervisão e a nossa central 24 horas acompanhando cada um.</p>
-            </div>
-          </article>
+          <a href="/quem-somos" class="link-arrow" data-reveal>Conheça nossa história <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
         </div>
       </div>
     </section>
@@ -269,6 +269,9 @@
             </div>
           </a>
         </div>
+          <button type="button" class="hs-next" id="hsNext" aria-label="Próximo serviço">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </button>
           <div class="hs-progress" aria-hidden="true"><span id="hsBar"></span></div>
         </div>
       </div>
@@ -276,18 +279,16 @@
 
     <!-- ============ TECNOLOGIA ============ -->
     <section class="section tech block section--light" id="tecnologia">
-      <div class="container tech-route" id="techRoute">
-        <svg class="route-svg" aria-hidden="true"><path class="route-base" /><path class="route-line" /></svg>
-        <span class="route-dot" aria-hidden="true"></span>
+      <div class="container tech-inner">
         <div class="tech-copy">
           <span class="kicker" data-reveal>Como funciona</span>
           <h2 class="h2" data-reveal>Uma central que<br><span class="gold-text">enxerga tudo.</span></h2>
           <p data-reveal>Cada posto, câmera e acesso conectado a uma única central, com operadores e inteligência artificial trabalhando juntos.</p>
         </div>
         <ol class="steps">
-          <li><span class="mono">01</span><div><h3>Detectar</h3><p>Câmeras, sensores e reconhecimento facial identificam qualquer movimento fora do padrão.</p></div></li>
-          <li><span class="mono">02</span><div><h3>Analisar</h3><p>A central 24h cruza dados e confirma o evento em segundos, sem alarme falso.</p></div></li>
-          <li><span class="mono">03</span><div><h3>Agir</h3><p>Equipe tática e autoridades acionadas na hora, com registro completo para o cliente.</p></div></li>
+          <li data-reveal="pop"><span class="mono">01</span><div><h3>Detectar</h3><p>Câmeras, sensores e reconhecimento facial identificam qualquer movimento fora do padrão.</p></div></li>
+          <li data-reveal="pop"><span class="mono">02</span><div><h3>Analisar</h3><p>A central 24h cruza dados e confirma o evento em segundos, sem alarme falso.</p></div></li>
+          <li data-reveal="pop"><span class="mono">03</span><div><h3>Agir</h3><p>Equipe tática e autoridades acionadas na hora, com registro completo para o cliente.</p></div></li>
         </ol>
       </div>
     </section>
@@ -298,28 +299,16 @@
         <span class="kicker" data-reveal>Depoimentos</span>
         <h2 class="h2" data-reveal>Quem conta com a Sekron, <span class="gold-text">recomenda.</span></h2>
       </div>
-      <div class="container">
-        <!-- Parede de depoimentos inclinada em 3D (adaptada do componente "3D Testimonials").
-             O JavaScript monta as 4 colunas a partir desta lista; sem ele, os cartões aparecem em grade. -->
-        <div class="t3d" id="t3d" role="region" aria-label="Depoimentos" tabindex="0">
-          <div class="t3d-scene">
-            <div class="t3d-plane">
-              <div class="t3d-list">
-                <figure class="t-card"><div class="stars">★★★★★</div><blockquote>Empresa top. Se você quer segurança, conte com os serviços da Sekron, líder no que diz respeito a segurança.</blockquote><figcaption><img src="assets/img/depoimentos/jefferson-ferreira.png" alt="" loading="lazy"><span>Jefferson Ferreira<small>08/2025</small></span></figcaption></figure>
-                <figure class="t-card"><div class="stars">★★★★★</div><blockquote>Ótimo atendimento, organização impecável.</blockquote><figcaption><img src="assets/img/depoimentos/genilda-oliveira.png" alt="" loading="lazy"><span>Genilda Oliveira<small>10/2024</small></span></figcaption></figure>
-                <figure class="t-card"><div class="stars">★★★★★</div><blockquote>Ótimo atendimento em minha loja, atendimento eficiente e eficaz.</blockquote><figcaption><img src="assets/img/depoimentos/15-dallolmo-pr.png" alt="" loading="lazy"><span>15 Dallolmo PR<small>08/2024</small></span></figcaption></figure>
-                <figure class="t-card"><div class="stars">★★★★★</div><blockquote>Empresa dedicada e comprometida, contratei o serviço e atendeu minhas expectativas!</blockquote><figcaption><img src="assets/img/depoimentos/carolina-colin.png" alt="" loading="lazy"><span>Carolina Colin<small>10/2022</small></span></figcaption></figure>
-                <figure class="t-card"><div class="stars">★★★★★</div><blockquote>Excelentes profissionais, sempre garantindo atendimento com qualidade e comprometimento com a segurança.</blockquote><figcaption><img src="assets/img/depoimentos/matheus-feitoza.png" alt="" loading="lazy"><span>Matheus Feitoza<small>07/2023</small></span></figcaption></figure>
-                <figure class="t-card"><div class="stars">★★★★★</div><blockquote>Grande estrutura e qualidade dos profissionais. O que me fez procurar foi a carta de clientes. Recomendo.</blockquote><figcaption><img src="assets/img/depoimentos/allana-almeida.png" alt="" loading="lazy"><span>Allana Almeida<small>09/2023</small></span></figcaption></figure>
-                <figure class="t-card"><div class="stars">★★★★★</div><blockquote>Super equipe operacional, com qualidade e agilidade. Melhor empresa para se trabalhar em Curitiba.</blockquote><figcaption><img src="assets/img/depoimentos/tassi-almeida.png" alt="" loading="lazy"><span>Tassi Almeida<small>08/2023</small></span></figcaption></figure>
-                <figure class="t-card"><div class="stars">★★★★★</div><blockquote>Atendimento excepcional, fui muito bem atendido para fazer meu orçamento. Muito contente com a empresa.</blockquote><figcaption><img src="assets/img/depoimentos/dr-petrovsky.png" alt="" loading="lazy"><span>Dr Petrovsky<small>2021</small></span></figcaption></figure>
-              </div>
-            </div>
-          </div>
-          <div class="t3d-fade t3d-fade--top" aria-hidden="true"></div>
-          <div class="t3d-fade t3d-fade--bottom" aria-hidden="true"></div>
-          <div class="t3d-fade t3d-fade--left" aria-hidden="true"></div>
-          <div class="t3d-fade t3d-fade--right" aria-hidden="true"></div>
+      <div class="t-marquee">
+        <div class="t-track" id="tTrack">
+          <figure class="t-card"><div class="stars">★★★★★</div><blockquote>Empresa top. Se você quer segurança, conte com os serviços da Sekron, líder no que diz respeito a segurança.</blockquote><figcaption><img src="assets/img/depoimentos/jefferson-ferreira.png" alt="" loading="lazy"><span>Jefferson Ferreira<small>08/2025</small></span></figcaption></figure>
+          <figure class="t-card"><div class="stars">★★★★★</div><blockquote>Ótimo atendimento, organização impecável.</blockquote><figcaption><img src="assets/img/depoimentos/genilda-oliveira.png" alt="" loading="lazy"><span>Genilda Oliveira<small>10/2024</small></span></figcaption></figure>
+          <figure class="t-card"><div class="stars">★★★★★</div><blockquote>Ótimo atendimento em minha loja, atendimento eficiente e eficaz.</blockquote><figcaption><img src="assets/img/depoimentos/15-dallolmo-pr.png" alt="" loading="lazy"><span>15 Dallolmo PR<small>08/2024</small></span></figcaption></figure>
+          <figure class="t-card"><div class="stars">★★★★★</div><blockquote>Empresa dedicada e comprometida, contratei o serviço e atendeu minhas expectativas!</blockquote><figcaption><img src="assets/img/depoimentos/carolina-colin.png" alt="" loading="lazy"><span>Carolina Colin<small>10/2022</small></span></figcaption></figure>
+          <figure class="t-card"><div class="stars">★★★★★</div><blockquote>Excelentes profissionais, sempre garantindo atendimento com qualidade e comprometimento com a segurança.</blockquote><figcaption><img src="assets/img/depoimentos/matheus-feitoza.png" alt="" loading="lazy"><span>Matheus Feitoza<small>07/2023</small></span></figcaption></figure>
+          <figure class="t-card"><div class="stars">★★★★★</div><blockquote>Grande estrutura e qualidade dos profissionais. O que me fez procurar foi a carta de clientes. Recomendo.</blockquote><figcaption><img src="assets/img/depoimentos/allana-almeida.png" alt="" loading="lazy"><span>Allana Almeida<small>09/2023</small></span></figcaption></figure>
+          <figure class="t-card"><div class="stars">★★★★★</div><blockquote>Super equipe operacional, com qualidade e agilidade. Melhor empresa para se trabalhar em Curitiba.</blockquote><figcaption><img src="assets/img/depoimentos/tassi-almeida.png" alt="" loading="lazy"><span>Tassi Almeida<small>08/2023</small></span></figcaption></figure>
+          <figure class="t-card"><div class="stars">★★★★★</div><blockquote>Atendimento excepcional, fui muito bem atendido para fazer meu orçamento. Muito contente com a empresa.</blockquote><figcaption><img src="assets/img/depoimentos/dr-petrovsky.png" alt="" loading="lazy"><span>Dr Petrovsky<small>2021</small></span></figcaption></figure>
         </div>
       </div>
     </section>
@@ -361,103 +350,70 @@
   </main>
 
   <!-- ============ FOOTER ============ -->
-  <footer class="footer block wf">
-    <div class="container wf-top">
-      <div class="wf-brand">
-        <a href="/" class="wf-name" aria-label="Grupo Sekron, página inicial">
-          <img src="assets/img/logo.png" alt="" width="44" height="44" loading="lazy"><span>Grupo Sekron</span>
+  <footer class="footer block">
+    <!-- Colunas -->
+    <div class="container f-main">
+      <div class="f-brand">
+        <a href="/" class="f-logo" aria-label="Grupo Sekron, página inicial">
+          <img src="assets/img/logo.png" alt="Grupo Sekron" width="72" height="72" loading="lazy">
+          <span>GRUPO<strong>SEKRON</strong></span>
         </a>
         <p>Há 23 anos, nossa família cuidando da sua. Segurança patrimonial, portaria, monitoramento e limpeza para empresas e condomínios de Curitiba e região.</p>
-        <p class="wf-status"><span class="wf-dot" aria-hidden="true"></span>Central 24h online agora</p>
         <div class="socials">
           <a href="https://www.instagram.com/gruposekronseg/" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6" fill="currentColor"/></svg></a>
           <a href="https://www.facebook.com/gruposekron" target="_blank" rel="noopener" aria-label="Facebook"><svg viewBox="0 0 24 24"><path d="M14 8h3V4h-3a4 4 0 0 0-4 4v3H7v4h3v6h4v-6h3l1-4h-4V8z"/></svg></a>
           <a href="https://www.linkedin.com/company/69454421/" target="_blank" rel="noopener" aria-label="LinkedIn"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 10v7M8 7v.01M12 17v-4a2 2 0 0 1 4 0v4M12 10v7"/></svg></a>
         </div>
       </div>
-      <!-- computador: colunas abertas -->
-      <nav class="wf-cols" aria-label="Rodapé">
-        <div>
-          <p class="wf-h">Navegação</p>
-          <ul>
-            <li><a href="/">Home</a></li>
-            <li><a href="/quem-somos">Quem Somos</a></li>
-            <li><a href="/servicos">Serviços</a></li>
-            <li><a href="/eventos">Eventos</a></li>
-            <li><a href="/contato">Contato</a></li>
-            <li><a href="/contato#vagas">Trabalhe conosco</a></li>
-            <li><a href="https://app.gruposekron.com/" target="_blank" rel="noopener">Área do cliente ↗</a></li>
-          </ul>
-        </div>
-        <div>
-          <p class="wf-h">Serviços</p>
-          <ul>
-            <li><a href="/servicos/portaria-remota">Portaria remota</a></li>
-            <li><a href="/servicos/identificacao-facial">Identificação facial</a></li>
-            <li><a href="/servicos/monitoramento-24-horas">Monitoramento 24h</a></li>
-            <li><a href="/servicos/vigilancia-armada">Vigilância armada</a></li>
-            <li><a href="/servicos/portaria">Portaria 24h</a></li>
-            <li><a href="/servicos/vigia-ronda">Vigia e ronda</a></li>
-            <li><a href="/servicos/software-condominial">Software condominial</a></li>
-            <li><a href="/servicos/limpeza-e-conservacao">Limpeza e conservação</a></li>
-          </ul>
-        </div>
-        <div>
-          <p class="wf-h">Contato</p>
-          <ul>
-            <li><a href="tel:+554133441642">(41) 3344-1642</a></li>
-            <li><a href="https://wa.me/554198750995" target="_blank" rel="noopener">WhatsApp (41) 99875-0995</a></li>
-            <li><a href="https://www.google.com/maps/search/?api=1&amp;query=Rua%20Vicente%20Costa%2055%20Alto%20Boqueir%C3%A3o%20Curitiba%20PR" target="_blank" rel="noopener">Boqueirão · Rua Vicente Costa, 55</a></li>
-            <li><a href="https://www.google.com/maps/search/?api=1&amp;query=Rua%20Oliveira%20Viana%20932%20Hauer%20Curitiba%20PR" target="_blank" rel="noopener">Hauer · Rua Oliveira Viana, 932</a></li>
-          </ul>
-        </div>
+
+      <nav class="f-col" aria-label="Navegação do rodapé">
+        <h4>Navegação</h4>
+        <a href="/">Home</a>
+        <a href="/quem-somos">Quem Somos</a>
+        <a href="/servicos">Serviços</a>
+        <a href="/eventos">Eventos</a>
+        <a href="/contato">Contato</a>
+        <a href="/contato#vagas">Trabalhe conosco</a>
+        <a href="https://app.gruposekron.com/" target="_blank" rel="noopener">Área do cliente <span class="f-ext">↗</span></a>
       </nav>
-      <!-- celular: cada coluna fica dobrada; toque no título para abrir -->
-      <nav class="wf-fold" aria-label="Rodapé">
-        <details>
-          <summary><span class="wf-h">Navegação</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary>
-          <ul>
-            <li><a href="/">Home</a></li>
-            <li><a href="/quem-somos">Quem Somos</a></li>
-            <li><a href="/servicos">Serviços</a></li>
-            <li><a href="/eventos">Eventos</a></li>
-            <li><a href="/contato">Contato</a></li>
-            <li><a href="/contato#vagas">Trabalhe conosco</a></li>
-            <li><a href="https://app.gruposekron.com/" target="_blank" rel="noopener">Área do cliente ↗</a></li>
-          </ul>
-        </details>
-        <details>
-          <summary><span class="wf-h">Serviços</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary>
-          <ul>
-            <li><a href="/servicos/portaria-remota">Portaria remota</a></li>
-            <li><a href="/servicos/identificacao-facial">Identificação facial</a></li>
-            <li><a href="/servicos/monitoramento-24-horas">Monitoramento 24h</a></li>
-            <li><a href="/servicos/vigilancia-armada">Vigilância armada</a></li>
-            <li><a href="/servicos/portaria">Portaria 24h</a></li>
-            <li><a href="/servicos/vigia-ronda">Vigia e ronda</a></li>
-            <li><a href="/servicos/software-condominial">Software condominial</a></li>
-            <li><a href="/servicos/limpeza-e-conservacao">Limpeza e conservação</a></li>
-          </ul>
-        </details>
-        <details>
-          <summary><span class="wf-h">Contato</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></summary>
-          <ul>
-            <li><a href="tel:+554133441642">(41) 3344-1642</a></li>
-            <li><a href="https://wa.me/554198750995" target="_blank" rel="noopener">WhatsApp (41) 99875-0995</a></li>
-            <li><a href="https://www.google.com/maps/search/?api=1&amp;query=Rua%20Vicente%20Costa%2055%20Alto%20Boqueir%C3%A3o%20Curitiba%20PR" target="_blank" rel="noopener">Boqueirão · Rua Vicente Costa, 55</a></li>
-            <li><a href="https://www.google.com/maps/search/?api=1&amp;query=Rua%20Oliveira%20Viana%20932%20Hauer%20Curitiba%20PR" target="_blank" rel="noopener">Hauer · Rua Oliveira Viana, 932</a></li>
-          </ul>
-        </details>
+
+      <nav class="f-col" aria-label="Serviços">
+        <h4>Serviços</h4>
+        <a href="/servicos/portaria-remota">Portaria remota</a>
+        <a href="/servicos/identificacao-facial">Identificação facial</a>
+        <a href="/servicos/monitoramento-24-horas">Monitoramento 24h</a>
+        <a href="/servicos/vigilancia-armada">Vigilância armada</a>
+        <a href="/servicos/portaria">Portaria 24h</a>
+        <a href="/servicos/vigia-ronda">Vigia e ronda</a>
+        <a href="/servicos/software-condominial">Software condominial</a>
+        <a href="/servicos/limpeza-e-conservacao">Limpeza e conservação</a>
       </nav>
+
+      <div class="f-col f-contact">
+        <h4>Contato</h4>
+        <span class="f-label">Telefone</span>
+        <a href="tel:+554133441642" class="f-big">(41) 3344-1642</a>
+        <span class="f-label">WhatsApp</span>
+        <a href="https://wa.me/554198750995" target="_blank" rel="noopener" class="f-big">(41) 99875-0995</a>
+        <span class="f-status"><span class="live-dot"></span>Central 24h online agora</span>
+        <span class="f-label f-label--gap">Bases</span>
+        <a href="https://www.google.com/maps/search/?api=1&amp;query=Rua%20Vicente%20Costa%2055%20Alto%20Boqueir%C3%A3o%20Curitiba%20PR" target="_blank" rel="noopener" class="f-addr"><strong>Boqueirão</strong>Rua Vicente Costa, 55</a>
+        <a href="https://www.google.com/maps/search/?api=1&amp;query=Rua%20Oliveira%20Viana%20932%20Hauer%20Curitiba%20PR" target="_blank" rel="noopener" class="f-addr"><strong>Hauer</strong>Rua Oliveira Viana, 932</a>
+      </div>
     </div>
 
-    <div class="container wf-bottom">
-      <p class="wf-copy">© <span id="year">2026</span> Grupo Sekron</p>
-      <a href="#">Política de Privacidade</a>
-      <a href="#">Termos de Serviço</a>
+    <div class="container footer-bottom">
+      <span>© <span id="year">2026</span> Grupo Sekron. Todos os direitos reservados.</span>
+      <span class="f-legal"><a href="#">Política de Privacidade</a><a href="#">Termos de Serviço</a></span>
       <button type="button" class="f-top" id="toTop">Voltar ao topo <span aria-hidden="true">↑</span></button>
     </div>
 
+    <!-- Espaço onde o brilho dourado "pousa" no fim da página; a marca aparece recortada contra a luz -->
+    <div class="f-glow-space" aria-hidden="true">
+      <div class="f-wordmark">SEKRON</div>
+    </div>
+    <!-- Brilho preso ao rodapé da tela; sobe conforme a rolagem chega ao fim (desenhado pelo main.js) -->
+    <div class="f-glow" id="fGlow" aria-hidden="true"></div>
   </footer>
 
   <a href="https://wa.me/554198750995" class="wa-float" target="_blank" rel="noopener" aria-label="Falar no WhatsApp">
@@ -467,7 +423,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
-  <script src="js/edges-shader.js?v=20261206q"></script>
-  <script src="js/main.js?v=20261206q"></script>
+  <script src="js/hero.js?v=20261204"></script>
+  <script src="js/main.js?v=20261204"></script>
 </body>
 </html>
