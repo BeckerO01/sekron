@@ -1,0 +1,38 @@
+# Página de erro personalizada (Apache / LiteSpeed / Hostinger)
+ErrorDocument 404 /404.html
+
+# ---------- Endereços limpos (sem .html) ----------
+# /index.html e /index      -> /
+# /servicos.html            -> /servicos   (redirecionamento 301, para links antigos continuarem funcionando)
+# /servicos                 -> entrega servicos.html por dentro
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  RewriteCond %{THE_REQUEST} \s/+index(\.html)?[\s?] [NC]
+  RewriteRule ^ / [R=301,L]
+
+  RewriteCond %{THE_REQUEST} \s/+([^\s?]+?)\.html[\s?] [NC]
+  RewriteCond %1 !^404$
+  RewriteRule ^ /%1 [R=301,L,NE]
+
+  # END: roda uma vez só (sem isso, /servicos/qualquer-coisa entrava em loop e dava erro 500)
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteCond %{REQUEST_FILENAME}.html -f
+  RewriteRule ^([^.]+?)/?$ $1.html [END]
+</IfModule>
+
+# Cache do navegador:
+# - páginas HTML: sempre confere com o servidor (atualizações aparecem na hora)
+# - CSS/JS: podem ficar em cache, pois os links levam ?v=versão e mudam a cada publicação
+# - imagens: cache de 30 dias
+<IfModule mod_headers.c>
+  <FilesMatch "\.html$">
+    Header set Cache-Control "no-cache, must-revalidate"
+  </FilesMatch>
+  <FilesMatch "\.(css|js)$">
+    Header set Cache-Control "public, max-age=31536000"
+  </FilesMatch>
+  <FilesMatch "\.(jpg|jpeg|png|gif|webp|svg|ico)$">
+    Header set Cache-Control "public, max-age=2592000"
+  </FilesMatch>
+</IfModule>
