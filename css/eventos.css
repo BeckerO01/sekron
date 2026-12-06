@@ -152,13 +152,13 @@
   box-shadow: 0 30px 60px -30px rgba(0,0,0,.7); }
 .xm-card::before { /* fita vertical, reta e cheia até a borda */
   content: ""; position: absolute; top: 0; bottom: 0; right: 40px; width: 16px; background: var(--xm-red); }
-/* laço centrado na fita: duas alças simétricas e o nó no meio */
-.xm-bow { position: absolute; top: -20px; right: 48px; width: 0; height: 0; z-index: 1; }
-.xm-bow::before, .xm-bow::after { content: ""; position: absolute; top: 2px; width: 26px; height: 18px;
-  border: 5px solid var(--xm-red); border-radius: 50%; background: #fdf8ee; box-sizing: border-box; }
-.xm-bow::before { right: 2px; transform: rotate(-24deg); transform-origin: right center; }
-.xm-bow::after { left: 2px; transform: rotate(24deg); transform-origin: left center; }
-.xm-bow i { position: absolute; z-index: 1; top: 4px; left: -7px; width: 14px; height: 14px; border-radius: 4px; background: #b51d25; }
+/* laço reto, vermelho cheio, grudado na fita no alto do cartão */
+.xm-bow { position: absolute; top: -9px; right: 48px; width: 0; height: 0; z-index: 1; }
+.xm-bow::before, .xm-bow::after { content: ""; position: absolute; top: 0; width: 22px; height: 18px;
+  background: var(--xm-red); border-radius: 50%; }
+.xm-bow::before { right: 4px; }
+.xm-bow::after { left: 4px; }
+.xm-bow i { position: absolute; z-index: 1; top: 2px; left: -7px; width: 14px; height: 14px; border-radius: 4px; background: #b51d25; }
 .xm-card p { position: relative; margin: 0 0 12px; padding-right: 64px; font-size: 16px; line-height: 1.65; color: #4a3f33; }
 .xm-card .xm-card-h { font-family: var(--f-mono); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--xm-red); margin-bottom: 10px; }
 .xm-card .xm-sign { margin: 6px 0 0; font-family: var(--f-display); font-weight: 700; color: #1f6a46; }
