@@ -1,0 +1,67 @@
+/* Trabalhe conosco e Ouvidoria: complementos do formulário (.ct-form do style.css) */
+.pg-form { max-width: 560px; width: 100%; }
+.pg-form .ac-kicker { margin: 0 0 6px; font: 600 12.5px var(--f-body); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.pg-form .ac-title { margin: 0 0 16px; font-family: var(--f-display); font-size: clamp(24px, 2.4vw, 30px); letter-spacing: -.02em; line-height: 1.1; }
+
+/* Áreas (chips) */
+.pg-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
+.pg-chip {
+  padding: 9px 16px; border: 1px solid var(--line); border-radius: 999px; background: #fff; color: var(--muted);
+  font: 600 14px var(--f-body); cursor: pointer; transition: background .25s, color .25s, border-color .25s;
+}
+.pg-chip:hover { color: var(--text); border-color: #b07c00; }
+.pg-chip.is-active { background: #15161a; border-color: #15161a; color: #fff; }
+
+/* Select no mesmo visual dos inputs */
+.ct-field select {
+  width: 100%; border: 1px solid var(--line); border-radius: 14px; background: #fff; color: var(--text);
+  padding: 13px 40px 13px 15px; font: 400 15.5px var(--f-body); appearance: none; cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%2362646b' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 16px center;
+}
+.ct-field select:focus { outline: none; border-color: #b07c00; box-shadow: 0 0 0 4px rgba(250,190,33,.22); }
+
+/* Checkbox "não quero me identificar" */
+.pg-check { display: flex; align-items: center; gap: 10px; margin: -6px 0 16px; font-size: 14.5px; font-weight: 600; color: #3b3d42; cursor: pointer; }
+.pg-check input { width: 18px; height: 18px; accent-color: #15161a; cursor: pointer; }
+
+/* Pontos ao lado do título (ouvidoria) */
+.pg-points { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 14px; }
+.pg-points li { display: flex; align-items: center; gap: 12px; font-size: 16px; font-weight: 500; color: rgba(243,241,234,.85); }
+.pg-points a { color: var(--gold); text-decoration: underline; }
+
+/* Passos (seção clara) */
+.pg-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.pg-steps li { padding: 30px 28px; border-radius: 24px; background: #fff; border: 1px solid rgba(17,19,23,.08); }
+.pg-num { display: inline-block; margin-bottom: 18px; font-family: "JetBrains Mono", monospace; font-size: 14px; color: #d99a00; }
+.pg-steps h3 { margin: 0 0 8px; font-family: var(--f-display); font-size: 22px; letter-spacing: -.02em; }
+.pg-steps p { margin: 0; color: var(--muted); font-size: 15.5px; line-height: 1.5; }
+@media (max-width: 860px) { .pg-steps { grid-template-columns: 1fr; } }
+@media (max-width: 640px) { .ct-tabs .ct-tab { font-size: 12px; } }
+
+/* ===== Buscador de vagas (trabalhe conosco) ===== */
+.vg-aviso { margin: -36px 0 28px; padding: 12px 16px; border-radius: 12px; background: #fff6da; color: #6b4e00; font-size: 14.5px; max-width: 760px; }
+.vg-busca { display: grid; gap: 14px; margin-bottom: 18px; }
+.vg-input { display: flex; align-items: center; gap: 10px; max-width: 560px; padding: 0 16px; border: 1px solid rgba(17,19,23,.14); border-radius: 14px; background: #fff; }
+.vg-input:focus-within { border-color: #b07c00; box-shadow: 0 0 0 4px rgba(250,190,33,.22); }
+.vg-input svg { width: 20px; height: 20px; fill: none; stroke: #62646b; stroke-width: 2; stroke-linecap: round; flex-shrink: 0; }
+.vg-input input { flex: 1; border: 0; outline: none; background: none; padding: 14px 0; font: 400 15.5px var(--f-body); color: #15161a; }
+.vg-filtros { display: flex; flex-wrap: wrap; gap: 8px; }
+.vg-filtros .pg-chip { --line: rgba(17,19,23,.14); --muted: #62646b; --text: #15161a; }
+.vg-total { margin: 0 0 14px; color: var(--muted); font-size: 14px; }
+.vg-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+.vg-card { display: flex; flex-direction: column; gap: 12px; padding: 24px; border-radius: 22px; background: #fff; border: 1px solid rgba(17,19,23,.08); transition: border-color .25s, transform .25s; }
+.vg-card:hover { border-color: rgba(176,124,0,.5); transform: translateY(-2px); }
+.vg-area { align-self: flex-start; padding: 4px 10px; border-radius: 999px; background: #15161a; color: var(--gold); font: 600 12px var(--f-body); letter-spacing: .04em; }
+.vg-card h3 { margin: 0; font-family: var(--f-display); font-size: 21px; letter-spacing: -.02em; color: #15161a; }
+.vg-meta { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 14px; color: #62646b; font-size: 14px; }
+.vg-meta li::before { content: "•"; margin-right: 6px; color: #d99a00; }
+.vg-card p { margin: 0; color: #62646b; font-size: 14.5px; line-height: 1.5; flex: 1; }
+.vg-btn { align-self: flex-start; margin-top: 4px; padding: 10px 18px; border: 0; border-radius: var(--btn-r, 999px); background: #15161a; color: #fff; font: 600 14px var(--f-body); cursor: pointer; transition: background .3s, color .3s; }
+.vg-btn:hover { background: var(--gold); color: #111; }
+.vg-vazio { color: #62646b; font-size: 15px; }
+.vg-vazio a { text-decoration: underline; }
+.vg-escolhida { margin: -8px 0 16px; padding: 10px 14px; border-radius: 12px; background: #15161a; color: #fff; font-size: 14px; display: flex; justify-content: space-between; gap: 10px; align-items: center; }
+.vg-escolhida[hidden] { display: none; }
+.vg-escolhida button { border: 0; background: none; color: var(--gold); font: 600 13px var(--f-body); cursor: pointer; }
+@media (max-width: 860px) { .vg-aviso { margin-top: -24px; } }

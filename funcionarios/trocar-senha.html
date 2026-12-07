@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <title>Criar nova senha | Área do funcionário</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#07080a">
+  <link rel="icon" href="../assets/img/favicon.ico">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="area.css?v=20261207b">
+</head>
+<body data-page="trocar">
+  <section class="auth">
+    <header class="header"><div class="container header-inner"><a href="/" class="brand" aria-label="Grupo Sekron, página inicial"><img src="../assets/img/logo.png" alt="Grupo Sekron" width="72" height="72"><span class="brand-text"><strong>GRUPO SEKRON</strong>Área do funcionário</span></a><a href="/" class="btn btn--ghost btn--sm">Voltar ao site</a></div></header>
+    <div class="container auth-grid">
+      <div>
+          <p class="eyebrow">Área do funcionário</p>
+          <h1 class="title">Seu caminho<br><span class="gold-text">na Sekron.</span></h1>
+          <p class="lead">Uma trilha de tutoriais em vídeo e texto, etapa por etapa, para o seu dia a dia no posto.</p>
+          <ul class="auth-points">
+            <li><svg viewBox="0 0 24 24"><path d="M4 19c4 0 4-6 8-6s4 6 8 6"/><circle cx="4" cy="19" r="1.5"/><circle cx="20" cy="19" r="1.5"/><path d="M12 13V4l5 2.5L12 9"/></svg>Trilha em ordem, do primeiro dia ao posto</li>
+            <li><svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg>Vídeos curtos e passo a passo</li>
+            <li><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg>Acesso individual com CPF e senha</li>
+          </ul>
+        </div>
+      <form class="form-card" id="trocaForm" novalidate>
+        <p class="kicker">Primeiro acesso</p>
+        <h2>Crie a sua senha</h2>
+        <p class="sub">Bem-vindo, <span id="nomeTroca"></span>! Por segurança, troque a senha provisória antes de começar a trilha.</p>
+        <div class="field">
+          <label for="nova">Nova senha</label>
+          <div class="input">
+            <input id="nova" type="password" autocomplete="new-password" placeholder="Mínimo 8 caracteres">
+            <button class="eye" id="olho1" type="button" aria-label="Mostrar senha"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+          </div>
+        </div>
+        <div class="meter"><span id="meter"></span></div>
+        <div class="field">
+          <label for="confirma">Repita a nova senha</label>
+          <div class="input">
+            <input id="confirma" type="password" autocomplete="new-password" placeholder="Digite de novo">
+            <button class="eye" id="olho2" type="button" aria-label="Mostrar senha"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+          </div>
+        </div>
+        <ul class="rules">
+          <li data-rule="tam">Pelo menos 8 caracteres</li>
+          <li data-rule="mix">Letras e números</li>
+          <li data-rule="cpf">Não pode ter o seu CPF</li>
+          <li data-rule="igual">As duas senhas iguais</li>
+        </ul>
+        <button class="btn btn--gold btn--lg btn--block" id="salvar" type="submit" disabled>Salvar e começar</button>
+      </form>
+    </div>
+  </section>
+  <span class="demo-tag">Prévia visual · dados de exemplo</span>
+  <script src="area.js?v=20261207b"></script>
+</body>
+</html>

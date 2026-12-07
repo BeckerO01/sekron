@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <title>Minha trilha | Área do funcionário</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#07080a">
+  <link rel="icon" href="../assets/img/favicon.ico">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="area.css?v=20261207b">
+</head>
+<body data-page="lista">
+  <header class="header">
+    <div class="container header-inner">
+      <a href="tutoriais" class="brand" aria-label="Início da área do funcionário"><img src="../assets/img/logo.png" alt="Grupo Sekron" width="60" height="60"><span class="brand-text"><strong>GRUPO SEKRON</strong>Área do funcionário</span></a>
+      <div class="user">
+        <span class="avatar" id="avatar"></span>
+        <span class="user-name"><span id="userNome"></span><small id="userArea"></small></span>
+        <button class="btn btn--ghost btn--sm" id="sair" type="button">Sair</button>
+      </div>
+    </div>
+  </header>
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <p class="alert alert--ok" id="senhaOk" hidden>Senha criada com sucesso. Bem-vindo!</p>
+        <p class="eyebrow">Trilha · <span id="trilhaNome"></span></p>
+        <h1 class="title"><span id="ola">Olá.</span><br><span class="gold-text">Siga o caminho.</span></h1>
+        <p class="lead">Uma etapa de cada vez: assista, leia e conclua para liberar a próxima.</p>
+        <div class="track-switch" id="trackSwitch" hidden></div>
+      </div>
+      <div class="prog">
+        <div class="prog-top">
+          <div class="ring">
+            <svg viewBox="0 0 92 92"><circle class="bg" cx="46" cy="46" r="40"/><circle class="fg" id="ringFg" cx="46" cy="46" r="40"/></svg>
+            <b id="pct">0%</b>
+          </div>
+          <div>
+            <div class="prog-label">Seu progresso</div>
+            <div class="prog-step" id="progStep"></div>
+            <div class="prog-sub" id="progSub"></div>
+          </div>
+        </div>
+        <a class="btn btn--gold" id="progBtn" href="#">Continuar trilha <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+      </div>
+    </div>
+  </section>
+  <main class="path-sec">
+    <div class="container">
+      <ol class="path" id="path"></ol>
+      <div class="path-foot"><button type="button" id="reiniciar">Prévia: reiniciar o progresso</button></div>
+    </div>
+  </main>
+  <footer class="footer">
+    <div class="container footer-inner">
+      <a href="/" class="brand"><img src="../assets/img/logo.png" alt="" width="44" height="44"><span class="brand-text"><strong>GRUPO SEKRON</strong>Uso interno</span></a>
+      <span>© 2026 Grupo Sekron. Há 23 anos, nossa família cuidando da sua.</span>
+      <a class="link" href="/">Voltar ao site ↗</a>
+    </div>
+  </footer>
+  <span class="demo-tag">Prévia visual · dados de exemplo</span>
+  <script src="area.js?v=20261207b"></script>
+</body>
+</html>
