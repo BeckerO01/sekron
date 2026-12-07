@@ -99,8 +99,8 @@ html.returning .preloader { opacity: 0; } /* visitante que volta: só aparece se
 .header.is-scrolled { background: rgba(7,8,10,.72); backdrop-filter: blur(16px) saturate(140%); -webkit-backdrop-filter: blur(16px) saturate(140%); border-color: var(--line-soft); --header-h: 70px; }
 .header-inner { height: 100%; display: flex; align-items: center; gap: 32px; }
 .brand { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
-.brand-logo { width: 52px; height: 52px; object-fit: contain; transition: width .4s var(--ease), height .4s var(--ease); }
-.header.is-scrolled .brand-logo { width: 44px; height: 44px; }
+.brand-logo { width: 72px; height: 72px; object-fit: contain; transition: width .4s var(--ease), height .4s var(--ease); }
+.header.is-scrolled .brand-logo { width: 60px; height: 60px; }
 .brand-text { font-family: var(--f-display); font-size: 12px; letter-spacing: .3em; color: var(--muted); line-height: 1.1; display: flex; flex-direction: column; }
 .brand-text strong { font-size: 18px; letter-spacing: .12em; color: var(--text); font-weight: 700; }
 .nav { display: flex; gap: 6px; margin: 0 auto; }
@@ -1157,8 +1157,8 @@ html:not(.js) .route-svg, html:not(.js) .route-dot { display: none; }
   :root { --header-h: 70px; }
   .container { padding: 0 16px; }
   .brand-text { display: none; }
-  .brand-logo { width: 62px; height: 62px; }
-  .header.is-scrolled .brand-logo { width: 54px; height: 54px; }
+  .brand-logo { width: 66px; height: 66px; }
+  .header.is-scrolled .brand-logo { width: 56px; height: 56px; }
   .header-actions .btn--gold { display: none; }
   .hero-eyebrow { font-size: 11.5px; letter-spacing: .1em; }
   .hero-ctas .btn, .hero-ctas .am-btn { flex: 1 1 100%; height: 58px; justify-content: center; }
