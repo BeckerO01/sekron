@@ -523,11 +523,14 @@
       if (nextBtn) nextBtn.disabled = prog > stops[stops.length - 1] - 0.005;
     };
 
+    // No celular (toque) não há encaixe: o encaixe brigava com o dedo e puxava a página sozinho depois de cada toque.
+    // A rolagem fica livre e os cartões seguem o dedo; no computador o encaixe continua.
+    const isTouch = matchMedia("(hover: none) and (pointer: coarse)").matches;
     const st = ScrollTrigger.create({
       trigger: d3, start: "top top", end: "bottom bottom",
       onUpdate: (self) => render(self.progress), onRefresh: (self) => render(self.progress),
       // encaixa na parada seguinte no sentido da rolagem, sem "pular" paradas por embalo
-      snap: {
+      snap: isTouch ? false : {
         snapTo: (v, self) => {
           const cur = self.progress;
           const here = stops.find((s) => Math.abs(s - cur) < 0.012);
