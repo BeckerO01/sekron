@@ -228,7 +228,7 @@
   /* ---------- Contato: formulário com abas; envia a mensagem pronta pelo WhatsApp ---------- */
   const ctForm = $("#ctForm");
   if (ctForm) {
-    const WA = "554198750995";
+    const WA = "5541998750995";
     const SUBJECTS = {
       orcamento: { label: "Pedido de orçamento", intro: "Conte o que você precisa e um especialista Sekron monta a proposta para você." },
       vagas: { label: "Trabalhe conosco", intro: "Conte um pouco sobre você e a vaga que procura. Depois de enviar, anexe o seu currículo na conversa do WhatsApp." },
