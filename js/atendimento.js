@@ -17,13 +17,13 @@
   var CONTEXTO = [
     /* ===== Conversa ===== */
     { id: "saudacao", conversa: true, chaves: ["oi", "ola", "bom dia", "boa tarde", "boa noite", "e ai", "opa", "eae", "salve", "hello", "hey"],
-      resposta: ["Olá! Tudo bem? 😊", "Sou o assistente do Grupo Sekron. Posso tirar dúvidas sobre segurança, portaria, monitoramento, limpeza, vagas ou te passar para a equipe. Em que posso ajudar?"],
+      resposta: ["Olá! Tudo bem? 😊", "Sou o Maurício, assistente virtual do Grupo Sekron. Posso tirar dúvidas sobre segurança, portaria, monitoramento, limpeza, vagas ou te passar para a equipe. Em que posso ajudar?"],
       botoes: ["fluxo:orcamento", "faq:servicos", "fluxo:cliente", "fluxo:vagas"] },
     { id: "tudo_bem", conversa: true, chaves: ["tudo bem", "tudo bom", "como vai", "como voce esta", "beleza", "suave", "td bem", "blz"],
       resposta: "Tudo ótimo por aqui, obrigado por perguntar! E com você? Me conta como posso ajudar.",
       botoes: ["faq:servicos", "fluxo:orcamento"] },
-    { id: "quem_e_voce", conversa: true, chaves: ["quem e voce", "voce e um robo", "voce e robo", "e um bot", "e humano", "e uma pessoa", "seu nome", "como voce se chama", "voce e real", "inteligencia artificial voce"],
-      resposta: "Sou o assistente virtual do Grupo Sekron, um robô que responde as dúvidas mais comuns na hora. Quando precisar de uma pessoa, eu te encaminho para a equipe pelo WhatsApp, com a mensagem pronta.",
+    { id: "quem_e_voce", conversa: true, chaves: ["mauricio", "quem e voce", "voce e um robo", "voce e robo", "e um bot", "e humano", "e uma pessoa", "seu nome", "como voce se chama", "voce e real", "inteligencia artificial voce"],
+      resposta: "Sou o Maurício, assistente virtual do Grupo Sekron. Sou um robô que responde as dúvidas mais comuns na hora. Quando precisar de uma pessoa, eu te encaminho para a equipe pelo WhatsApp, com a mensagem pronta.",
       botoes: ["fluxo:outro", "faq:servicos"] },
     { id: "obrigado", conversa: true, chaves: ["obrigado", "obrigada", "valeu", "agradeco", "brigado", "vlw", "obg", "grato", "grata"],
       resposta: "Imagina! Precisando, é só chamar. 😊",
@@ -269,12 +269,12 @@
   function h(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
 
   function montar() {
-    el = h("div", "sk-bot"); el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Atendimento Sekron"); el.hidden = true;
+    el = h("div", "sk-bot"); el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Maurício, assistente virtual da Sekron"); el.hidden = true;
     el.setAttribute("data-lenis-prevent", "");
     var head = h("div", "sk-bot__head");
-    var t = h("div", "sk-bot__t"); t.appendChild(h("strong", null, "Assistente Sekron")); t.appendChild(h("span", null, "Online agora"));
+    var t = h("div", "sk-bot__t"); t.appendChild(h("strong", null, "Maurício")); t.appendChild(h("span", null, "Assistente virtual Sekron · online"));
     var x = h("button", "sk-bot__x", "×"); x.type = "button"; x.setAttribute("aria-label", "Fechar"); x.onclick = fechar;
-    head.appendChild(h("div", "sk-bot__av", "S")); head.appendChild(t); head.appendChild(x);
+    head.appendChild(t); head.appendChild(x);
     body = h("div", "sk-bot__body"); body.setAttribute("aria-live", "polite");
     var foot = h("div", "sk-bot__foot");
     ops = h("div", "sk-ops");
@@ -377,7 +377,7 @@
     if (!el) montar();
     if (!el.hidden) return fechar();
     el.hidden = false; requestAnimationFrame(function () { el.classList.add("is-open"); });
-    if (!iniciou) { iniciou = true; bot(["Olá! 👋 Sou o assistente do Grupo Sekron.", "Pode perguntar sobre nossos serviços, orçamento, vagas ou o que precisar."]).then(menu); }
+    if (!iniciou) { iniciou = true; bot(["Olá! 👋 Eu sou o Maurício, assistente virtual do Grupo Sekron.", "Pode perguntar sobre nossos serviços, orçamento, vagas ou o que precisar."]).then(menu); }
     setTimeout(function () { input.focus(); }, 300);
   }
   function fechar() { el.classList.remove("is-open"); setTimeout(function () { el.hidden = true; }, 250); }
