@@ -1,0 +1,32 @@
+/* Área do cliente: botões das lojas (App Store / Google Play) */
+.ac-card { max-width: 560px; width: 100%; }
+.ac-step[hidden] { display: none; }
+.ac-kicker { margin: 0 0 6px; font: 600 12.5px var(--f-body); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.ac-title { margin: 0 0 18px; font-family: var(--f-display); font-size: clamp(26px, 2.6vw, 34px); letter-spacing: -.02em; line-height: 1.1; }
+.ac-desc { margin: -8px 0 20px; color: var(--muted); font-size: 15.5px; line-height: 1.5; }
+
+
+.ac-redirect { margin: 0 0 16px; padding: 12px 14px; border-radius: 12px; background: #fff6da; color: #6b4e00; font-size: 14.5px; font-weight: 500; }
+
+.ac-stores { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.ac-store { display: grid; justify-items: center; gap: 14px; padding: 16px; border: 1px solid var(--line); border-radius: 18px; background: #fff; }
+.ac-store[hidden] { display: none; }
+.ac-store-btn {
+  display: inline-flex; align-items: center; gap: 10px; width: 100%; justify-content: center;
+  padding: 11px 16px; border-radius: 12px; background: #15161a; color: #fff; transition: background .3s, color .3s;
+}
+.ac-store-btn:hover { background: var(--gold); color: #111; }
+.ac-store-btn svg { width: 24px; height: 24px; flex-shrink: 0; }
+.ac-store-btn span { display: grid; line-height: 1.1; font: 600 16px var(--f-display); text-align: left; }
+.ac-store-btn small { font: 500 11px var(--f-body); opacity: .75; }
+.ac-qr { width: 132px; height: 132px; border-radius: 8px; background: #f1efe8; }
+.ac-note { margin: 14px 0 0; font-size: 13.5px; color: var(--muted); text-align: center; }
+.ac-web { display: block; margin-top: 12px; text-align: center; font-size: 14px; font-weight: 600; text-decoration: underline; }
+.ac-web[hidden] { display: none; }
+
+/* No celular: só o botão da loja do aparelho, sem QR */
+.is-mobile .ac-qr, .is-mobile .ac-note { display: none; }
+.is-mobile .ac-stores { grid-template-columns: 1fr; }
+@media (max-width: 520px) {
+  .ac-stores { grid-template-columns: 1fr; }
+}
