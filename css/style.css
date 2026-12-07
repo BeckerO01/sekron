@@ -1096,6 +1096,9 @@ html.lenis, html.lenis body { height: auto; }
 .hero--stage .hero-inner { margin-left: auto; margin-right: auto; }
 .has-flood #sobre { position: relative; z-index: 3; border-radius: 40px 40px 0 0; box-shadow: 0 -30px 80px -20px rgba(0,0,0,.35); }
 @media (max-width: 640px) { .has-flood #sobre { border-radius: 28px 28px 0 0; } }
+/* depois de preso, o topo continua deslocado uma tela para baixo (pinSpacing: false); todas as seções seguintes ficam por cima dele,
+   senão a parte de baixo do topo (preta com grão dourado) aparece como uma faixa entre as seções */
+.has-flood .block { z-index: 3; }
 
 /* =========================================================
    HOME — COMO FUNCIONA: um risco dourado se desenha com a rolagem e liga as etapas
