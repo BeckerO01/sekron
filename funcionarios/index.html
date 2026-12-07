@@ -9,51 +9,49 @@
   <link rel="icon" href="../assets/img/favicon.ico">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="area.css?v=20261207a">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="area.css?v=20261207b">
 </head>
 <body data-page="login">
-<div class="auth">
-  <aside class="auth-side">
-    <a href="/" class="brand"><img src="../assets/img/logo.png" alt="" width="52" height="52">Grupo Sekron</a>
-    <div>
-      <p class="eyebrow">Área do funcionário</p>
-      <h1 class="auth-title">Treinamento<br><span class="gold-text">na palma da mão.</span></h1>
-      <p class="auth-lead">Tutoriais em texto e vídeo para o seu dia a dia no posto. Acesse quando e onde quiser.</p>
-      <ul class="auth-points">
-        <li><svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg>Vídeos curtos e passo a passo</li>
-        <li><svg viewBox="0 0 24 24"><path d="M3 7l9-4 9 4-9 4-9-4z"/><path d="M3 12l9 4 9-4M3 17l9 4 9-4"/></svg>Separados por área: portaria, vigilância, limpeza…</li>
-        <li><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z"/></svg>Acesso individual e seguro</li>
-      </ul>
-    </div>
-    <p class="auth-foot">Problemas para entrar? Fale com o seu supervisor ou com o RH.</p>
-  </aside>
-  <main class="auth-main">
-    <form class="auth-card" id="loginForm" novalidate>
-      <h2>Entrar</h2>
-      <p class="sub">Use o seu CPF e a sua senha.</p>
-      <p class="alert alert--error" id="loginErro" role="alert" hidden></p>
-      <div class="field">
-        <label for="cpf">CPF</label>
-        <div class="input"><input id="cpf" name="cpf" inputmode="numeric" autocomplete="username" placeholder="000.000.000-00" required></div>
-      </div>
-      <div class="field">
-        <label for="senha">Senha</label>
-        <div class="input">
-          <input id="senha" name="senha" type="password" autocomplete="current-password" placeholder="Sua senha" required>
-          <button class="eye" id="olho" type="button" aria-label="Mostrar senha"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+  <section class="auth">
+    <header class="header"><div class="container header-inner"><a href="/" class="brand" aria-label="Grupo Sekron, página inicial"><img src="../assets/img/logo.png" alt="Grupo Sekron" width="72" height="72"><span class="brand-text"><strong>GRUPO SEKRON</strong>Área do funcionário</span></a><a href="/" class="btn btn--ghost btn--sm">Voltar ao site</a></div></header>
+    <div class="container auth-grid">
+      <div>
+          <p class="eyebrow">Área do funcionário</p>
+          <h1 class="title">Seu caminho<br><span class="gold-text">na Sekron.</span></h1>
+          <p class="lead">Uma trilha de tutoriais em vídeo e texto, etapa por etapa, para o seu dia a dia no posto.</p>
+          <ul class="auth-points">
+            <li><svg viewBox="0 0 24 24"><path d="M4 19c4 0 4-6 8-6s4 6 8 6"/><circle cx="4" cy="19" r="1.5"/><circle cx="20" cy="19" r="1.5"/><path d="M12 13V4l5 2.5L12 9"/></svg>Trilha em ordem, do primeiro dia ao posto</li>
+            <li><svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg>Vídeos curtos e passo a passo</li>
+            <li><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></svg>Acesso individual com CPF e senha</li>
+          </ul>
         </div>
-      </div>
-      <button class="btn btn--gold btn--block" type="submit">Entrar</button>
-      <div class="hint">
-        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg>
-        <span><strong>Primeiro acesso?</strong> A sua senha é o seu CPF, só os números. Logo depois você cria uma senha nova.</span>
-      </div>
-      <a class="small-link" href="#" onclick="this.textContent='Peça ao seu supervisor ou ao RH para redefinir a sua senha.';return false;">Esqueci a minha senha</a>
-    </form>
-  </main>
-</div>
-<span class="demo-tag">Prévia visual · entre com admin / admin</span>
-<script src="area.js?v=20261207a"></script>
+      <form class="form-card" id="loginForm" novalidate>
+        <p class="kicker">Acesso restrito</p>
+        <h2>Entrar</h2>
+        <p class="sub">Use o seu CPF e a sua senha.</p>
+        <p class="alert alert--error" id="loginErro" role="alert" hidden></p>
+        <div class="field">
+          <label for="cpf">CPF</label>
+          <div class="input"><input id="cpf" name="cpf" inputmode="numeric" autocomplete="username" placeholder="000.000.000-00" required></div>
+        </div>
+        <div class="field">
+          <label for="senha">Senha</label>
+          <div class="input">
+            <input id="senha" name="senha" type="password" autocomplete="current-password" placeholder="Sua senha" required>
+            <button class="eye" id="olho" type="button" aria-label="Mostrar senha"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
+          </div>
+        </div>
+        <button class="btn btn--gold btn--lg btn--block" type="submit">Entrar <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+        <div class="hint">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8h.01M11 12h1v4h1"/></svg>
+          <span><strong>Primeiro acesso?</strong> A sua senha é o seu CPF, só os números. Logo depois você cria uma senha nova.</span>
+        </div>
+        <button class="small-link" id="esqueci" type="button">Esqueci a minha senha</button>
+      </form>
+    </div>
+  </section>
+  <span class="demo-tag">Prévia · entre com admin / admin</span>
+  <script src="area.js?v=20261207b"></script>
 </body>
 </html>

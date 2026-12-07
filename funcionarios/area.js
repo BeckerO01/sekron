@@ -47,24 +47,45 @@
       texto: '## Procedimento\n1. Verifique as câmeras do local\n2. Ligue para o contato responsável\n3. Se houver suspeita, acione a viatura e a polícia\n4. Registre tudo na ocorrência' }
   ];
 
+  /* ---------- Trilhas: Geral primeiro, depois a área da pessoa (em ordem) ---------- */
+  function trilha(area) {
+    var geral = TUTORIAIS.filter(function (t) { return t.area === 'geral'; });
+    return area === 'geral' ? geral : geral.concat(TUTORIAIS.filter(function (t) { return t.area === area; }));
+  }
+
   /* ---------- "Sessão" de mentira (só no navegador) ---------- */
   var KEY = 'sekron_func_demo';
   function sessao() { try { return JSON.parse(sessionStorage.getItem(KEY)) || null; } catch (e) { return null; } }
   function salvar(s) { sessionStorage.setItem(KEY, JSON.stringify(s)); }
   function sair() { sessionStorage.removeItem(KEY); location.href = './'; }
 
-  var DONE_KEY = 'sekron_func_vistos';
-  function vistos() { try { return JSON.parse(localStorage.getItem(DONE_KEY)) || [3, 1]; } catch (e) { return [3, 1]; } }
-  function setVisto(id, on) {
-    var v = vistos().filter(function (x) { return x !== id; });
-    if (on) v.push(id);
-    localStorage.setItem(DONE_KEY, JSON.stringify(v));
+  var DONE_KEY = 'sekron_func_concluidos';
+  function vistos() { try { return JSON.parse(localStorage.getItem(DONE_KEY)) || [1]; } catch (e) { return [1]; } }
+  function concluir(id) { var v = vistos(); if (v.indexOf(id) === -1) { v.push(id); localStorage.setItem(DONE_KEY, JSON.stringify(v)); } }
+  function feito(id) { return vistos().indexOf(id) > -1; }
+
+  /* Estado de cada etapa: done | current | locked */
+  function estados(lista) {
+    var achouAtual = false;
+    return lista.map(function (t) {
+      if (feito(t.id)) return 'done';
+      if (!achouAtual) { achouAtual = true; return 'current'; }
+      return 'locked';
+    });
   }
 
   function $(s, r) { return (r || document).querySelector(s); }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function areaNome(id) { var a = AREAS.filter(function (x) { return x.id === id; })[0]; return a ? a.nome : ''; }
   function iniciais(nome) { return nome.split(/\s+/).slice(0, 2).map(function (p) { return p[0]; }).join('').toUpperCase(); }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+
+  var IC = {
+    check: '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+    lock: '<svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+    arrow: '<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+    trophy: '<svg viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0V4z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 21h8M9 17h6"/></svg>'
+  };
 
   /* ---------- CPF ---------- */
   function digitos(s) { return String(s).replace(/\D/g, ''); }
@@ -98,6 +119,7 @@
   function paginaLogin() {
     var form = $('#loginForm'), user = $('#cpf'), pass = $('#senha'), err = $('#loginErro');
     olho($('#olho'), pass);
+    $('#esqueci').addEventListener('click', function () { this.textContent = 'Peça ao seu supervisor ou ao RH para redefinir a sua senha.'; });
     user.addEventListener('input', function () {
       if (/^[\d.\-\s]*$/.test(user.value)) user.value = mascaraCpf(user.value);
       user.classList.remove('is-error'); err.hidden = true;
@@ -106,11 +128,10 @@
       e.preventDefault();
       var u = user.value.trim(), s = pass.value;
       function erro(msg) { err.textContent = msg; err.hidden = false; user.classList.add('is-error'); }
-
       // Acesso de administrador (prévia): admin / admin
       if (u.toLowerCase() === 'admin') {
         if (s !== 'admin') return erro('Usuário ou senha incorretos.');
-        salvar({ nome: 'Administrador', area: 'geral', admin: true });
+        salvar({ nome: 'Administrador', area: 'portaria', admin: true });
         location.href = 'tutoriais';
         return;
       }
@@ -145,7 +166,7 @@
       Object.keys(r).forEach(function (k) { $('[data-rule="' + k + '"]').classList.toggle('ok', r[k]); });
       var pts = (r.tam ? 1 : 0) + (r.mix ? 1 : 0) + (v.length >= 12 ? 1 : 0) + (/[^a-z0-9]/i.test(v) ? 1 : 0);
       bar.style.width = (v ? Math.max(12, pts * 25) : 0) + '%';
-      bar.style.background = pts >= 3 ? 'var(--ok)' : pts === 2 ? 'var(--gold)' : 'var(--danger)';
+      bar.style.background = pts >= 3 ? '#1f9d5c' : pts === 2 ? '#fabe21' : '#d8402f';
       btn.disabled = !(r.tam && r.mix && r.cpf && r.igual);
     }
     nova.addEventListener('input', checar); conf.addEventListener('input', checar);
@@ -164,72 +185,110 @@
     if (!s) { location.href = './'; return null; }
     if (s.trocar) { location.href = 'trocar-senha'; return null; }
     $('#userNome').textContent = s.nome;
-    $('#userArea').textContent = s.admin ? 'Administrador' : areaNome(s.area);
+    $('#userArea').textContent = s.admin ? 'Acesso de admin' : areaNome(s.area);
     $('#avatar').textContent = iniciais(s.nome);
     $('#sair').addEventListener('click', sair);
     return s;
   }
 
-  function thumb(t, big) {
-    return '<div class="thumb">' +
-      (vistos().indexOf(t.id) > -1 && !big ? '<span class="done-badge"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Concluído</span>' : '') +
-      '<svg viewBox="0 0 24 24">' + ICONS[t.area] + '</svg>' +
-      (t.video ? '<span class="play"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg>Vídeo</span>' : '') +
-      '</div>';
-  }
   function meta(t) {
     return '<div class="meta"><span><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>' + t.min + ' min</span>' +
-      '<span><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h5"/></svg>' + (t.video ? 'Vídeo + texto' : 'Texto') + '</span></div>';
+      '<span><svg viewBox="0 0 24 24">' + (t.video ? '<path d="M7 4.5v15l13-7.5z"/>' : '<path d="M4 5h16v14H4z"/><path d="M8 9h8M8 13h5"/>') + '</svg>' + (t.video ? 'Vídeo + texto' : 'Leitura') + '</span></div>';
   }
 
-  /* ---------- Lista de tutoriais ---------- */
+  /* Brilho que segue o mouse nos cartões (igual aos cartões de serviço do site) */
+  function brilho(root) {
+    root.addEventListener('pointermove', function (e) {
+      var c = e.target.closest('.step-card'); if (!c) return;
+      var r = c.getBoundingClientRect();
+      c.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+      c.style.setProperty('--my', (e.clientY - r.top) + 'px');
+    });
+  }
+
+  /* ---------- Início: a trilha ---------- */
   function paginaLista() {
     var s = exigirLogin(); if (!s) return;
     if (/senha=ok/.test(location.search)) { $('#senhaOk').hidden = false; history.replaceState(null, '', 'tutoriais'); }
-    $('#ola').textContent = 'Olá, ' + s.nome.split(' ')[0] + '!';
+    $('#ola').textContent = 'Olá, ' + s.nome.split(' ')[0] + '.';
 
-    var v = vistos(), total = TUTORIAIS.length, feitos = TUTORIAIS.filter(function (t) { return v.indexOf(t.id) > -1; }).length;
-    $('#progNum').innerHTML = feitos + ' <small>de ' + total + ' concluídos</small>';
-    setTimeout(function () { $('#progBar').style.width = Math.round(feitos / total * 100) + '%'; }, 80);
+    var area = sessionStorage.getItem('sekron_func_trilha') || s.area;
 
-    // Continuar: primeiro tutorial não visto da área da pessoa (ou geral)
-    var prox = TUTORIAIS.filter(function (t) { return v.indexOf(t.id) === -1 && (t.area === s.area || t.area === 'geral'); })[0]
-      || TUTORIAIS.filter(function (t) { return v.indexOf(t.id) === -1; })[0];
-    var cont = $('#continuar');
-    if (prox) {
-      cont.innerHTML = '<a class="continue" href="tutorial?id=' + prox.id + '">' + thumb(prox, true) +
-        '<div class="continue-body"><span class="tag">' + areaNome(prox.area) + '</span><h3>' + esc(prox.titulo) + '</h3><p>' + esc(prox.resumo) + '</p>' + meta(prox) + '</div></a>';
-    } else { $('#contSec').hidden = true; }
-
-    var filtro = 'todos', busca = '';
-    var chips = $('#chips');
-    var lista = [{ id: 'todos', nome: 'Todos' }].concat(AREAS);
-    chips.innerHTML = lista.map(function (a) {
-      var n = a.id === 'todos' ? total : TUTORIAIS.filter(function (t) { return t.area === a.id; }).length;
-      return '<button class="chip' + (a.id === filtro ? ' is-on' : '') + '" data-area="' + a.id + '">' + a.nome + '<span class="count">' + n + '</span></button>';
-    }).join('');
-    chips.addEventListener('click', function (e) {
-      var b = e.target.closest('.chip'); if (!b) return;
-      filtro = b.dataset.area;
-      chips.querySelectorAll('.chip').forEach(function (c) { c.classList.toggle('is-on', c === b); });
-      render();
-    });
-    $('#busca').addEventListener('input', function (e) { busca = e.target.value.trim().toLowerCase(); render(); });
-
-    function norm(s) { return s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
-    function render() {
-      var q = norm(busca);
-      var itens = TUTORIAIS.filter(function (t) {
-        return (filtro === 'todos' || t.area === filtro) && (!q || norm(t.titulo + ' ' + t.resumo + ' ' + t.texto).indexOf(q) > -1);
+    // Admin pode ver a trilha de cada área
+    if (s.admin) {
+      var sw = $('#trackSwitch');
+      sw.hidden = false;
+      sw.innerHTML = '<span>Ver trilha de</span>' + AREAS.filter(function (a) { return a.id !== 'geral'; }).map(function (a) {
+        return '<button class="chip' + (a.id === area ? ' is-on' : '') + '" data-area="' + a.id + '">' + a.nome + '</button>';
+      }).join('');
+      sw.addEventListener('click', function (e) {
+        var b = e.target.closest('.chip'); if (!b) return;
+        area = b.dataset.area; sessionStorage.setItem('sekron_func_trilha', area);
+        sw.querySelectorAll('.chip').forEach(function (c) { c.classList.toggle('is-on', c === b); });
+        render();
       });
-      $('#listaTitulo').textContent = filtro === 'todos' ? 'Todos os tutoriais' : areaNome(filtro);
-      $('#listaQtd').textContent = itens.length + (itens.length === 1 ? ' tutorial' : ' tutoriais');
-      $('#grid').innerHTML = itens.length ? itens.map(function (t) {
-        return '<a class="card" href="tutorial?id=' + t.id + '">' + thumb(t) +
-          '<div class="card-body"><span class="tag">' + areaNome(t.area) + '</span><h3>' + esc(t.titulo) + '</h3><p>' + esc(t.resumo) + '</p>' + meta(t) + '</div></a>';
-      }).join('') : '<div class="empty">Nenhum tutorial encontrado para "' + esc(busca) + '".</div>';
+    }
+
+    $('#reiniciar').addEventListener('click', function () { localStorage.setItem(DONE_KEY, '[]'); render(); });
+    brilho($('#path'));
+
+    function render() {
+      var lista = trilha(area), est = estados(lista);
+      var feitos = est.filter(function (x) { return x === 'done'; }).length, total = lista.length;
+      var pct = Math.round(feitos / total * 100);
+      var atual = est.indexOf('current');
+
+      $('#trilhaNome').textContent = areaNome(area);
+      $('#pct').textContent = pct + '%';
+      var C = 2 * Math.PI * 40;
+      $('#ringFg').style.strokeDasharray = C;
+      requestAnimationFrame(function () { $('#ringFg').style.strokeDashoffset = C * (1 - pct / 100); });
+      if (atual > -1) {
+        $('#progStep').textContent = 'Etapa ' + (atual + 1) + ' de ' + total;
+        $('#progSub').textContent = feitos + ' concluída' + (feitos === 1 ? '' : 's') + ' · faltam ' + (total - feitos);
+        $('#progBtn').href = 'tutorial?id=' + lista[atual].id;
+        $('#progBtn').firstChild.textContent = feitos ? 'Continuar trilha ' : 'Começar trilha ';
+        $('#progBtn').hidden = false;
+      } else {
+        $('#progStep').textContent = 'Trilha concluída!';
+        $('#progSub').textContent = 'Você concluiu as ' + total + ' etapas.';
+        $('#progBtn').hidden = true;
+      }
+
+      var html = '<div class="path-line"><span id="pathFill"></span></div>';
+      html += lista.map(function (t, i) {
+        var st = est[i], lado = i % 2 ? 'right' : 'left';
+        var badge = st === 'done' ? '<span class="badge badge--done">' + IC.check + 'Concluído</span>'
+          : st === 'current' ? '<span class="badge badge--now">Você está aqui</span>'
+          : '<span class="badge badge--lock">' + IC.lock + 'Bloqueado</span>';
+        var corpo = '<div class="step-head"><span class="step-idx">Etapa ' + pad(i + 1) + ' · ' + areaNome(t.area) + '</span>' + badge + '</div>' +
+          '<h3>' + esc(t.titulo) + '</h3><p>' + esc(t.resumo) + '</p>' + meta(t) +
+          (st === 'current' ? '<span class="step-cta">' + (feitos ? 'Continuar' : 'Começar') + IC.arrow + '</span>' : '') +
+          (st === 'done' ? '<span class="step-cta">Rever' + IC.arrow + '</span>' : '');
+        var card = st === 'locked'
+          ? '<div class="step-card" title="Conclua a etapa anterior para liberar">' + corpo + '</div>'
+          : '<a class="step-card" href="tutorial?id=' + t.id + '">' + corpo + '</a>';
+        var node = '<span class="step-node">' + (st === 'done' ? IC.check : st === 'locked' ? IC.lock : (i + 1)) + '</span>';
+        return '<li class="step ' + lado + ' is-' + st + '">' + node + card + '</li>';
+      }).join('');
+      var fim = atual === -1;
+      html += '<li class="step step--goal' + (fim ? ' is-done' : '') + '"><span class="step-node">' + IC.trophy + '</span>' +
+        '<div class="goal-card"><h3>' + (fim ? 'Trilha concluída!' : 'Fim da trilha') + '</h3><p>' +
+        (fim ? 'Parabéns! Você está pronto para o posto.' : 'Conclua todas as etapas para terminar a trilha de ' + areaNome(area) + '.') + '</p></div></li>';
+      $('#path').innerHTML = html;
+
+      // Linha dourada até a etapa atual
+      requestAnimationFrame(function () {
+        var nodes = $('#path').querySelectorAll('.step-node');
+        var line = $('#path .path-line');
+        var alvo = nodes[atual > -1 ? atual : nodes.length - 1];
+        var top = line.getBoundingClientRect().top;
+        var r = alvo.getBoundingClientRect();
+        setTimeout(function () { $('#pathFill').style.height = Math.max(0, r.top + r.height / 2 - top) + 'px'; }, 60);
+      });
     }
     render();
+    window.addEventListener('resize', function () { clearTimeout(window.__rt); window.__rt = setTimeout(render, 200); });
   }
 
   /* ---------- Texto simples -> HTML ---------- */
@@ -256,40 +315,68 @@
     var s = exigirLogin(); if (!s) return;
     var id = +(new URLSearchParams(location.search).get('id')) || 1;
     var t = TUTORIAIS.filter(function (x) { return x.id === id; })[0] || TUTORIAIS[0];
+    var area = t.area === 'geral' ? (sessionStorage.getItem('sekron_func_trilha') || s.area) : t.area;
+    var lista = trilha(area);
+    var i = lista.indexOf(t);
+
     document.title = t.titulo + ' | Área do funcionário';
-    $('#crumbArea').textContent = areaNome(t.area);
-    $('#crumbArea').href = 'tutoriais';
+    $('#crumbArea').textContent = 'Trilha ' + areaNome(area);
     $('#crumbTitulo').textContent = t.titulo;
-    $('#tag').textContent = areaNome(t.area);
+
+    function lateral() {
+      var est = estados(lista), feitos = est.filter(function (x) { return x === 'done'; }).length;
+      $('#trilhaTitulo').textContent = 'Trilha: ' + areaNome(area);
+      $('#trilhaInfo').textContent = feitos + ' de ' + lista.length + ' etapas concluídas';
+      $('#trilhaBar').style.width = Math.round(feitos / lista.length * 100) + '%';
+      $('#trilha').innerHTML = lista.map(function (x, n) {
+        var st = est[n], cls = 'is-' + st + (x.id === t.id ? ' is-current' : '');
+        var num = '<span class="n">' + (st === 'done' ? IC.check : st === 'locked' ? IC.lock : n + 1) + '</span>';
+        return st === 'locked' ? '<div class="' + cls + '">' + num + '<span>' + esc(x.titulo) + '</span></div>'
+          : '<a class="' + cls + '" href="tutorial?id=' + x.id + '">' + num + '<span>' + esc(x.titulo) + '</span></a>';
+      }).join('');
+      return est;
+    }
+    var est = lateral();
+
+    // Etapa ainda bloqueada?
+    if (est[i] === 'locked') {
+      var atual = est.indexOf('current');
+      $('#aula').hidden = true;
+      $('#bloqueado').hidden = false;
+      $('#bloqTexto').textContent = 'Esta é a etapa ' + (i + 1) + ' da trilha. Conclua a etapa ' + (atual + 1) + ' (' + lista[atual].titulo + ') para liberar.';
+      $('#bloqBtn').href = 'tutorial?id=' + lista[atual].id;
+      return;
+    }
+
+    $('#etapa').textContent = 'Etapa ' + pad(i + 1) + ' de ' + pad(lista.length) + ' · ' + areaNome(t.area);
     $('#titulo').textContent = t.titulo;
     $('#lead').textContent = t.resumo;
     $('#meta').innerHTML = meta(t);
     $('#conteudo').innerHTML = renderTexto(t.texto);
     if (!t.video) $('#video').hidden = true;
 
+    var prox = lista[i + 1];
     var btn = $('#concluir');
     function pintar() {
-      var on = vistos().indexOf(t.id) > -1;
+      var on = feito(t.id);
       btn.classList.toggle('is-done', on);
-      btn.innerHTML = on ? '✓ Concluído' : 'Marcar como concluído';
+      btn.classList.toggle('btn--gold', !on);
+      btn.disabled = false;
+      btn.innerHTML = on ? IC.check.replace('<svg', '<svg style="transform:none"') + ' Etapa concluída' : 'Concluir etapa ' + (i + 1);
+      $('#prox').innerHTML = on
+        ? (prox ? '<a class="btn btn--ghost" href="tutorial?id=' + prox.id + '">Próxima etapa ' + IC.arrow + '</a>' : '<a class="btn btn--ghost" href="tutoriais">Ver a trilha ' + IC.arrow + '</a>')
+        : '<a class="btn btn--ghost" href="tutoriais">Voltar à trilha</a>';
     }
-    btn.addEventListener('click', function () { setVisto(t.id, vistos().indexOf(t.id) === -1); pintar(); trilha(); });
+    btn.addEventListener('click', function () {
+      if (feito(t.id)) return;
+      concluir(t.id); pintar(); lateral();
+      var u = $('#unlock');
+      u.innerHTML = prox
+        ? '<span><strong>Etapa ' + (i + 2) + ' liberada!</strong> ' + esc(prox.titulo) + '</span><a class="btn btn--gold btn--sm" href="tutorial?id=' + prox.id + '">Ir para a próxima ' + IC.arrow + '</a>'
+        : '<span><strong>Trilha concluída!</strong> Você terminou todas as etapas.</span><a class="btn btn--gold btn--sm" href="tutoriais">Ver a trilha ' + IC.arrow + '</a>';
+      u.classList.add('is-on');
+    });
     pintar();
-
-    var mesma = TUTORIAIS.filter(function (x) { return x.area === t.area; });
-    var i = mesma.indexOf(t);
-    var prox = mesma[i + 1];
-    $('#prox').innerHTML = prox ? '<a class="btn btn--dark" href="tutorial?id=' + prox.id + '">Próximo: ' + esc(prox.titulo) + ' →</a>' : '<a class="btn btn--dark" href="tutoriais">Voltar aos tutoriais</a>';
-
-    $('#trilhaTitulo').textContent = 'Trilha: ' + areaNome(t.area);
-    function trilha() {
-      var v = vistos();
-      $('#trilha').innerHTML = mesma.map(function (x, n) {
-        var cls = (x.id === t.id ? ' is-current' : '') + (v.indexOf(x.id) > -1 ? ' is-done' : '');
-        return '<a class="' + cls + '" href="tutorial?id=' + x.id + '"><span class="n">' + (v.indexOf(x.id) > -1 ? '✓' : n + 1) + '</span><span>' + esc(x.titulo) + '</span></a>';
-      }).join('');
-    }
-    trilha();
   }
 
   var p = document.body.dataset.page;
