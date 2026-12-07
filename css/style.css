@@ -1155,6 +1155,8 @@ html:not(.js) .route-svg, html:not(.js) .route-dot { display: none; }
   :root { --header-h: 70px; }
   .container { padding: 0 16px; }
   .brand-text { display: none; }
+  .brand-logo { width: 62px; height: 62px; }
+  .header.is-scrolled .brand-logo { width: 54px; height: 54px; }
   .header-actions .btn--gold { display: none; }
   .hero-eyebrow { font-size: 11.5px; letter-spacing: .1em; }
   .hero-ctas .btn, .hero-ctas .am-btn { flex: 1 1 100%; height: 58px; justify-content: center; }
