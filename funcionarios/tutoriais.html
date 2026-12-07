@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <title>Tutoriais | Área do funcionário</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#07080a">
+  <link rel="icon" href="../assets/img/favicon.ico">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="area.css?v=20261207a">
+</head>
+<body data-page="lista">
+  <header class="topbar">
+    <div class="wrap">
+      <a href="tutoriais.html" class="brand"><img src="../assets/img/logo.png" alt="" width="44" height="44"><span>Grupo Sekron<small>Área do funcionário</small></span></a>
+      <div class="user">
+        <span class="avatar" id="avatar"></span>
+        <span class="user-name"><span id="userNome"></span><small id="userArea"></small></span>
+        <button class="btn btn--ghost" id="sair" type="button">Sair</button>
+      </div>
+    </div>
+  </header>
+  <section class="hello">
+    <div class="wrap hello-grid">
+      <div>
+        <p class="eyebrow">Seus tutoriais</p>
+        <h1 id="ola">Olá!</h1>
+        <p>Assista aos vídeos, leia o passo a passo e marque como concluído.</p>
+      </div>
+      <div class="progress-card">
+        <div class="lbl">Seu progresso</div>
+        <div class="num" id="progNum"></div>
+        <div class="bar"><span id="progBar" style="width:0"></span></div>
+      </div>
+    </div>
+  </section>
+  <main class="wrap">
+    <div class="tools">
+      <p class="alert alert--ok" id="senhaOk" hidden>Senha criada com sucesso. Bem-vindo!</p>
+      <label class="search">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+        <input id="busca" type="search" placeholder="Buscar tutorial (ex.: encomendas, ronda, alarme)" aria-label="Buscar tutorial">
+      </label>
+      <div class="chips" id="chips" role="toolbar" aria-label="Filtrar por área"></div>
+    </div>
+    <section class="section" id="contSec">
+      <div class="section-head"><h2>Continue de onde parou</h2></div>
+      <div id="continuar"></div>
+    </section>
+    <section class="section">
+      <div class="section-head"><h2 id="listaTitulo">Todos os tutoriais</h2><span id="listaQtd"></span></div>
+      <div class="grid" id="grid"></div>
+    </section>
+  </main>
+  <footer class="foot"><div class="wrap"><span>© 2026 Grupo Sekron. Uso interno.</span><a href="/">Voltar ao site</a></div></footer>
+  <span class="demo-tag">Prévia visual · dados de exemplo</span>
+  <script src="area.js?v=20261207a"></script>
+</body>
+</html>

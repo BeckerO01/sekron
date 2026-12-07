@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <title>Tutorial | Área do funcionário</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#07080a">
+  <link rel="icon" href="../assets/img/favicon.ico">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="area.css?v=20261207a">
+</head>
+<body data-page="tutorial">
+  <header class="topbar">
+    <div class="wrap">
+      <a href="tutoriais.html" class="brand"><img src="../assets/img/logo.png" alt="" width="44" height="44"><span>Grupo Sekron<small>Área do funcionário</small></span></a>
+      <div class="user">
+        <span class="avatar" id="avatar"></span>
+        <span class="user-name"><span id="userNome"></span><small id="userArea"></small></span>
+        <button class="btn btn--ghost" id="sair" type="button">Sair</button>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <nav class="crumbs" aria-label="Você está em"><a href="tutoriais.html">Tutoriais</a><span>›</span><a id="crumbArea" href="tutoriais.html"></a><span>›</span><span id="crumbTitulo"></span></nav>
+    <div class="lesson">
+      <article>
+        <header class="lesson-head">
+          <span class="tag" id="tag"></span>
+          <h1 id="titulo"></h1>
+          <p class="lead" id="lead"></p>
+        </header>
+        <div class="video" id="video">
+          <!-- Na versão final: <iframe src="https://www.youtube-nocookie.com/embed/ID_DO_VIDEO?rel=0" allowfullscreen></iframe> (vídeo não listado) -->
+          <div class="video-ph">
+            <span class="big-play"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg></span>
+            <strong>Vídeo do tutorial</strong>
+            <small>Aqui entra o vídeo não listado do YouTube</small>
+          </div>
+        </div>
+        <div class="content">
+          <div id="meta" style="margin:-6px 0 18px"></div>
+          <div id="conteudo"></div>
+        </div>
+        <div class="lesson-actions">
+          <button class="btn btn--line" id="concluir" type="button">Marcar como concluído</button>
+          <span id="prox"></span>
+        </div>
+      </article>
+      <aside class="aside">
+        <div class="box">
+          <h3 id="trilhaTitulo">Trilha</h3>
+          <nav class="mini" id="trilha"></nav>
+        </div>
+        <div class="box help">
+          <h3>Ficou com dúvida?</h3>
+          <p>Fale com o seu supervisor ou chame a Central 24h.</p>
+          <a class="btn btn--gold btn--block" href="https://wa.me/5541998750995" target="_blank" rel="noopener">Falar com a Central</a>
+        </div>
+      </aside>
+    </div>
+  </main>
+  <footer class="foot"><div class="wrap"><span>© 2026 Grupo Sekron. Uso interno.</span><a href="/">Voltar ao site</a></div></footer>
+  <span class="demo-tag">Prévia visual · dados de exemplo</span>
+  <script src="area.js?v=20261207a"></script>
+</body>
+</html>
