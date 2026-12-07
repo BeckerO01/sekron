@@ -1,0 +1,392 @@
+/* Assistente de atendimento Sekron.
+   Responde sozinho com base no contexto abaixo (palavras-chave, sem IA e sem servidor)
+   e faz a triagem antes de mandar para o WhatsApp com a mensagem pronta.
+   Para ajustar: edite WHATSAPP, CONTEXTO (respostas) e FLUXOS (perguntas da triagem). */
+(function () {
+  "use strict";
+  var WHATSAPP = "5541998750995"; // DDI + DDD + número, só dígitos
+  var WHATSAPP_VAGAS = "5541986166693"; // WhatsApp de vagas e currículos
+
+  var SERVICOS = ["Portaria remota", "Identificação facial", "Monitoramento 24h", "Software condominial",
+    "Vigilância armada", "Portaria 24 horas", "Vigia e ronda", "Limpeza e conservação", "Outro / não sei"];
+
+  /* ---------- CONTEXTO: o que o bot sabe responder ----------
+     chaves: palavras ou trechos que ativam a resposta (sem acento, minúsculas)
+     resposta: texto (pode ser lista de frases, uma por balão)
+     botoes: próximos passos sugeridos (fluxo:xxx abre a triagem, faq:xxx abre outra resposta) */
+  var CONTEXTO = [
+    /* ===== Conversa ===== */
+    { id: "saudacao", conversa: true, chaves: ["oi", "ola", "bom dia", "boa tarde", "boa noite", "e ai", "opa", "eae", "salve", "hello", "hey"],
+      resposta: ["Olá! Tudo bem? 😊", "Sou o assistente do Grupo Sekron. Posso tirar dúvidas sobre segurança, portaria, monitoramento, limpeza, vagas ou te passar para a equipe. Em que posso ajudar?"],
+      botoes: ["fluxo:orcamento", "faq:servicos", "fluxo:cliente", "fluxo:vagas"] },
+    { id: "tudo_bem", conversa: true, chaves: ["tudo bem", "tudo bom", "como vai", "como voce esta", "beleza", "suave", "td bem", "blz"],
+      resposta: "Tudo ótimo por aqui, obrigado por perguntar! E com você? Me conta como posso ajudar.",
+      botoes: ["faq:servicos", "fluxo:orcamento"] },
+    { id: "quem_e_voce", conversa: true, chaves: ["quem e voce", "voce e um robo", "voce e robo", "e um bot", "e humano", "e uma pessoa", "seu nome", "como voce se chama", "voce e real", "inteligencia artificial voce"],
+      resposta: "Sou o assistente virtual do Grupo Sekron, um robô que responde as dúvidas mais comuns na hora. Quando precisar de uma pessoa, eu te encaminho para a equipe pelo WhatsApp, com a mensagem pronta.",
+      botoes: ["fluxo:outro", "faq:servicos"] },
+    { id: "obrigado", conversa: true, chaves: ["obrigado", "obrigada", "valeu", "agradeco", "brigado", "vlw", "obg", "grato", "grata"],
+      resposta: "Imagina! Precisando, é só chamar. 😊",
+      botoes: ["fluxo:orcamento", "fluxo:outro"] },
+    { id: "tchau", conversa: true, chaves: ["tchau", "ate mais", "ate logo", "falou", "flw", "adeus", "boa noite pra voce", "ate amanha"],
+      resposta: "Até mais! Se precisar, a Sekron está aqui 24 horas. 👋" },
+    { id: "elogio", conversa: true, chaves: ["legal", "massa", "top", "show", "perfeito", "otimo", "excelente", "muito bom", "gostei", "parabens"],
+      resposta: "Que bom! 😄 Posso ajudar em mais alguma coisa?",
+      botoes: ["faq:servicos", "fluxo:orcamento"] },
+    { id: "risada", conversa: true, chaves: ["kkk", "kkkk", "haha", "hahaha", "rsrs", "kk", "hehe"],
+      resposta: "😄 Posso ajudar em algo sobre segurança ou serviços da Sekron?",
+      botoes: ["faq:servicos", "fluxo:orcamento"] },
+    { id: "ofensa", conversa: true, chaves: ["burro", "idiota", "lixo", "inutil", "otario", "porcaria", "merda", "droga de", "nao serve"],
+      resposta: "Poxa, sinto muito se não ajudei como devia. Quer falar direto com alguém da equipe? Eles resolvem rapidinho.",
+      botoes: ["fluxo:outro", "faq:contato"] },
+    { id: "piada", conversa: true, chaves: ["piada", "me conta uma", "conta algo", "me faz rir"],
+      resposta: "Lá vai: por que o porteiro levou um lápis para o trabalho? Para desenhar a linha de segurança! 😅 Agora, posso ajudar com algo da Sekron?",
+      botoes: ["faq:servicos"] },
+    { id: "teste", conversa: true, chaves: ["teste", "testando", "123", "alo", "alguem ai", "tem alguem"],
+      resposta: "Estou aqui! 👋 Pode mandar sua dúvida.",
+      botoes: ["faq:servicos", "fluxo:orcamento"] },
+
+    /* ===== Sobre a Sekron ===== */
+    { id: "sobre", chaves: ["sekron", "quem sao", "quem e a sekron", "sobre a empresa", "a empresa", "historia", "quantos anos", "tempo de mercado", "fundada", "fundacao", "familia", "experiencia", "conhecer voces"],
+      resposta: ["O Grupo Sekron é uma empresa familiar de Curitiba com 23 anos de mercado em segurança patrimonial e terceirização de portaria, vigias, limpeza e conservação.",
+        "Já são mais de 240 postos atendidos. Unimos a tradição de família à gestão da nova geração, com tecnologia, análise de dados e inteligência artificial na central 24h."],
+      botoes: ["faq:servicos", "faq:diferenciais", "fluxo:orcamento"] },
+    { id: "diferenciais", chaves: ["diferencial", "diferenciais", "por que a sekron", "porque a sekron", "por que contratar", "porque contratar", "vantagem", "melhor que", "concorrente", "confiavel", "confianca", "e boa", "sao bons", "qualidade"],
+      resposta: ["Nossos diferenciais: equipes próprias, com recrutamento criterioso e treinamento contínuo; supervisão constante; e uma central 24h que une operadores e inteligência artificial para confirmar ocorrências em segundos.",
+        "Também somos uma empresa de família, com atendimento próximo e soluções sob medida para cada cliente."],
+      botoes: ["faq:legalidade", "fluxo:orcamento"] },
+    { id: "legalidade", chaves: ["policia federal", "autorizada", "autorizacao", "legalizada", "regularizada", "certificada", "certificado", "alvara", "registro", "licenca", "cnpj", "empresa seria"],
+      resposta: "Sim, a Sekron Vigilância e Segurança Privada é uma empresa regularizada e trabalha seguindo as normas da Polícia Federal para segurança privada. Nossos vigilantes são formados e certificados, com reciclagem em dia.",
+      botoes: ["faq:diferenciais", "fluxo:orcamento"] },
+    { id: "valores", chaves: ["missao", "visao", "valores", "proposito", "dna"],
+      resposta: "Nossa missão é atender com excelência em serviços terceirizados. A visão é oferecer soluções em segurança que superem as expectativas dos clientes. E os valores incluem ética, comprometimento, bem-estar de clientes e colaboradores, respeito e inovação.",
+      botoes: ["faq:servicos"] },
+    { id: "clientes", chaves: ["clientes", "quem atendem", "para quem", "atendem condominio", "atendem empresa", "atendem residencia", "atendem casa", "comercio", "loja", "industria", "galpao", "obra", "escola", "hospital", "clinica", "igreja", "shopping"],
+      resposta: "Atendemos condomínios residenciais e comerciais, empresas, lojas, indústrias, obras, eventos e residências. Cada proposta é montada de acordo com o tipo de local e a necessidade.",
+      botoes: ["fluxo:orcamento", "faq:servicos"] },
+    { id: "depoimentos", chaves: ["avaliacao", "avaliacoes", "depoimento", "opiniao", "recomendam", "reclame aqui", "referencia", "referencias", "google"],
+      resposta: "Nossos clientes avaliam bem o atendimento, a organização e a qualidade dos profissionais. Você pode ver alguns depoimentos na página inicial do site. Se quiser referências de clientes, a equipe comercial pode passar.",
+      botoes: ["fluxo:orcamento"] },
+
+    /* ===== Serviços ===== */
+    { id: "servicos", chaves: ["servico", "servicos", "o que voces fazem", "o que fazem", "trabalham com", "oferecem", "solucoes", "o que vendem", "quais sao"],
+      resposta: "Temos 8 serviços, todos integrados à nossa central 24h: portaria remota, identificação facial, monitoramento 24h, software condominial, vigilância armada, portaria 24 horas, vigia e ronda, e limpeza e conservação. Sobre qual quer saber mais?",
+      botoes: ["faq:portaria_remota", "faq:facial", "faq:monitoramento", "faq:armada", "faq:portaria24", "faq:ronda", "faq:software", "faq:limpeza"] },
+    { id: "portaria_remota", chaves: ["portaria remota", "porteiro remoto", "portaria virtual", "portaria a distancia", "central de portaria", "portaria terceirizada remota", "sem porteiro"],
+      resposta: ["Na portaria remota, a nossa central 24h controla a entrada e saída de visitantes, prestadores e entregas, com áudio, vídeo e liberação segura à distância.",
+        "Uma equipe acompanha as imagens em tempo real e toda movimentação fica registrada em histórico. É uma forma de ter controle total de acesso, geralmente com custo menor que a portaria presencial."],
+      botoes: ["faq:remota_vs_presencial", "fluxo:orcamento"] },
+    { id: "remota_vs_presencial", chaves: ["remota ou presencial", "presencial ou remota", "diferenca entre portaria", "qual portaria", "qual e melhor", "vale a pena portaria remota", "portaria remota e segura", "remota e segura", "portaria remota funciona"],
+      resposta: ["A portaria presencial tem um porteiro no local o tempo todo: ideal para prédios com muito movimento, recebimento de encomendas e quem prefere atendimento pessoal.",
+        "A remota é operada pela central, costuma sair mais em conta e evita falhas humanas comuns, com tudo gravado. Muitos condomínios usam um modelo híbrido. A equipe ajuda a escolher o melhor para o seu caso."],
+      botoes: ["fluxo:orcamento"] },
+    { id: "facial", chaves: ["facial", "reconhecimento", "biometria", "biometrico", "rosto", "sem chave", "controle de acesso", "tag", "cartao de acesso", "senha eletronica", "fechadura"],
+      resposta: "Com a identificação facial, moradores, visitantes e prestadores entram por reconhecimento do rosto, biometria ou senha, sem chave, tag ou cartão. Tudo é registrado em tempo real, o que diminui o risco de cópias e acessos não autorizados. Funciona em condomínios residenciais e comerciais.",
+      botoes: ["faq:lgpd", "fluxo:orcamento"] },
+    { id: "lgpd", chaves: ["lgpd", "privacidade", "meus dados", "dados pessoais", "imagem", "gravacao", "quem ve as cameras", "proteção de dados"],
+      resposta: "Os dados e imagens são usados só para segurança e controle de acesso, com acesso restrito à equipe autorizada, seguindo a LGPD. Detalhes de política e contrato a equipe passa na proposta.",
+      botoes: ["fluxo:outro"] },
+    { id: "monitoramento", chaves: ["monitoramento", "monitorar", "camera", "cameras", "cftv", "alarme", "alarmes", "sensor", "sensores", "central 24", "ronda virtual", "disparo"],
+      resposta: ["No monitoramento 24h, uma equipe especializada acompanha câmeras e alarmes dia e noite, inclusive com rondas virtuais pelo CFTV.",
+        "Se um alarme dispara ou algo suspeito aparece, a central confirma o evento em segundos, aciona o protocolo de segurança e envia apoio imediato, com registro completo para você."],
+      botoes: ["faq:como_funciona", "fluxo:orcamento"] },
+    { id: "como_funciona", chaves: ["como funciona", "funciona como", "inteligencia artificial", "alarme falso", "tempo de resposta", "o que acontece se", "quando dispara"],
+      resposta: "Cada posto, câmera e acesso fica ligado à nossa central. Funciona em 3 passos: detectar (câmeras, sensores e facial percebem algo fora do padrão), analisar (a central confirma em segundos, evitando alarme falso) e agir (equipe tática e autoridades acionadas na hora).",
+      botoes: ["fluxo:orcamento"] },
+    { id: "armada", chaves: ["armada", "armado", "armados", "vigilante", "vigilantes", "seguranca armada", "escolta", "arma", "seguranca pessoal", "guarda"],
+      resposta: "Na vigilância armada, nossos vigilantes são selecionados com rigor, formados e certificados conforme as normas da Polícia Federal. Trabalham uniformizados, com equipamentos de comunicação e táticos, fazendo patrulhamento e resposta planejada a incidentes.",
+      botoes: ["faq:vigia_vs_vigilante", "fluxo:orcamento"] },
+    { id: "vigia_vs_vigilante", chaves: ["vigia ou vigilante", "vigilante ou vigia", "diferenca entre vigia", "diferenca de vigia", "vigia e vigilante"],
+      resposta: "O vigilante tem curso de formação, registro na Polícia Federal e pode atuar armado, para locais de risco maior. O vigia faz a prevenção e as rondas sem arma, sendo uma opção mais econômica para observar e controlar movimentações. A equipe indica o mais adequado para o seu local.",
+      botoes: ["fluxo:orcamento"] },
+    { id: "portaria24", chaves: ["porteiro", "porteiros", "portaria 24", "portaria presencial", "recepcao", "recepcionista", "controlador de acesso", "portaria fisica", "zelador e porteiro"],
+      resposta: "Na portaria 24 horas, porteiros capacitados e uniformizados ficam no local, controlando a entrada de pessoas e veículos, conferindo visitantes e prestadores, registrando ocorrências e seguindo as regras definidas por você.",
+      botoes: ["faq:remota_vs_presencial", "fluxo:orcamento"] },
+    { id: "ronda", chaves: ["ronda", "rondas", "vigia", "vigias", "patrulha", "vigia noturno", "guarda noturno"],
+      resposta: "Nossos vigias fazem rondas periódicas pelo perímetro, inspecionando pontos vulneráveis e acessos. Cada movimentação é registrada e comunicada à supervisão, e eles são treinados para agir em emergências.",
+      botoes: ["faq:vigia_vs_vigilante", "fluxo:orcamento"] },
+    { id: "software", chaves: ["software", "aplicativo", "app", "sistema", "gestao do condominio", "sekron condominios", "reserva", "reservas", "salao de festas", "churrasqueira", "mudanca", "encomenda", "encomendas", "comunicado", "enquete"],
+      resposta: ["O app Sekron Condomínios é integrado à portaria e facilita o dia a dia: reserva de áreas comuns (salão de festas, churrasqueira, quadra), agendamento de mudanças, autorização de visitantes, controle de encomendas, comunicados e enquetes.",
+        "Se você já é cliente, o acesso é pelo app.gruposekron.com."],
+      botoes: ["fluxo:orcamento", "fluxo:cliente"] },
+    { id: "limpeza", chaves: ["limpeza", "conservacao", "faxina", "faxineira", "zeladoria", "zelador", "servicos gerais", "higienizacao", "jardinagem", "auxiliar de limpeza"],
+      resposta: "Nossa equipe de limpeza e conservação cuida de corredores, halls, elevadores, áreas de lazer, garagens e demais áreas comuns, preservando o patrimônio e mantendo tudo organizado e agradável.",
+      botoes: ["fluxo:orcamento"] },
+    { id: "eventos", chaves: ["evento", "eventos", "festa", "casamento", "formatura", "feira", "seguranca para festa"],
+      resposta: "Atendemos eventos com equipe de segurança e controle de acesso. Me conta o tipo de evento, a data e o local no pedido de orçamento que a equipe monta a proposta.",
+      botoes: ["fluxo:orcamento"] },
+
+    /* ===== Contratação ===== */
+    { id: "preco", peso: 8, chaves: ["preco", "precos", "valor", "valores", "quanto custa", "quanto fica", "quanto sai", "quanto e", "custo", "mensalidade", "tabela", "orcamento", "cotacao", "proposta", "contratar", "barato", "caro", "quanto cobram"],
+      resposta: "O valor depende do serviço, do tamanho do local e da escala (horários e número de postos). Por isso a equipe monta uma proposta sob medida, sem compromisso. Quer que eu já encaminhe seu pedido de orçamento?",
+      botoes: ["fluxo:orcamento", "faq:servicos"] },
+    { id: "visita", chaves: ["visita tecnica", "visita", "avaliacao do local", "vistoria", "ir ate", "conhecer o local", "analise de risco"],
+      resposta: "Sim, a equipe pode fazer uma visita para entender o local e montar a proposta certa. É só pedir o orçamento que eles combinam o melhor horário.",
+      botoes: ["fluxo:orcamento"] },
+    { id: "prazo", chaves: ["prazo", "quanto tempo", "quando comeca", "comecar", "implantacao", "instalar", "instalacao", "urgente", "rapido", "imediato"],
+      resposta: "O prazo de início depende do serviço e do local. Postos com equipe costumam ser montados rápido, e instalações como facial e portaria remota dependem de uma avaliação técnica. Se for urgente, avise no pedido que a equipe prioriza.",
+      botoes: ["fluxo:orcamento"] },
+    { id: "trocar_empresa", chaves: ["trocar de empresa", "mudar de empresa", "ja tenho empresa", "empresa atual", "insatisfeito", "contrato atual", "migrar"],
+      resposta: "Fazemos a transição com cuidado para o condomínio ou empresa não ficar descoberto. A equipe avalia o contrato atual, os postos e combina a data de início. Quer pedir uma proposta?",
+      botoes: ["fluxo:orcamento"] },
+    { id: "contrato", chaves: ["contrato", "multa", "fidelidade", "rescisao", "cancelar", "cancelamento", "aviso previo", "reajuste", "forma de pagamento", "pagar"],
+      resposta: "Prazo de contrato, reajuste, forma de pagamento e condições de cancelamento ficam definidos na proposta, de acordo com o serviço. A equipe comercial explica tudo antes de você fechar.",
+      botoes: ["fluxo:orcamento", "fluxo:cliente"] },
+    { id: "sindico", chaves: ["sindico", "sindica", "assembleia", "administradora", "conselho", "aprovar"],
+      resposta: "Trabalhamos muito com síndicos e administradoras. Podemos enviar uma proposta detalhada para apresentar em assembleia e tirar as dúvidas do conselho.",
+      botoes: ["fluxo:orcamento"] },
+    { id: "area", chaves: ["atendem", "atende", "regiao", "cidade", "cidades", "sao jose", "pinhais", "colombo", "araucaria", "fazenda rio grande", "campo largo", "almirante tamandare", "piraquara", "quatro barras", "campina grande do sul", "litoral", "outra cidade", "outro estado", "parana", "santa catarina", "sao paulo"],
+      resposta: "Atendemos Curitiba e região metropolitana, e avaliamos outras localidades. Me passa a cidade e o bairro no pedido de orçamento que a equipe confirma o atendimento.",
+      botoes: ["fluxo:orcamento"] },
+
+    /* ===== Contato e empresa ===== */
+    { id: "endereco", chaves: ["endereco", "onde fica", "onde voces ficam", "localizacao", "sede", "escritorio", "base", "bases", "visitar voces", "ir ai", "boqueirao", "hauer"],
+      resposta: "Temos duas bases em Curitiba: Rua Vicente Costa, 55, no Alto Boqueirão, e Rua Oliveira Viana, 932, no Hauer.",
+      botoes: ["faq:contato"] },
+    { id: "contato", chaves: ["telefone", "contato", "ligar", "numero", "whatsapp", "zap", "email", "e mail", "falar com alguem", "atendente", "humano", "pessoa", "vendedor", "comercial"],
+      resposta: "Você pode ligar no (41) 3344-1642 ou falar no WhatsApp (41) 99875-0995. A central funciona 24h, todos os dias. Se quiser, eu já monto sua mensagem para o WhatsApp.",
+      botoes: ["fluxo:orcamento", "fluxo:cliente", "fluxo:outro"] },
+    { id: "redes", chaves: ["instagram", "insta", "facebook", "linkedin", "redes sociais", "rede social"],
+      resposta: "Estamos no Instagram como @gruposekronseg, e também no Facebook e no LinkedIn como Grupo Sekron.",
+      botoes: ["faq:contato"] },
+    { id: "horario", chaves: ["horario", "que horas", "aberto", "abre", "fecha", "funcionam", "fim de semana", "sabado", "domingo", "feriado", "24 horas", "natal", "ano novo"],
+      resposta: "Nossa central funciona 24 horas, todos os dias, inclusive fins de semana e feriados. O atendimento comercial responde pelo WhatsApp o mais rápido possível.",
+      botoes: ["faq:contato"] },
+    { id: "ouvidoria", chaves: ["ouvidoria", "imprensa", "jornalista", "parceria", "fornecedor", "administrativo", "denuncia", "elogio para"],
+      resposta: "Para assuntos administrativos, imprensa, parcerias ou ouvidoria, me passa seu nome e o assunto que eu encaminho para a equipe certa.",
+      botoes: ["fluxo:outro"] },
+
+    /* ===== Vagas ===== */
+    { id: "vagas", chaves: ["vaga", "vagas", "emprego", "trabalhar", "trabalho", "curriculo", "trabalhe conosco", "contratando", "selecao", "entrevista", "oportunidade"],
+      resposta: "Que bom que quer fazer parte da Sekron! Contratamos porteiros, vigilantes, vigias, operadores de monitoramento e equipe de limpeza. Me passa alguns dados que eu te encaminho para o WhatsApp do RH, e lá você envia o currículo em PDF.",
+      botoes: ["fluxo:vagas", "faq:vagas_req"] },
+    { id: "vagas_req", chaves: ["requisito", "requisitos", "precisa ter", "experiencia para", "salario", "beneficio", "beneficios", "vale alimentacao", "escala", "12x36", "curso de vigilante", "reciclagem", "cnv"],
+      resposta: "Os requisitos e benefícios mudam conforme a vaga. Para vigilante é preciso o curso de formação e a reciclagem em dia. As escalas mais comuns são 12x36, diurnas ou noturnas. O RH passa salário e benefícios de cada vaga.",
+      botoes: ["fluxo:vagas"] },
+
+    /* ===== Clientes ===== */
+    { id: "cliente", chaves: ["sou cliente", "ja sou cliente", "boleto", "nota fiscal", "segunda via", "financeiro", "pagamento", "fatura", "cobranca", "supervisor", "reclamacao", "reclamar", "problema", "suporte", "nao esta funcionando", "nao funciona", "defeito", "quebrou", "area do cliente", "login", "senha do app"],
+      resposta: "Certo! Para clientes, eu encaminho direto para o setor certo. Me conta rapidinho do que precisa.",
+      botoes: ["fluxo:cliente"] },
+    { id: "emergencia", peso: 6, chaves: ["emergencia", "socorro", "assalto", "roubo", "invasao", "invadiram", "arrombaram", "furto", "ladrao", "tiro", "agora urgente", "esta acontecendo", "chama a policia", "estao invadindo", "estao roubando"],
+      resposta: ["Se for uma emergência acontecendo agora, ligue imediatamente para a Polícia Militar no 190.", "Se você é cliente Sekron, ligue também para a nossa central 24h no (41) 3344-1642."],
+      botoes: ["faq:contato"] },
+
+    /* ===== Dicas gerais de segurança ===== */
+    { id: "dicas", chaves: ["dica", "dicas", "como me proteger", "como proteger", "deixar mais seguro", "evitar assalto", "evitar roubo", "mais seguranca", "seguranca em casa", "seguranca no condominio", "mais seguro", "mais segura", "deixar seguro", "proteger meu", "proteger minha"],
+      resposta: ["Algumas dicas rápidas: controle quem entra (visitantes sempre identificados), mantenha câmeras cobrindo entradas e garagem, use boa iluminação, não deixe portões abertos e combine regras claras para entregas.",
+        "Para um plano sob medida, a equipe da Sekron pode fazer uma avaliação do seu local."],
+      botoes: ["fluxo:orcamento", "faq:monitoramento"] },
+    { id: "golpe", chaves: ["golpe", "falso entregador", "falso funcionario", "engenharia social", "golpe do", "se passando"],
+      resposta: "Um cuidado importante: nunca libere a entrada de entregadores ou técnicos sem confirmar com o morador ou a administração. Na Sekron, todo acesso é conferido e registrado justamente para evitar esse tipo de golpe.",
+      botoes: ["faq:portaria_remota", "faq:facial"] }
+  ];
+
+  // Quando a pergunta foge do assunto: respostas simpáticas que trazem a conversa de volta.
+  var FORA_DO_TEMA = [
+    "Haha, essa eu fico devendo 😄 Sou especialista só em segurança e serviços da Sekron. Posso te ajudar com algo disso?",
+    "Hmm, essa foge do que eu sei. Aqui eu entendo de portaria, vigilância, monitoramento e limpeza. Quer saber de algum?",
+    "Hmm, disso eu não entendo muito 😅 Mas se for sobre segurança para sua casa, empresa ou condomínio, estou por aqui!",
+    "Eu adoraria ajudar com isso, mas meu negócio é segurança. Quer ver nossos serviços ou falar com a equipe?"
+  ];
+  var NAO_SEI = "Essa eu não sei responder com certeza, mas a equipe da Sekron te responde rapidinho. Quer que eu encaminhe sua pergunta?";
+  var PALAVRAS_DO_TEMA = ["seguranca", "condominio", "empresa", "portaria", "porteiro", "vigil", "monitor", "camera", "alarme", "contrato", "sekron", "servico", "limpeza", "acesso", "predio", "apartamento", "loja", "casa"];
+
+  /* ---------- FLUXOS: triagem antes do WhatsApp ---------- */
+  var FLUXOS = {
+    orcamento: {
+      label: "Quero um orçamento",
+      passos: [
+        { k: "servico", p: "Ótimo! Qual serviço você procura?", op: SERVICOS },
+        { k: "local", p: "Para que tipo de local?", op: ["Condomínio", "Empresa", "Residência", "Evento", "Outro"] },
+        { k: "nome", p: "Qual é o seu nome?", texto: "Seu nome" },
+        { k: "cidade", p: "Em qual cidade e bairro?", texto: "Ex.: Curitiba, Batel" }
+      ],
+      msg: function (d) {
+        return "Olá! Vim pelo site e quero um *orçamento*.\n• Serviço: " + d.servico + "\n• Local: " + d.local +
+          "\n• Nome: " + d.nome + "\n• Cidade: " + d.cidade;
+      }
+    },
+    cliente: {
+      label: "Já sou cliente",
+      passos: [
+        { k: "assunto", p: "Sobre o que você precisa falar?", op: ["Suporte técnico", "Financeiro / boletos", "Falar com supervisor", "Outro assunto"] },
+        { k: "nome", p: "Qual é o seu nome?", texto: "Seu nome" },
+        { k: "local", p: "Qual condomínio ou empresa?", texto: "Nome do condomínio ou empresa" }
+      ],
+      msg: function (d) {
+        return "Olá! Sou *cliente* e vim pelo site.\n• Assunto: " + d.assunto + "\n• Nome: " + d.nome + "\n• Condomínio/empresa: " + d.local;
+      }
+    },
+    vagas: {
+      label: "Trabalhe conosco", numero: WHATSAPP_VAGAS,
+      passos: [
+        { k: "area", p: "Qual área te interessa?", op: ["Portaria", "Vigilância", "Vigia", "Monitoramento", "Limpeza", "Outra"] },
+        { k: "nome", p: "Qual é o seu nome?", texto: "Seu nome" },
+        { k: "cidade", p: "Em qual cidade você mora?", texto: "Sua cidade" }
+      ],
+      msg: function (d) {
+        return "Olá! Vim pelo site e tenho interesse em *trabalhar na Sekron*. Vou enviar meu currículo em PDF.\n• Área: " + d.area + "\n• Nome: " + d.nome + "\n• Cidade: " + d.cidade;
+      }
+    },
+    outro: {
+      label: "Falar com a equipe",
+      passos: [
+        { k: "nome", p: "Qual é o seu nome?", texto: "Seu nome" },
+        { k: "texto", p: "Em poucas palavras, como podemos ajudar?", texto: "Escreva sua mensagem" }
+      ],
+      msg: function (d) { return "Olá! Vim pelo site.\n• Nome: " + d.nome + "\n• Mensagem: " + d.texto; }
+    }
+  };
+
+  var ROTULOS_FAQ = { servicos: "Ver serviços", portaria_remota: "Portaria remota", facial: "Identificação facial",
+    monitoramento: "Monitoramento 24h", armada: "Vigilância armada", portaria24: "Portaria 24h", limpeza: "Limpeza",
+    ronda: "Vigia e ronda", como_funciona: "Como funciona?", contato: "Telefone e WhatsApp", software: "App do condomínio",
+    diferenciais: "Por que a Sekron?", legalidade: "É autorizada pela PF?", remota_vs_presencial: "Remota ou presencial?", vigia_vs_vigilante: "Vigia ou vigilante?",
+    lgpd: "E meus dados?", vagas_req: "Requisitos e benefícios" };
+
+  /* ---------- Busca da resposta ---------- */
+  function norm(s) {
+    return (" " + String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9 ]+/g, " ").replace(/\s+/g, " ") + " ");
+  }
+  function bate(t, c) { return t.indexOf(" " + c + " ") >= 0 || (c.length > 4 && t.indexOf(" " + c) >= 0); }
+  function buscar(texto) {
+    var t = norm(texto), melhor = null, nota = 0, melhorConv = null, notaConv = 0;
+    CONTEXTO.forEach(function (item) {
+      var n = 0;
+      item.chaves.forEach(function (c) { if (bate(t, c)) n += c.length; });
+      if (n && item.peso) n += item.peso;
+      if (item.conversa) { if (n > notaConv) { notaConv = n; melhorConv = item; } }
+      else if (n > nota) { nota = n; melhor = item; }
+    });
+    // assunto da Sekron tem prioridade sobre conversa (oi, obrigado, tudo bem...)
+    return melhor || melhorConv;
+  }
+
+  /* ---------- Interface ---------- */
+  var el, body, ops, form, input, estado = null, iniciou = false, ultimo = 0, enviadas = 0, ultimaPergunta = "", foraIdx = 0;
+
+  function h(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+
+  function montar() {
+    el = h("div", "sk-bot"); el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Atendimento Sekron"); el.hidden = true;
+    el.setAttribute("data-lenis-prevent", "");
+    var head = h("div", "sk-bot__head");
+    var t = h("div", "sk-bot__t"); t.appendChild(h("strong", null, "Assistente Sekron")); t.appendChild(h("span", null, "Online agora"));
+    var x = h("button", "sk-bot__x", "×"); x.type = "button"; x.setAttribute("aria-label", "Fechar"); x.onclick = fechar;
+    head.appendChild(h("div", "sk-bot__av", "S")); head.appendChild(t); head.appendChild(x);
+    body = h("div", "sk-bot__body"); body.setAttribute("aria-live", "polite");
+    var foot = h("div", "sk-bot__foot");
+    ops = h("div", "sk-ops");
+    form = h("form", "sk-in"); input = h("input"); input.maxLength = 300; input.placeholder = "Escreva sua dúvida...";
+    input.setAttribute("aria-label", "Mensagem");
+    var b = h("button", null, "Enviar"); b.type = "submit";
+    form.appendChild(input); form.appendChild(b);
+    foot.appendChild(ops); foot.appendChild(form);
+    el.appendChild(head); el.appendChild(body); el.appendChild(foot);
+    document.body.appendChild(el);
+    form.onsubmit = function (e) { e.preventDefault(); enviarTexto(); };
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !el.hidden) fechar(); });
+  }
+
+  function rolar() { body.scrollTop = body.scrollHeight; }
+  var fila = Promise.resolve();
+  function bot(txt) {
+    var lista = Array.isArray(txt) ? txt : [txt];
+    lista.forEach(function (frase) {
+      fila = fila.then(function () {
+        var m = h("div", "sk-msg sk-msg--bot"); m.appendChild(h("span", "sk-dots")); body.appendChild(m); rolar();
+        return new Promise(function (r) { setTimeout(function () { m.textContent = frase; rolar(); r(); }, Math.min(1100, 350 + frase.length * 6)); });
+      });
+    });
+    return fila;
+  }
+  function eu(txt) { body.appendChild(h("div", "sk-msg sk-msg--eu", txt)); rolar(); }
+
+  function botoes(lista) {
+    ops.innerHTML = "";
+    lista.forEach(function (o) {
+      var b = h("button", "sk-op", o.label); b.type = "button";
+      b.onclick = function () { ops.innerHTML = ""; eu(o.label); o.acao(); };
+      ops.appendChild(b);
+    });
+  }
+  function acoes(ids) {
+    return ids.map(function (id) {
+      var p = id.split(":");
+      if (p[0] === "fluxo") return { label: FLUXOS[p[1]].label, acao: function () { iniciarFluxo(p[1]); } };
+      return { label: ROTULOS_FAQ[p[1]] || p[1], acao: function () { responder(CONTEXTO.filter(function (i) { return i.id === p[1]; })[0]); } };
+    });
+  }
+  function menu() { botoes(acoes(["fluxo:orcamento", "faq:servicos", "fluxo:cliente", "fluxo:vagas", "fluxo:outro"])); }
+
+  function responder(item) {
+    estado = null; input.placeholder = "Escreva sua dúvida...";
+    if (!item) {
+      var t = norm(ultimaPergunta), doTema = PALAVRAS_DO_TEMA.some(function (w) { return t.indexOf(w) >= 0; });
+      if (doTema) { bot(NAO_SEI).then(function () { botoes(acoes(["fluxo:outro", "fluxo:orcamento", "faq:contato"])); }); return; }
+      bot(FORA_DO_TEMA[foraIdx++ % FORA_DO_TEMA.length]).then(function () { botoes(acoes(["faq:servicos", "fluxo:orcamento", "fluxo:outro"])); });
+      return;
+    }
+    bot(item.resposta).then(function () { botoes(acoes(item.botoes || [])); });
+  }
+
+  function enviarTexto() {
+    var v = input.value.replace(/[\u0000-\u001f\u007f]/g, "").trim();
+    if (!v) return;
+    var agora = Date.now(); if (agora - ultimo < 800) return; ultimo = agora;
+    input.value = ""; ops.innerHTML = ""; eu(v); enviadas++;
+    if (estado && estado.esperaTexto) { var p = estado.esperaTexto; estado.esperaTexto = null; p(v); return; }
+    if (enviadas > 40) { bot("Para continuar, é melhor falar direto com a equipe.").then(function () { botoes(acoes(["fluxo:outro"])); }); return; }
+    // durante uma pergunta com opções, aceita a opção digitada
+    if (estado && estado.opcoes) {
+      var achou = estado.opcoes.filter(function (o) { return norm(o).indexOf(norm(v).trim()) >= 0 || norm(v).indexOf(norm(o).trim()) >= 0; })[0];
+      if (achou) { var f = estado.escolher; estado.opcoes = null; f(achou); return; }
+    }
+    ultimaPergunta = v;
+    responder(buscar(v));
+  }
+
+  function iniciarFluxo(k) { estado = { fluxo: FLUXOS[k], i: 0, dados: {} }; passo(); }
+  function passo() {
+    var f = estado.fluxo, p = f.passos[estado.i];
+    if (!p) return fim();
+    bot(p.p).then(function () {
+      var seguir = function (v) { estado.dados[p.k] = v; estado.i++; passo(); };
+      if (p.op) {
+        estado.opcoes = p.op; estado.escolher = seguir; input.placeholder = "Escolha ou escreva...";
+        botoes(p.op.map(function (o) { return { label: o, acao: function () { estado.opcoes = null; seguir(o); } }; }));
+      } else {
+        estado.esperaTexto = seguir; input.placeholder = p.texto; input.focus();
+      }
+    });
+  }
+  function fim() {
+    var d = estado.dados, txt = estado.fluxo.msg(d);
+    var url = "https://wa.me/" + (estado.fluxo.numero || WHATSAPP) + "?text=" + encodeURIComponent(txt);
+    estado = null; input.placeholder = "Escreva sua dúvida...";
+    bot("Perfeito, " + String(d.nome || "").split(" ")[0] + "! Já deixei sua mensagem pronta. É só enviar no WhatsApp:").then(function () {
+      ops.innerHTML = "";
+      var a = h("a", "sk-wa", "Enviar no WhatsApp"); a.href = url; a.target = "_blank"; a.rel = "noopener";
+      var r = h("button", "sk-re", "Voltar ao início"); r.type = "button"; r.onclick = function () { ops.innerHTML = ""; bot("Posso ajudar em mais alguma coisa?").then(menu); };
+      ops.appendChild(a); ops.appendChild(r);
+    });
+  }
+
+  function abrir() {
+    if (!el) montar();
+    if (!el.hidden) return fechar();
+    el.hidden = false; requestAnimationFrame(function () { el.classList.add("is-open"); });
+    if (!iniciou) { iniciou = true; bot(["Olá! 👋 Sou o assistente do Grupo Sekron.", "Pode perguntar sobre nossos serviços, orçamento, vagas ou o que precisar."]).then(menu); }
+    setTimeout(function () { input.focus(); }, 300);
+  }
+  function fechar() { el.classList.remove("is-open"); setTimeout(function () { el.hidden = true; }, 250); }
+
+  // Todo link de WhatsApp do site abre o assistente antes.
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest('a[href*="wa.me/"]');
+    if (!a || a.classList.contains("sk-wa") || a.hasAttribute("data-wa-direto") || e.ctrlKey || e.metaKey) return;
+    e.preventDefault(); abrir();
+  });
+  window.SekronBot = { abrir: abrir, buscar: buscar };
+})();
