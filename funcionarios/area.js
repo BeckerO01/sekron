@@ -51,7 +51,7 @@
   var KEY = 'sekron_func_demo';
   function sessao() { try { return JSON.parse(sessionStorage.getItem(KEY)) || null; } catch (e) { return null; } }
   function salvar(s) { sessionStorage.setItem(KEY, JSON.stringify(s)); }
-  function sair() { sessionStorage.removeItem(KEY); location.href = 'index.html'; }
+  function sair() { sessionStorage.removeItem(KEY); location.href = './'; }
 
   var DONE_KEY = 'sekron_func_vistos';
   function vistos() { try { return JSON.parse(localStorage.getItem(DONE_KEY)) || [3, 1]; } catch (e) { return [3, 1]; } }
@@ -111,7 +111,7 @@
       if (u.toLowerCase() === 'admin') {
         if (s !== 'admin') return erro('Usuário ou senha incorretos.');
         salvar({ nome: 'Administrador', area: 'geral', admin: true });
-        location.href = 'tutoriais.html';
+        location.href = 'tutoriais';
         return;
       }
       if (!cpfValido(u)) return erro('Confira o CPF digitado.');
@@ -119,18 +119,18 @@
       // Primeiro acesso: senha = CPF -> obriga a trocar
       if (digitos(s) === digitos(u) && s.length === digitos(s).length) {
         salvar({ nome: 'João da Silva', area: 'portaria', cpf: digitos(u), trocar: true });
-        location.href = 'trocar-senha.html';
+        location.href = 'trocar-senha';
         return;
       }
       salvar({ nome: 'João da Silva', area: 'portaria', cpf: digitos(u) });
-      location.href = 'tutoriais.html';
+      location.href = 'tutoriais';
     });
   }
 
   /* ---------- Troca de senha ---------- */
   function paginaTrocar() {
     var s = sessao();
-    if (!s) { location.href = 'index.html'; return; }
+    if (!s) { location.href = './'; return; }
     $('#nomeTroca').textContent = s.nome.split(' ')[0];
     var nova = $('#nova'), conf = $('#confirma'), btn = $('#salvar'), bar = $('#meter');
     olho($('#olho1'), nova); olho($('#olho2'), conf);
@@ -153,7 +153,7 @@
       e.preventDefault();
       if (btn.disabled) return;
       delete s.trocar; salvar(s);
-      location.href = 'tutoriais.html?senha=ok';
+      location.href = 'tutoriais?senha=ok';
     });
     checar();
   }
@@ -161,8 +161,8 @@
   /* ---------- Topo comum ---------- */
   function exigirLogin() {
     var s = sessao();
-    if (!s) { location.href = 'index.html'; return null; }
-    if (s.trocar) { location.href = 'trocar-senha.html'; return null; }
+    if (!s) { location.href = './'; return null; }
+    if (s.trocar) { location.href = 'trocar-senha'; return null; }
     $('#userNome').textContent = s.nome;
     $('#userArea').textContent = s.admin ? 'Administrador' : areaNome(s.area);
     $('#avatar').textContent = iniciais(s.nome);
@@ -185,7 +185,7 @@
   /* ---------- Lista de tutoriais ---------- */
   function paginaLista() {
     var s = exigirLogin(); if (!s) return;
-    if (/senha=ok/.test(location.search)) { $('#senhaOk').hidden = false; history.replaceState(null, '', 'tutoriais.html'); }
+    if (/senha=ok/.test(location.search)) { $('#senhaOk').hidden = false; history.replaceState(null, '', 'tutoriais'); }
     $('#ola').textContent = 'Olá, ' + s.nome.split(' ')[0] + '!';
 
     var v = vistos(), total = TUTORIAIS.length, feitos = TUTORIAIS.filter(function (t) { return v.indexOf(t.id) > -1; }).length;
@@ -197,7 +197,7 @@
       || TUTORIAIS.filter(function (t) { return v.indexOf(t.id) === -1; })[0];
     var cont = $('#continuar');
     if (prox) {
-      cont.innerHTML = '<a class="continue" href="tutorial.html?id=' + prox.id + '">' + thumb(prox, true) +
+      cont.innerHTML = '<a class="continue" href="tutorial?id=' + prox.id + '">' + thumb(prox, true) +
         '<div class="continue-body"><span class="tag">' + areaNome(prox.area) + '</span><h3>' + esc(prox.titulo) + '</h3><p>' + esc(prox.resumo) + '</p>' + meta(prox) + '</div></a>';
     } else { $('#contSec').hidden = true; }
 
@@ -225,7 +225,7 @@
       $('#listaTitulo').textContent = filtro === 'todos' ? 'Todos os tutoriais' : areaNome(filtro);
       $('#listaQtd').textContent = itens.length + (itens.length === 1 ? ' tutorial' : ' tutoriais');
       $('#grid').innerHTML = itens.length ? itens.map(function (t) {
-        return '<a class="card" href="tutorial.html?id=' + t.id + '">' + thumb(t) +
+        return '<a class="card" href="tutorial?id=' + t.id + '">' + thumb(t) +
           '<div class="card-body"><span class="tag">' + areaNome(t.area) + '</span><h3>' + esc(t.titulo) + '</h3><p>' + esc(t.resumo) + '</p>' + meta(t) + '</div></a>';
       }).join('') : '<div class="empty">Nenhum tutorial encontrado para "' + esc(busca) + '".</div>';
     }
@@ -258,7 +258,7 @@
     var t = TUTORIAIS.filter(function (x) { return x.id === id; })[0] || TUTORIAIS[0];
     document.title = t.titulo + ' | Área do funcionário';
     $('#crumbArea').textContent = areaNome(t.area);
-    $('#crumbArea').href = 'tutoriais.html';
+    $('#crumbArea').href = 'tutoriais';
     $('#crumbTitulo').textContent = t.titulo;
     $('#tag').textContent = areaNome(t.area);
     $('#titulo').textContent = t.titulo;
@@ -279,14 +279,14 @@
     var mesma = TUTORIAIS.filter(function (x) { return x.area === t.area; });
     var i = mesma.indexOf(t);
     var prox = mesma[i + 1];
-    $('#prox').innerHTML = prox ? '<a class="btn btn--dark" href="tutorial.html?id=' + prox.id + '">Próximo: ' + esc(prox.titulo) + ' →</a>' : '<a class="btn btn--dark" href="tutoriais.html">Voltar aos tutoriais</a>';
+    $('#prox').innerHTML = prox ? '<a class="btn btn--dark" href="tutorial?id=' + prox.id + '">Próximo: ' + esc(prox.titulo) + ' →</a>' : '<a class="btn btn--dark" href="tutoriais">Voltar aos tutoriais</a>';
 
     $('#trilhaTitulo').textContent = 'Trilha: ' + areaNome(t.area);
     function trilha() {
       var v = vistos();
       $('#trilha').innerHTML = mesma.map(function (x, n) {
         var cls = (x.id === t.id ? ' is-current' : '') + (v.indexOf(x.id) > -1 ? ' is-done' : '');
-        return '<a class="' + cls + '" href="tutorial.html?id=' + x.id + '"><span class="n">' + (v.indexOf(x.id) > -1 ? '✓' : n + 1) + '</span><span>' + esc(x.titulo) + '</span></a>';
+        return '<a class="' + cls + '" href="tutorial?id=' + x.id + '"><span class="n">' + (v.indexOf(x.id) > -1 ? '✓' : n + 1) + '</span><span>' + esc(x.titulo) + '</span></a>';
       }).join('');
     }
     trilha();
