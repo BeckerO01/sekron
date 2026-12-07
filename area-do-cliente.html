@@ -94,17 +94,23 @@
             <span class="line"><span class="w"><span class="gold-text">na</span></span> <span class="w"><span class="gold-text">palma</span></span> <span class="w"><span class="gold-text">da</span></span> <span class="w"><span class="gold-text">mão.</span></span></span>
           </h1>
           <p class="hero-lead" data-hero>
-            Baixe o app Sekron Condomínios. No celular, a gente leva você direto para a loja.
+            Escolha o seu app. No celular, a gente leva você direto para a loja.
           </p>
         </div>
 
         <div class="ct-form ac-card" id="acCard" data-hero>
 
-          <div class="ac-step">
+          <div class="ac-step" id="acStep1">
+            <p class="ac-kicker">Apps Sekron</p>
+            <h2 class="ac-title">Qual app você usa?</h2>
+            <div class="ac-options" id="acOptions"></div>
+          </div>
+
+          <div class="ac-step" id="acStep2" hidden>
+            <button type="button" class="ac-back" id="acBack">← Voltar</button>
             <p class="ac-kicker">App oficial</p>
-            <h2 class="ac-title">Sekron Condomínios</h2>
-            <p class="ac-desc">Reserve áreas comuns, fale com o síndico e receba os avisos do seu condomínio.</p>
-            <p class="ac-redirect" id="acRedirect" hidden></p>
+            <h2 class="ac-title" id="acAppName">App</h2>
+            <p class="ac-desc" id="acAppDesc"></p>
             <div class="ac-stores" id="acStores">
               <div class="ac-store" data-store="ios">
                 <a class="ac-store-btn" id="acIos" href="https://apps.apple.com/br/app/sekron-condom%C3%ADnios/id1444550892" target="_blank" rel="noopener">
@@ -122,7 +128,7 @@
               </div>
             </div>
             <p class="ac-note" id="acQrNote">No computador? Aponte a câmera do celular para o QR code.</p>
-            <a class="ac-web" id="acWeb" href="https://app.gruposekron.com/" target="_blank" rel="noopener">Prefere usar pelo navegador? Acessar a versão web ↗</a>
+            <a class="ac-web" id="acWeb" href="https://app.gruposekron.com/" target="_blank" rel="noopener" hidden>Prefere usar pelo navegador? Acessar a versão web ↗</a>
           </div>
         </div>
       </div>
