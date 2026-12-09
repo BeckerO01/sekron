@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="area.css?v=20261207b">
+  <link rel="stylesheet" href="area.css?v=20261209">
 </head>
 <body data-page="login">
   <section class="auth">
@@ -49,9 +49,30 @@
         </div>
         <button class="small-link" id="esqueci" type="button">Esqueci a minha senha</button>
       </form>
+      <form class="form-card" id="recForm" novalidate hidden>
+        <p class="kicker">Recuperar acesso</p>
+        <h2>Esqueci a senha</h2>
+        <p class="sub" id="recSub">Digite o seu CPF.</p>
+        <p class="alert alert--error" id="recErro" role="alert" hidden></p>
+        <div class="field">
+          <label for="recCpf">CPF</label>
+          <div class="input"><input id="recCpf" inputmode="numeric" autocomplete="username" placeholder="000.000.000-00"></div>
+        </div>
+        <div id="recCodigo" hidden>
+          <div class="field">
+            <label for="codigo">Código recebido no e-mail</label>
+            <div class="input"><input id="codigo" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000"></div>
+          </div>
+          <div class="field">
+            <label for="recNova">Nova senha</label>
+            <div class="input"><input id="recNova" type="password" autocomplete="new-password" placeholder="Mínimo 8 caracteres, letras e números"></div>
+          </div>
+        </div>
+        <button class="btn btn--gold btn--lg btn--block" id="recBtn" type="submit">Continuar</button>
+        <button class="small-link" id="recVoltar" type="button">Voltar para o login</button>
+      </form>
     </div>
   </section>
-  <span class="demo-tag">Prévia · entre com admin / admin</span>
-  <script src="area.js?v=20261207b"></script>
+  <script src="area.js?v=20261209"></script>
 </body>
 </html>
