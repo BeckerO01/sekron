@@ -21,4 +21,8 @@ return [
     // Remetente dos e-mails de recuperação de senha (use um e-mail do domínio do site)
     'email_remetente' => 'nao-responda@gruposekron.com.br',
 
+    // Domínios extras que podem chamar a API (o próprio domínio do site já é liberado).
+    // Ex.: ['gruposekron.com.br', 'www.gruposekron.com.br']
+    'dominios' => [],
+
 ];

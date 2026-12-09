@@ -343,3 +343,4 @@ body[data-page="admin"] .container { max-width: 1440px; }
 .tbl .tag { margin-top: 4px; }
 .tbl .acoes .btn--sm { --h: 34px; padding: 0 12px; font-size: 13px; }
 .tbl .mini-bar { min-width: 100px; }
+.tbl tr.is-susp td { background: rgba(255,90,78,.05); }

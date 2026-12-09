@@ -8,6 +8,12 @@ ErrorDocument 404 /404.html
 <IfModule mod_rewrite.c>
   RewriteEngine On
 
+  # Sempre HTTPS (menos em teste local)
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+  RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1)(:\d+)?$ [NC]
+  RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L,NE]
+
   RewriteCond %{THE_REQUEST} \s/+index(\.html)?[\s?] [NC]
   RewriteRule ^ / [R=301,L]
 
@@ -19,6 +25,11 @@ ErrorDocument 404 /404.html
   RewriteCond %{REQUEST_FILENAME} !-d
   RewriteCond %{REQUEST_FILENAME}.html -f
   RewriteRule ^([^.]+?)/?$ $1.html [END]
+
+  # /funcionarios/admin -> admin.php (página trancada no servidor)
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteCond %{REQUEST_FILENAME}.php -f
+  RewriteRule ^([^.]+?)/?$ $1.php [END]
 </IfModule>
 
 # Cache do navegador:
@@ -35,4 +46,28 @@ ErrorDocument 404 /404.html
   <FilesMatch "\.(jpg|jpeg|png|gif|webp|svg|ico)$">
     Header set Cache-Control "public, max-age=2592000"
   </FilesMatch>
+</IfModule>
+
+# ---------- Segurança (Medidas de segurança mínima) ----------
+# Sem listagem de pastas
+Options -Indexes
+ServerSignature Off
+
+# Arquivos internos nunca abrem pelo navegador: .git, .env, .htaccess, banco, logs, documentação, backups
+RedirectMatch 404 "/\.(?!well-known/)"
+<FilesMatch "(^\.|\.(md|sql|sqlite|sqlite3|db|log|bak|old|orig|swp|ini|sh|lock|env|dist|csv)$|^(composer|package)(-lock)?\.json$)">
+  Require all denied
+</FilesMatch>
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()"
+  Header always set Cross-Origin-Opener-Policy "same-origin"
+  Header always set Strict-Transport-Security "max-age=31536000"
+  # Só carrega scripts do próprio site (bloqueia script injetado). Fontes do Google, mapas e vídeos do YouTube liberados.
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://api.qrserver.com; frame-src https://www.google.com https://www.youtube-nocookie.com; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests"
+  Header always unset X-Powered-By
+  Header unset X-Powered-By
 </IfModule>

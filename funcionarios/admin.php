@@ -1,3 +1,13 @@
+<?php
+/* Painel: a página só é entregue para administrador logado (trancada no servidor). */
+declare(strict_types=1);
+require __DIR__ . '/privado/bootstrap.php';
+iniciar_sessao();
+$u = usuario_atual();
+if (!$u || !$u['admin'] || $u['trocar_senha']) { header('Location: ./', true, 302); exit; }
+header('Cache-Control: no-store');
+header('X-Frame-Options: DENY');
+?>
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -10,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="area.css?v=20261209c">
+  <link rel="stylesheet" href="area.css?v=20261209d">
 </head>
 <body data-page="admin">
   <header class="header">
@@ -32,6 +42,7 @@
     <nav class="tabs" role="tablist">
       <button class="chip is-on" data-tab="func" role="tab">Funcionários <b id="nFunc"></b></button>
       <button class="chip" data-tab="tut" role="tab">Tutoriais <b id="nTut"></b></button>
+      <button class="chip" data-tab="acessos" role="tab">Acessos <b id="nSusp"></b></button>
       <button class="chip" data-tab="conta" role="tab">Suporte e e-mail</button>
     </nav>
     <p class="alert" id="aviso" role="status" hidden></p>
@@ -116,6 +127,18 @@
       </div>
     </section>
 
+    <!-- ========== Acessos ========== -->
+    <section class="tab" id="tab-acessos" hidden>
+      <div class="adm-bar"><label class="check" style="margin:0"><input type="checkbox" id="soSusp"> Só os suspeitos</label><button class="btn btn--ghost btn--sm" id="btnAtualizarAcessos" type="button">Atualizar</button></div>
+      <p class="adm-note">Últimos 300 logins (guardados por 90 dias). Login de aparelho novo e bloqueios por senha errada aparecem como suspeitos e mandam um e-mail para o administrador 00.</p>
+      <div class="table-wrap">
+        <table class="tbl">
+          <thead><tr><th>Quando</th><th>Quem</th><th>Resultado</th><th>IP</th><th>Navegador</th></tr></thead>
+          <tbody id="listaAcessos"></tbody>
+        </table>
+      </div>
+    </section>
+
     <!-- ========== Conta ========== -->
     <section class="tab" id="tab-conta" hidden>
       <form class="box adm-form adm-conta" id="formConta" novalidate>
@@ -132,7 +155,8 @@
     </section>
   </main>
 
-  <script src="area.js?v=20261209c"></script>
-  <script src="admin.js?v=20261209c"></script>
+  <script src="area.js?v=20261209d"></script>
+  <script src="admin.js?v=20261209d"></script>
+  <script src="../js/cookies.js?v=20261209"></script>
 </body>
 </html>

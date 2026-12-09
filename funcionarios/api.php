@@ -11,10 +11,13 @@ $acao = (string)($_GET['acao'] ?? '');
 $post = $_SERVER['REQUEST_METHOD'] === 'POST';
 $in = [];
 if ($post) {
+    if (!origem_permitida()) responder(['erro' => 'Pedido de outro site bloqueado.'], 403);
+    if ((int)($_SERVER['CONTENT_LENGTH'] ?? 0) > 300000) responder(['erro' => 'Pedido grande demais.'], 413);
     if (!hash_equals($_SESSION['csrf'], (string)($_SERVER['HTTP_X_CSRF'] ?? ''))) {
         responder(['erro' => 'Sessão expirada. Recarregue a página.', 'csrf' => $_SESSION['csrf']], 419);
     }
-    $in = json_decode((string)file_get_contents('php://input'), true) ?: [];
+    $in = json_decode((string)file_get_contents('php://input'), true);
+    if (!is_array($in)) $in = [];
 }
 
 try {
@@ -38,6 +41,7 @@ try {
         case 'salvar_tutorial':   exigir_post($post); acao_salvar_tutorial($in); break;
         case 'excluir_tutorial':  exigir_post($post); exigir_admin(); db()->prepare('DELETE FROM tutoriais WHERE id = ?')->execute([(int)($in['id'] ?? 0)]); responder(['ok' => true]); break;
         case 'salvar_config':     exigir_post($post); acao_salvar_config($in); break;
+        case 'acessos':           exigir_admin(); acao_acessos(); break;
         case 'teste_envio':       exigir_post($post); acao_teste_envio($in); break;
         case 'previa_email':      $eu = exigir_admin(); header('Content-Type: text/html; charset=utf-8'); echo email_codigo_html($eu['nome'], '482915', 15, '../assets/img/logo.png'); exit;
         default: responder(['erro' => 'Ação inválida.'], 404);
@@ -79,56 +83,78 @@ function acao_sessao(): void
 
 function acao_login(array $in): void
 {
-    $cpf = so_digitos((string)($in['cpf'] ?? ''));
-    $senha = (string)($in['senha'] ?? '');
-    if (!cpf_valido($cpf)) responder(['erro' => 'Confira o CPF digitado.'], 422);
-    if ($senha === '') responder(['erro' => 'Digite a sua senha.'], 422);
+    $cpf = so_digitos(texto_limpo($in['cpf'] ?? '', 20));
+    $senha = is_string($in['senha'] ?? null) ? $in['senha'] : '';
+    // Limite: 10 erros em 10 min por CPF e por IP; cada bloqueio dobra o tempo
+    foreach (['ip:' . ip(), 'cpf:' . $cpf] as $k) {
+        if ($min = limite_bloqueado($k)) {
+            registrar_acesso(null, $cpf, 'bloqueado', '');
+            responder(['erro' => "Muitas tentativas erradas. Tente de novo em $min min."], 429);
+        }
+    }
+    if (!cpf_valido($cpf)) { limite_falha('ip:' . ip()); responder(['erro' => 'Confira o CPF digitado.'], 422); }
+    if ($senha === '' || strlen($senha) > 128) responder(['erro' => 'Digite a sua senha.'], 422);
 
     $st = db()->prepare('SELECT * FROM usuarios WHERE cpf = ? AND ativo = 1');
     $st->execute([$cpf]);
     $u = $st->fetch();
+    $ok = $u ? password_verify($senha, $u['senha_hash'])
+             : password_verify($senha, '$2y$10$9np6/NkXWnij2c5gmTN4NekCWf3ck5HZGNZdu7ubUayQA78zoeIP.') && false; // mesmo tempo de resposta
 
-    if (!$u) {
-        password_verify($senha, '$2y$10$9np6/NkXWnij2c5gmTN4NekCWf3ck5HZGNZdu7ubUayQA78zoeIP.'); // mesmo tempo de resposta
+    if (!$ok) {
+        $minCpf = limite_falha('cpf:' . $cpf);
+        $minIp = limite_falha('ip:' . ip());
+        $motivo = $minCpf ? "CPF bloqueado por $minCpf min após 10 senhas erradas" : ($minIp ? "IP bloqueado por $minIp min após 10 erros (vários CPFs)" : '');
+        registrar_acesso($u ? (int)$u['id'] : null, $cpf, $u ? 'senha_errada' : 'cpf_desconhecido', $motivo);
+        if ($minCpf && $u) db()->prepare('UPDATE usuarios SET bloqueado_ate = ? WHERE id = ?')->execute([date('Y-m-d H:i:s', time() + $minCpf * 60), $u['id']]);
+        if ($motivo) alertar_dono('Tentativas de invasão bloqueadas', "$motivo.\nCPF tentado: " . mascarar_cpf($cpf) . ($u ? " ({$u['nome']})" : ' (não cadastrado)') . "\nIP: " . ip() . "\nNavegador: " . navegador(), 'bloq:' . ($minCpf ? $cpf : ip()));
         usleep(400000);
-        responder(['erro' => 'CPF ou senha incorretos.'], 401);
+        $min = max($minCpf, $minIp);
+        responder(['erro' => $min ? "Muitas tentativas erradas. Acesso bloqueado por $min min." : 'CPF ou senha incorretos.'], $min ? 429 : 401);
     }
-    if ($u['bloqueado_ate'] && strtotime($u['bloqueado_ate']) > time()) {
-        $min = (int)ceil((strtotime($u['bloqueado_ate']) - time()) / 60);
-        responder(['erro' => "Muitas tentativas erradas. Tente de novo em $min min."], 429);
+
+    // Senha provisória (CPF) vence em alguns dias
+    if ($u['trocar_senha'] && !$u['dono'] && $u['provisoria_ate'] && strtotime($u['provisoria_ate']) < time()) {
+        registrar_acesso((int)$u['id'], $cpf, 'provisoria_vencida', '');
+        responder(['erro' => 'Sua senha provisória venceu. Peça ao administrador para liberar de novo.'], 403);
     }
-    if (!password_verify($senha, $u['senha_hash'])) {
-        $t = (int)$u['tentativas'] + 1;
-        if ($t >= MAX_TENTATIVAS) {
-            db()->prepare('UPDATE usuarios SET tentativas = 0, bloqueado_ate = ? WHERE id = ?')->execute([date('Y-m-d H:i:s', time() + MINUTOS_BLOQUEIO * 60), $u['id']]);
-            responder(['erro' => 'Muitas tentativas erradas. Acesso bloqueado por ' . MINUTOS_BLOQUEIO . ' min.'], 429);
-        }
-        db()->prepare('UPDATE usuarios SET tentativas = ? WHERE id = ?')->execute([$t, $u['id']]);
-        usleep(400000);
-        $resta = MAX_TENTATIVAS - $t;
-        responder(['erro' => 'CPF ou senha incorretos.' . ($resta <= 2 ? " Restam $resta tentativa" . ($resta > 1 ? 's' : '') . '.' : '')], 401);
-    }
+
     if (password_needs_rehash($u['senha_hash'], PASSWORD_DEFAULT)) {
         db()->prepare('UPDATE usuarios SET senha_hash = ? WHERE id = ?')->execute([password_hash($senha, PASSWORD_DEFAULT), $u['id']]);
     }
+    $novo = aparelho_novo((int)$u['id']);
+    $motivo = $novo ? 'Login de um aparelho/rede nunca usado antes' . ($u['admin'] ? ' (conta de administrador)' : '') : '';
+    registrar_acesso((int)$u['id'], $cpf, 'ok', $motivo);
+    if ($novo && $u['admin']) {
+        alertar_dono('Login de administrador em aparelho novo', "{$u['nome']} entrou de um aparelho ou rede que nunca tinha usado.\nIP: " . ip() . "\nNavegador: " . navegador() . "\nQuando: " . date('d/m/Y H:i'), 'novo:' . $u['id'] . ':' . ip());
+    }
+    if ($novo && $u['email'] !== '' && function_exists('enviar_email_alerta')) {
+        enviar_email_alerta($u['email'], 'Novo acesso à sua conta', "Sua conta da área do funcionário foi acessada de um aparelho ou rede novo.\nQuando: " . date('d/m/Y H:i') . "\nIP: " . ip() . "\n\nSe foi você, pode ignorar. Se não foi, troque a sua senha agora e avise o administrador.");
+    }
+    limite_zerar('cpf:' . $cpf, true);
     db()->prepare('UPDATE usuarios SET tentativas = 0, bloqueado_ate = NULL, ultimo_acesso = ? WHERE id = ?')->execute([agora(), $u['id']]);
     session_regenerate_id(true);
     $_SESSION['uid'] = (int)$u['id'];
+    $_SESSION['admin'] = (bool)$u['admin'];
+    $_SESSION['inicio'] = time();
+    $_SESSION['ua'] = hash('sha256', (string)($_SERVER['HTTP_USER_AGENT'] ?? ''));
     $_SESSION['csrf'] = bin2hex(random_bytes(32));
     responder(['ok' => true, 'csrf' => $_SESSION['csrf'], 'usuario' => publico(usuario_atual())]);
 }
 
+function mascarar_cpf(string $c): string { return substr($c, 0, 3) . '.•••.•••-' . substr($c, -2); }
+
 function acao_trocar_senha(array $in): void
 {
     $u = exigir_login(true);
-    $nova = (string)($in['nova'] ?? '');
+    $nova = is_string($in['nova'] ?? null) ? $in['nova'] : '';
     if (!$u['trocar_senha']) {
         $st = db()->prepare('SELECT senha_hash FROM usuarios WHERE id = ?');
         $st->execute([$u['id']]);
-        if (!password_verify((string)($in['atual'] ?? ''), (string)$st->fetchColumn())) responder(['erro' => 'Senha atual incorreta.'], 422);
+        if (!password_verify((string)($in['atual'] ?? ''), (string)$st->fetchColumn())) { limite_falha('cpf:' . $u['cpf']); responder(['erro' => 'Senha atual incorreta.'], 422); }
     }
     if ($e = senha_ok($nova, $u['cpf'])) responder(['erro' => $e], 422);
-    db()->prepare('UPDATE usuarios SET senha_hash = ?, trocar_senha = 0 WHERE id = ?')->execute([password_hash($nova, PASSWORD_DEFAULT), $u['id']]);
+    db()->prepare('UPDATE usuarios SET senha_hash = ?, trocar_senha = 0, provisoria_ate = NULL WHERE id = ?')->execute([password_hash($nova, PASSWORD_DEFAULT), $u['id']]);
     responder(['ok' => true]);
 }
 
@@ -137,7 +163,9 @@ function acao_trocar_senha(array $in): void
 
 function acao_esqueci(array $in): void
 {
-    $cpf = so_digitos((string)($in['cpf'] ?? ''));
+    if ($min = limite_bloqueado('rec:' . ip())) responder(['erro' => "Muitos pedidos. Tente de novo em $min min."], 429);
+    limite_falha('rec:' . ip()); // cada pedido conta: no máx. 10 a cada 10 min por IP
+    $cpf = so_digitos(texto_limpo($in['cpf'] ?? '', 20));
     $st = db()->prepare('SELECT id, nome, email FROM usuarios WHERE cpf = ? AND ativo = 1');
     $st->execute([$cpf]);
     $u = $st->fetch();
@@ -160,29 +188,33 @@ function acao_esqueci(array $in): void
 
 function acao_redefinir(array $in): void
 {
-    $cpf = so_digitos((string)($in['cpf'] ?? ''));
-    $codigo = so_digitos((string)($in['codigo'] ?? ''));
-    $nova = (string)($in['nova'] ?? '');
+    if ($min = limite_bloqueado('rec:' . ip())) responder(['erro' => "Muitas tentativas. Tente de novo em $min min."], 429);
+    $cpf = so_digitos(texto_limpo($in['cpf'] ?? '', 20));
+    $codigo = so_digitos(texto_limpo($in['codigo'] ?? '', 10));
+    $nova = is_string($in['nova'] ?? null) ? $in['nova'] : '';
     $st = db()->prepare('SELECT r.*, u.cpf FROM redefinicoes r JOIN usuarios u ON u.id = r.usuario_id WHERE u.cpf = ? AND u.ativo = 1 AND r.usado = 0 AND r.expira_em > ? ORDER BY r.id DESC LIMIT 1');
     $st->execute([$cpf, agora()]);
     $r = $st->fetch();
     if (!$r || $r['tentativas'] >= 5) responder(['erro' => 'Código vencido. Peça um novo.'], 422);
     if (!password_verify($codigo, $r['codigo_hash'])) {
         db()->prepare('UPDATE redefinicoes SET tentativas = tentativas + 1 WHERE id = ?')->execute([$r['id']]);
+        limite_falha('rec:' . ip());
         responder(['erro' => 'Código incorreto.'], 422);
     }
     if ($e = senha_ok($nova, $cpf)) responder(['erro' => $e], 422);
     db()->prepare('UPDATE redefinicoes SET usado = 1 WHERE id = ?')->execute([$r['id']]);
-    db()->prepare('UPDATE usuarios SET senha_hash = ?, trocar_senha = 0, tentativas = 0, bloqueado_ate = NULL WHERE id = ?')
+    db()->prepare('UPDATE usuarios SET senha_hash = ?, trocar_senha = 0, provisoria_ate = NULL, tentativas = 0, bloqueado_ate = NULL WHERE id = ?')
         ->execute([password_hash($nova, PASSWORD_DEFAULT), $r['usuario_id']]);
+    limite_zerar('cpf:' . $cpf, true);
+    registrar_acesso((int)$r['usuario_id'], $cpf, 'senha_redefinida', 'Senha trocada pelo código do e-mail');
     responder(['ok' => true]);
 }
 
 /* Confere e normaliza e-mail e telefone (DDD + número, guardado com 55). */
 function contato(array $in): array
 {
-    $email = mb_strtolower(trim((string)($in['email'] ?? '')));
-    $tel = so_digitos((string)($in['telefone'] ?? ''));
+    $email = mb_strtolower(texto_limpo($in['email'] ?? '', 160));
+    $tel = so_digitos(texto_limpo($in['telefone'] ?? '', 30));
     if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) responder(['erro' => 'E-mail inválido.'], 422);
     if ($tel !== '' && strlen($tel) <= 11) $tel = '55' . $tel;
     if ($tel !== '' && (strlen($tel) < 12 || strlen($tel) > 13)) responder(['erro' => 'Celular inválido. Use DDD + número.'], 422);
@@ -195,7 +227,7 @@ function acao_minha_conta(array $in): void
     $u = exigir_login();
     $st = db()->prepare('SELECT senha_hash FROM usuarios WHERE id = ?');
     $st->execute([$u['id']]);
-    if (!password_verify((string)($in['senha'] ?? ''), (string)$st->fetchColumn())) responder(['erro' => 'Senha atual incorreta.'], 422);
+    if (!password_verify((string)($in['senha'] ?? ''), (string)$st->fetchColumn())) { limite_falha('cpf:' . $u['cpf']); responder(['erro' => 'Senha atual incorreta.'], 422); }
     [$email, $tel] = contato($in);
     db()->prepare('UPDATE usuarios SET email = ?, telefone = ? WHERE id = ?')->execute([$email, $tel, $u['id']]);
     responder(['ok' => true]);
@@ -343,8 +375,8 @@ function acao_salvar_usuario(array $in): void
 {
     $eu = exigir_admin();
     $id = (int)($in['id'] ?? 0);
-    $nome = trim(preg_replace('/\s+/', ' ', (string)($in['nome'] ?? '')));
-    $area = (string)($in['area'] ?? '');
+    $nome = preg_replace('/\s+/u', ' ', texto_limpo($in['nome'] ?? '', 120));
+    $area = texto_limpo($in['area'] ?? '', 20);
     $ativo = !empty($in['ativo']) ? 1 : 0;
     $admin = !empty($in['admin']) ? 1 : 0;
     if (mb_strlen($nome) < 3) responder(['erro' => 'Digite o nome completo.'], 422);
@@ -357,13 +389,13 @@ function acao_salvar_usuario(array $in): void
         db()->prepare('UPDATE usuarios SET nome = ?, area = ?, email = ?, telefone = ?, ativo = ?, admin = ? WHERE id = ?')
             ->execute([$nome, $area, $email, $tel, $ativo, $eu['dono'] ? $admin : (int)$a['admin'], $id]);
     } else {
-        $cpf = so_digitos((string)($in['cpf'] ?? ''));
+        $cpf = so_digitos(texto_limpo($in['cpf'] ?? '', 20));
         if (!cpf_valido($cpf)) responder(['erro' => 'CPF inválido.'], 422);
         $st = db()->prepare('SELECT 1 FROM usuarios WHERE cpf = ?');
         $st->execute([$cpf]);
         if ($st->fetchColumn()) responder(['erro' => 'Este CPF já está cadastrado.'], 422);
-        db()->prepare('INSERT INTO usuarios (cpf, nome, area, email, telefone, senha_hash, trocar_senha, admin, dono, ativo, criado_em) VALUES (?,?,?,?,?,?,1,?,0,1,?)')
-            ->execute([$cpf, $nome, $area, $email, $tel, password_hash($cpf, PASSWORD_DEFAULT), $admin, agora()]);
+        db()->prepare('INSERT INTO usuarios (cpf, nome, area, email, telefone, senha_hash, trocar_senha, admin, dono, ativo, provisoria_ate, criado_em) VALUES (?,?,?,?,?,?,1,?,0,1,?,?)')
+            ->execute([$cpf, $nome, $area, $email, $tel, password_hash($cpf, PASSWORD_DEFAULT), $admin, provisoria_ate(), agora()]);
     }
     responder(['ok' => true]);
 }
@@ -377,8 +409,11 @@ function acao_importar(array $in): void
     $mapa['vigilancia'] = 'vigilancia';
     $ok = 0; $erros = [];
     $existe = db()->prepare('SELECT 1 FROM usuarios WHERE cpf = ?');
-    $ins = db()->prepare('INSERT INTO usuarios (cpf, nome, area, email, telefone, senha_hash, trocar_senha, admin, ativo, criado_em) VALUES (?,?,?,?,?,?,1,0,1,?)');
-    foreach (preg_split('/\r?\n/', (string)($in['texto'] ?? '')) as $n => $linha) {
+    $ins = db()->prepare('INSERT INTO usuarios (cpf, nome, area, email, telefone, senha_hash, trocar_senha, admin, ativo, provisoria_ate, criado_em) VALUES (?,?,?,?,?,?,1,0,1,?,?)');
+    $txt = texto_limpo($in['texto'] ?? '', 200000, true);
+    $linhas = preg_split('/\r?\n/', $txt);
+    if (count($linhas) > 3000) responder(['erro' => 'Lista grande demais. Importe até 3.000 pessoas por vez.'], 422);
+    foreach ($linhas as $n => $linha) {
         if (trim($linha) === '') continue;
         $p = array_map('trim', preg_split(preg_match('/[;\t]/', $linha) ? '/[;\t]/' : '/,/', $linha, 5));
         $cpf = so_digitos($p[0] ?? '');
@@ -387,6 +422,7 @@ function acao_importar(array $in): void
         $l = 'Linha ' . ($n + 1) . ': ';
         if (!cpf_valido($cpf)) { $erros[] = $l . 'CPF inválido'; continue; }
         if (mb_strlen($nome) < 3) { $erros[] = $l . 'nome faltando'; continue; }
+        if (count($erros) > 200) break;
         if (!$area) { $erros[] = $l . 'área desconhecida (' . ($p[2] ?? '') . ')'; continue; }
         $email = mb_strtolower($p[3] ?? '');
         $tel = so_digitos($p[4] ?? '');
@@ -394,7 +430,7 @@ function acao_importar(array $in): void
         if ($tel !== '' && strlen($tel) <= 11) $tel = '55' . $tel;
         $existe->execute([$cpf]);
         if ($existe->fetchColumn()) { $erros[] = $l . 'CPF já cadastrado'; continue; }
-        $ins->execute([$cpf, $nome, $area, $email, $tel, password_hash($cpf, PASSWORD_DEFAULT), agora()]);
+        $ins->execute([$cpf, mb_substr(preg_replace('/\s+/u', ' ', $nome), 0, 120), $area, mb_substr($email, 0, 160), $tel, password_hash($cpf, PASSWORD_DEFAULT), provisoria_ate(), agora()]);
         $ok++;
     }
     responder(['ok' => true, 'importados' => $ok, 'erros' => $erros]);
@@ -407,8 +443,9 @@ function acao_resetar_senha(array $in): void
     $a = alvo($id);
     if (!pode_mexer($eu, $a)) responder(['erro' => 'Você não tem permissão para alterar esta conta.'], 403);
     $cpf = $a['cpf'];
-    db()->prepare('UPDATE usuarios SET senha_hash = ?, trocar_senha = 1, tentativas = 0, bloqueado_ate = NULL WHERE id = ?')
-        ->execute([password_hash($cpf, PASSWORD_DEFAULT), $id]);
+    db()->prepare('UPDATE usuarios SET senha_hash = ?, trocar_senha = 1, provisoria_ate = ?, tentativas = 0, bloqueado_ate = NULL WHERE id = ?')
+        ->execute([password_hash($cpf, PASSWORD_DEFAULT), provisoria_ate(), $id]);
+    limite_zerar('cpf:' . $cpf, true);
     responder(['ok' => true]);
 }
 
@@ -416,15 +453,15 @@ function acao_salvar_tutorial(array $in): void
 {
     exigir_admin();
     $id = (int)($in['id'] ?? 0);
-    $titulo = trim((string)($in['titulo'] ?? ''));
-    $area = (string)($in['area'] ?? '');
-    $yt = trim((string)($in['youtube'] ?? ''));
+    $titulo = texto_limpo($in['titulo'] ?? '', 160);
+    $area = texto_limpo($in['area'] ?? '', 20);
+    $yt = texto_limpo($in['youtube'] ?? '', 200);
     $ytId = $yt === '' ? '' : youtube_id($yt);
     if ($titulo === '') responder(['erro' => 'Dê um título ao tutorial.'], 422);
     if (!isset(AREAS[$area])) responder(['erro' => 'Escolha a área.'], 422);
     if ($yt !== '' && $ytId === '') responder(['erro' => 'Link do YouTube não reconhecido.'], 422);
-    $d = [$area, max(1, (int)($in['ordem'] ?? 1)), mb_substr($titulo, 0, 160), mb_substr(trim((string)($in['resumo'] ?? '')), 0, 255), $ytId,
-          max(1, (int)($in['minutos'] ?? 5)), (string)($in['texto'] ?? ''), !empty($in['ativo']) ? 1 : 0];
+    $d = [$area, min(999, max(1, (int)($in['ordem'] ?? 1))), $titulo, texto_limpo($in['resumo'] ?? '', 255), $ytId,
+          min(600, max(1, (int)($in['minutos'] ?? 5))), texto_limpo($in['texto'] ?? '', 50000, true), !empty($in['ativo']) ? 1 : 0];
     if ($id) {
         $d[] = $id;
         db()->prepare('UPDATE tutoriais SET area=?, ordem=?, titulo=?, resumo=?, youtube=?, minutos=?, texto=?, ativo=? WHERE id=?')->execute($d);
@@ -452,4 +489,15 @@ function acao_teste_envio(array $in): void
     $ok = enviar_email_codigo($eu['email'], $eu['nome'], $codigo, 15);
     responder($ok ? ['ok' => true, 'msg' => 'E-mail de teste enviado para ' . $eu['email'] . '. Confira também o spam.']
                   : ['erro' => 'O e-mail não saiu deste servidor. Na hospedagem (GoDaddy/Hostinger) ele sai normalmente; no PC de teste não existe servidor de e-mail.'], $ok ? 200 : 502);
+}
+
+function provisoria_ate(): string { return date('Y-m-d H:i:s', time() + DIAS_SENHA_PROVISORIA * 86400); }
+
+/* Últimos acessos (painel → Acessos). */
+function acao_acessos(): void
+{
+    $l = db()->query('SELECT a.criado_em, a.cpf, a.ip, a.navegador, a.resultado, a.suspeito, a.motivo, u.nome
+        FROM acessos a LEFT JOIN usuarios u ON u.id = a.usuario_id ORDER BY a.id DESC LIMIT 300')->fetchAll();
+    foreach ($l as &$x) { $x['suspeito'] = (bool)$x['suspeito']; $x['cpf'] = $x['cpf'] ? mascarar_cpf($x['cpf']) : ''; }
+    responder(['acessos' => $l]);
 }

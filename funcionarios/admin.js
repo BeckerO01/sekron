@@ -25,7 +25,7 @@
     $('#userCargo').textContent = j.usuario.dono ? 'Administrador 00' : 'Administrador';
     $('#avatar').textContent = S.iniciais(j.usuario.nome);
     $('#sair').addEventListener('click', S.sair);
-    carregar();
+    carregar(); carregarAcessos();
   });
 
   function carregar() {
@@ -166,6 +166,33 @@
     if (b.dataset.confirma !== '1') { b.dataset.confirma = '1'; b.textContent = 'Clique de novo para excluir'; setTimeout(function () { b.dataset.confirma = ''; b.textContent = 'Excluir'; }, 4000); return; }
     api('excluir_tutorial', { id: +$('#tId').value }).then(function () { $('#formTut').hidden = true; aviso('Tutorial excluído.', true); carregar(); }, erro);
   });
+
+  /* ---------- Acessos ---------- */
+  var ACESSOS = [];
+  var RES = { ok: ['Entrou', 'tag--ok'], senha_errada: ['Senha errada', 'tag--warn'], cpf_desconhecido: ['CPF não cadastrado', 'tag--warn'], bloqueado: ['Bloqueado', 'tag--bad'], provisoria_vencida: ['Senha provisória vencida', 'tag--off'], senha_redefinida: ['Senha redefinida', 'tag--off'] };
+  function navCurto(ua) {
+    var b = /Edg\//.test(ua) ? 'Edge' : /OPR\//.test(ua) ? 'Opera' : /Chrome\//.test(ua) ? 'Chrome' : /Firefox\//.test(ua) ? 'Firefox' : /Safari\//.test(ua) ? 'Safari' : 'Outro';
+    var s = /Android/.test(ua) ? 'Android' : /iPhone|iPad/.test(ua) ? 'iPhone' : /Windows/.test(ua) ? 'Windows' : /Mac OS/.test(ua) ? 'Mac' : /Linux/.test(ua) ? 'Linux' : '';
+    return b + (s ? ' · ' + s : '');
+  }
+  function carregarAcessos() {
+    return api('acessos').then(function (j) { ACESSOS = j.acessos; listaAcessos(); }, erro);
+  }
+  function listaAcessos() {
+    var so = $('#soSusp').checked, l = ACESSOS.filter(function (a) { return !so || a.suspeito; });
+    var n = ACESSOS.filter(function (a) { return a.suspeito; }).length;
+    $('#nSusp').textContent = n ? n + ' ⚠' : '';
+    $('#listaAcessos').innerHTML = l.length ? l.map(function (a) {
+      var r = RES[a.resultado] || [a.resultado, 'tag--off'];
+      return '<tr' + (a.suspeito ? ' class="is-susp"' : '') + '><td class="mono">' + data(a.criado_em) + '</td>' +
+        '<td>' + (a.nome ? '<strong>' + esc(a.nome) + '</strong>' : '<span class="mono">' + esc(a.cpf || '—') + '</span>') +
+        (a.motivo ? '<div class="contato">⚠ ' + esc(a.motivo) + '</div>' : '') + '</td>' +
+        '<td><span class="tag ' + r[1] + '">' + esc(r[0]) + '</span></td><td class="mono">' + esc(a.ip) + '</td>' +
+        '<td class="contato" title="' + esc(a.navegador) + '">' + esc(navCurto(a.navegador)) + '</td></tr>';
+    }).join('') : '<tr><td colspan="5" class="vazio">Nenhum acesso registrado.</td></tr>';
+  }
+  $('#soSusp').addEventListener('change', listaAcessos);
+  $('#btnAtualizarAcessos').addEventListener('click', carregarAcessos);
 
   /* ---------- Conta ---------- */
   $('#btnTesteEmail').addEventListener('click', function () {

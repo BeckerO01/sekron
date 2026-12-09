@@ -18,10 +18,18 @@ Painel → Funcionários → **Importar lista**: cole do Excel uma pessoa por li
 `CPF ; Nome ; Área` (veja `modelo-funcionarios.csv`). A primeira senha de cada um é o CPF,
 e no primeiro acesso a pessoa cria a dela.
 
-## Segurança
-- Esta pasta (`privado/`) é bloqueada para o navegador pelo `.htaccess`.
-- `config.php` e o banco de teste (`dados/*.sqlite`) não vão para o GitHub.
-- Senhas guardadas com hash (bcrypt). 5 erros seguidos bloqueiam o CPF por 15 minutos.
+## Segurança (Medidas de segurança mínima)
+- Esta pasta (`privado/`) e arquivos internos (.git, .env, .md, .sql, banco) são bloqueados pelo `.htaccess`.
+- `config.php` e o banco de teste (`dados/*.sqlite`) não vão para o GitHub. Banco MySQL só pelo `localhost`.
+- Senhas com hash (bcrypt). Login: 10 erros em 10 min (por CPF e por IP) bloqueia; cada bloqueio dobra (10, 20, 40 min... até 24 h).
+- Todo login fica registrado (Painel → Acessos, 90 dias). Aparelho novo e bloqueios mandam e-mail para o administrador 00.
+- Senha provisória (CPF) vence em 7 dias; código do e-mail vence em 15 min e vale uma vez.
+- Sessão: cookie HttpOnly + Secure + SameSite=Strict; cai após 2 h parado (30 min para admin) e se o navegador mudar.
+- CSRF: token em todo envio + bloqueio de pedidos vindos de outro site (Origin / Sec-Fetch-Site). CORS fechado.
+- Cabeçalhos de segurança e CSP no `.htaccess` da raiz. Erros nunca aparecem na tela.
+- Uploads: ainda não existem. Se surgirem, use `validar_upload()` (lista branca PDF/JPG/PNG/WEBP, máx. 5 MB).
 
 ## Testar no computador
 `driver` = `sqlite` no `config.php` e, na pasta do site: `php -S localhost:8087 funcionarios/privado/roteador-local.php`.
+
+Na hospedagem, confira o `admin_cpf`, o banco e o `email_remetente` no `config.php`, e cadastre o seu e-mail em "Minha conta" para receber os alertas.

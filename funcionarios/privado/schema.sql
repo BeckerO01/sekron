@@ -16,6 +16,7 @@ CREATE TABLE IF NOT EXISTS usuarios (
   ativo TINYINT(1) NOT NULL DEFAULT 1,
   tentativas INT UNSIGNED NOT NULL DEFAULT 0,
   bloqueado_ate DATETIME NULL,
+  provisoria_ate DATETIME NULL,
   ultimo_acesso DATETIME NULL,
   criado_em DATETIME NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -56,4 +57,35 @@ CREATE TABLE IF NOT EXISTS redefinicoes (
 CREATE TABLE IF NOT EXISTS config (
   chave VARCHAR(40) NOT NULL PRIMARY KEY,
   valor VARCHAR(255) NOT NULL DEFAULT ''
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Limite de tentativas (por CPF e por IP): 10 erros em 10 min bloqueia; cada bloqueio dobra
+CREATE TABLE IF NOT EXISTS limites (
+  chave VARCHAR(80) NOT NULL PRIMARY KEY,
+  falhas INT UNSIGNED NOT NULL DEFAULT 0,
+  inicio DATETIME NOT NULL,
+  nivel INT UNSIGNED NOT NULL DEFAULT 0,
+  bloqueado_ate DATETIME NULL,
+  atualizado DATETIME NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Registro de logins (certos, errados e suspeitos), guardado por 90 dias
+CREATE TABLE IF NOT EXISTS acessos (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  usuario_id INT UNSIGNED NULL,
+  cpf CHAR(11) NOT NULL DEFAULT '',
+  ip VARCHAR(45) NOT NULL,
+  navegador VARCHAR(255) NOT NULL DEFAULT '',
+  resultado VARCHAR(20) NOT NULL,
+  suspeito TINYINT(1) NOT NULL DEFAULT 0,
+  motivo VARCHAR(255) NOT NULL DEFAULT '',
+  criado_em DATETIME NOT NULL,
+  INDEX idx_usuario (usuario_id, resultado),
+  INDEX idx_data (criado_em)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Controle para não mandar alerta repetido
+CREATE TABLE IF NOT EXISTS alertas (
+  chave VARCHAR(120) NOT NULL PRIMARY KEY,
+  enviado_em DATETIME NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

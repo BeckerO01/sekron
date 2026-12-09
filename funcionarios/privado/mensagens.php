@@ -51,20 +51,22 @@ function email_codigo_texto(string $nome, string $codigo, int $minutos): string
 }
 
 /* Envia HTML + texto, com o logo embutido (aparece mesmo sem o site no ar). */
-function enviar_email_codigo(string $para, string $nome, string $codigo, int $minutos): bool
+function enviar_email(string $para, string $assuntoTxt, string $html, string $texto): bool
 {
-    $de = config()['email_remetente'] ?? '';
+    $para = trim($para);
+    if (!filter_var($para, FILTER_VALIDATE_EMAIL) || preg_match('/[\r\n]/', $para)) return false; // bloqueia injeção de cabeçalho
+    $de = (string)(config()['email_remetente'] ?? '');
+    if (!filter_var($de, FILTER_VALIDATE_EMAIL)) $de = '';
     $logo = __DIR__ . '/../../assets/img/logo.png';
     $b1 = 'alt_' . bin2hex(random_bytes(8));
     $b2 = 'rel_' . bin2hex(random_bytes(8));
-    $html = email_codigo_html($nome, $codigo, $minutos, 'cid:logo-sekron');
-    $assunto = '=?UTF-8?B?' . base64_encode("$codigo é o seu código | Grupo Sekron") . '?=';
+    $assunto = '=?UTF-8?B?' . base64_encode($assuntoTxt) . '?=';
 
     $hdr = "MIME-Version: 1.0\r\nContent-Type: multipart/related; boundary=\"$b2\"\r\n";
     if ($de) $hdr .= 'From: =?UTF-8?B?' . base64_encode('Grupo Sekron') . "?= <$de>\r\nReply-To: $de\r\n";
 
     $corpo = "--$b2\r\nContent-Type: multipart/alternative; boundary=\"$b1\"\r\n\r\n"
-        . "--$b1\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n" . chunk_split(base64_encode(email_codigo_texto($nome, $codigo, $minutos))) . "\r\n"
+        . "--$b1\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n" . chunk_split(base64_encode($texto)) . "\r\n"
         . "--$b1\r\nContent-Type: text/html; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n" . chunk_split(base64_encode($html)) . "\r\n"
         . "--$b1--\r\n";
     if (is_file($logo)) {
@@ -73,10 +75,45 @@ function enviar_email_codigo(string $para, string $nome, string $codigo, int $mi
     }
     $corpo .= "--$b2--\r\n";
 
-    $extra = $de ? '-f' . $de : '';
-    $ok = @mail($para, $assunto, $corpo, $hdr, $extra);
-    if (!$ok) error_log('[area-funcionario] falha ao enviar e-mail');
+    $ok = @mail($para, $assunto, $corpo, $hdr, $de ? '-f' . $de : '');
+    if (!$ok) error_log('[area-funcionario] falha ao enviar e-mail: ' . $assuntoTxt);
     return $ok;
+}
+
+function enviar_email_codigo(string $para, string $nome, string $codigo, int $minutos): bool
+{
+    return enviar_email($para, "$codigo é o seu código | Grupo Sekron",
+        email_codigo_html($nome, $codigo, $minutos, 'cid:logo-sekron'), email_codigo_texto($nome, $codigo, $minutos));
+}
+
+/* Alerta de segurança (login estranho, bloqueios) */
+function email_alerta_html(string $titulo, string $detalhe, string $logoSrc): string
+{
+    $t = htmlspecialchars($titulo, ENT_QUOTES, 'UTF-8');
+    $d = nl2br(htmlspecialchars($detalhe, ENT_QUOTES, 'UTF-8'));
+    $ano = date('Y');
+    return <<<HTML
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>$t</title></head>
+<body style="margin:0;padding:0;background:#07080a">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#07080a"><tr><td align="center" style="padding:32px 16px">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px">
+    <tr><td align="center" style="padding:0 0 24px"><img src="$logoSrc" width="72" height="72" alt="Grupo Sekron" style="display:block;border:0"></td></tr>
+    <tr><td style="background:#0c0e11;border:1px solid #4a1f1b;border-radius:20px;padding:32px">
+      <div style="font:600 12px Arial,Helvetica,sans-serif;letter-spacing:2px;text-transform:uppercase;color:#ff5a4e">Alerta de segurança</div>
+      <h1 style="margin:10px 0 16px;font:700 22px/1.25 Arial,Helvetica,sans-serif;color:#f3f1ea">$t</h1>
+      <div style="font:400 14.5px/1.65 Arial,Helvetica,sans-serif;color:#d9d4c2;background:#15181d;border-radius:12px;padding:16px">$d</div>
+      <p style="margin:18px 0 0;font:400 13px/1.6 Arial,Helvetica,sans-serif;color:#9b998f">Veja todos os acessos em Painel → Acessos.</p>
+    </td></tr>
+    <tr><td align="center" style="padding:20px 8px 0;font:400 12px Arial,Helvetica,sans-serif;color:#6f6d66">© $ano Grupo Sekron · aviso automático</td></tr>
+  </table>
+</td></tr></table></body></html>
+HTML;
+}
+
+function enviar_email_alerta(string $para, string $titulo, string $detalhe): bool
+{
+    return enviar_email($para, "Alerta: $titulo | Grupo Sekron", email_alerta_html($titulo, $detalhe, 'cid:logo-sekron'), "$titulo\n\n$detalhe\n\nGrupo Sekron");
 }
 
 function mascarar_email(string $email): string

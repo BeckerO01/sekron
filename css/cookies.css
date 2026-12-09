@@ -1,0 +1,14 @@
+/* Aviso de cookies — mesma identidade do site (escuro + dourado) */
+.sk-cookies { position: fixed; left: 16px; right: 16px; bottom: 16px; z-index: 9999; max-width: 760px; margin: 0 auto; display: flex; gap: 18px; align-items: center; padding: 18px 20px; border-radius: 18px; background: rgba(12,14,17,.96); border: 1px solid rgba(250,190,33,.22); box-shadow: 0 24px 60px -20px rgba(0,0,0,.8); color: #f3f1ea; font: 400 14px/1.5 "Inter", system-ui, sans-serif; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); transform: translateY(24px); opacity: 0; transition: transform .5s cubic-bezier(.16,1,.3,1), opacity .4s; }
+.sk-cookies.is-in { transform: none; opacity: 1; }
+.sk-cookies.is-out { transform: translateY(24px); opacity: 0; }
+.sk-cookies__txt strong { display: block; margin-bottom: 2px; font: 700 15px "Space Grotesk", system-ui, sans-serif; color: #fabe21; }
+.sk-cookies__txt p { margin: 0; color: rgba(243,241,234,.75); }
+.sk-cookies__btns { display: flex; gap: 10px; flex-shrink: 0; }
+.sk-cookies__btn { height: 42px; padding: 0 18px; border-radius: 12px; border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.03); color: #f3f1ea; font: 600 14px "Space Grotesk", system-ui, sans-serif; cursor: pointer; white-space: nowrap; transition: border-color .2s, color .2s, transform .2s; }
+.sk-cookies__btn:hover { border-color: #fabe21; color: #fabe21; }
+.sk-cookies__btn--ok { background: #fabe21; border-color: #fabe21; color: #111; }
+.sk-cookies__btn--ok:hover { color: #111; transform: translateY(-1px); }
+.sk-cookies__btn:focus-visible { outline: 2px solid #fabe21; outline-offset: 3px; }
+@media (max-width: 640px) { .sk-cookies { flex-direction: column; align-items: stretch; } .sk-cookies__btns { justify-content: stretch; } .sk-cookies__btn { flex: 1; } }
+@media (prefers-reduced-motion: reduce) { .sk-cookies { transition: none; } }
