@@ -2,6 +2,7 @@
 /* API da área do funcionário. Chamada pelo area.js e admin.js (JSON). */
 declare(strict_types=1);
 require __DIR__ . '/privado/bootstrap.php';
+require __DIR__ . '/privado/mensagens.php';
 
 header('X-Content-Type-Options: nosniff');
 iniciar_sessao();
@@ -36,6 +37,8 @@ try {
         case 'salvar_tutorial':   exigir_post($post); acao_salvar_tutorial($in); break;
         case 'excluir_tutorial':  exigir_post($post); exigir_admin(); db()->prepare('DELETE FROM tutoriais WHERE id = ?')->execute([(int)($in['id'] ?? 0)]); responder(['ok' => true]); break;
         case 'salvar_config':     exigir_post($post); acao_salvar_config($in); break;
+        case 'teste_envio':       exigir_post($post); acao_teste_envio($in); break;
+        case 'previa_email':      $eu = exigir_admin(); header('Content-Type: text/html; charset=utf-8'); echo email_codigo_html($eu['nome'], '482915', 15, '../assets/img/logo.png'); exit;
         default: responder(['erro' => 'Ação inválida.'], 404);
     }
 } catch (PDOException $e) {
@@ -130,15 +133,14 @@ function acao_trocar_senha(array $in): void
 
 /* Esqueci a senha: o admin recebe um código no e-mail da conta;
    os funcionários são levados ao WhatsApp do telefone da conta. */
+
 function acao_esqueci(array $in): void
 {
     $cpf = so_digitos((string)($in['cpf'] ?? ''));
-    $tel = cfg('telefone');
     $st = db()->prepare('SELECT id, nome, admin FROM usuarios WHERE cpf = ? AND ativo = 1');
     $st->execute([$cpf]);
     $u = $st->fetch();
-    $email = cfg('email');
-    if (!$u || !$u['admin'] || !$email) responder(['tipo' => 'whatsapp', 'telefone' => $tel]);
+    if (!$u || !$u['admin'] || cfg('email') === '') responder(['tipo' => 'whatsapp', 'telefone' => cfg('telefone')]);
 
     $st = db()->prepare('SELECT COUNT(*) FROM redefinicoes WHERE usuario_id = ? AND expira_em > ?');
     $st->execute([$u['id'], date('Y-m-d H:i:s', time() + 14 * 60)]);
@@ -149,15 +151,10 @@ function acao_esqueci(array $in): void
     db()->prepare('INSERT INTO redefinicoes (usuario_id, codigo_hash, expira_em) VALUES (?,?,?)')
         ->execute([$u['id'], password_hash($codigo, PASSWORD_DEFAULT), date('Y-m-d H:i:s', time() + 15 * 60)]);
 
-    $de = config()['email_remetente'] ?? '';
-    $assunto = '=?UTF-8?B?' . base64_encode('Código para redefinir a senha | Área do funcionário Sekron') . '?=';
-    $corpo = "Olá, {$u['nome']}.\n\nSeu código para criar uma nova senha é: $codigo\n\nEle vale por 15 minutos. Se não foi você, ignore este e-mail.\n\nGrupo Sekron";
-    $hdr = "Content-Type: text/plain; charset=UTF-8\r\n" . ($de ? "From: Grupo Sekron <$de>\r\n" : '');
-    $enviou = @mail($email, $assunto, $corpo, $hdr);
-    if (!$enviou) error_log('[area-funcionario] falha ao enviar e-mail de redefinição');
+    $enviou = enviar_email_codigo(cfg('email'), $u['nome'], $codigo, 15);
     if (eh_sqlite()) error_log("[area-funcionario] (teste local) código: $codigo");
-    [$nome, $dom] = explode('@', $email) + ['', ''];
-    responder(['tipo' => 'email', 'email' => substr($nome, 0, 2) . str_repeat('•', max(1, strlen($nome) - 2)) . '@' . $dom, 'enviado' => $enviou]);
+    if (!$enviou) db()->prepare('UPDATE redefinicoes SET usado = 1 WHERE usuario_id = ?')->execute([$u['id']]);
+    responder(['tipo' => 'email', 'email' => mascarar_email(cfg('email')), 'enviado' => $enviou]);
 }
 
 function acao_redefinir(array $in): void
@@ -397,4 +394,15 @@ function acao_salvar_config(array $in): void
     $up->execute([$email, 'email']);
     $up->execute([$tel, 'telefone']);
     responder(['ok' => true]);
+}
+
+/* Botão "Enviar e-mail de teste" do Painel → Conta */
+function acao_teste_envio(array $in): void
+{
+    $eu = exigir_admin();
+    if (cfg('email') === '') responder(['erro' => 'Salve um e-mail primeiro.'], 422);
+    $codigo = str_pad((string)random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+    $ok = enviar_email_codigo(cfg('email'), $eu['nome'], $codigo, 15);
+    responder($ok ? ['ok' => true, 'msg' => 'E-mail de teste enviado para ' . cfg('email') . '. Confira também o spam.']
+                  : ['erro' => 'O e-mail não saiu deste servidor. Na hospedagem (GoDaddy/Hostinger) ele sai normalmente; no PC de teste não existe servidor de e-mail.'], $ok ? 200 : 502);
 }

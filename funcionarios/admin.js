@@ -161,6 +161,10 @@
   });
 
   /* ---------- Conta ---------- */
+  $('#btnTesteEmail').addEventListener('click', function () {
+    var b = this; b.disabled = true;
+    api('teste_envio', {}).then(function (j) { b.disabled = false; aviso(j.msg, true); }, function (j) { b.disabled = false; erro(j); });
+  });
   $('#formConta').addEventListener('submit', function (e) {
     e.preventDefault();
     api('salvar_config', { email: $('#cEmail').value, telefone: $('#cTel').value }).then(function () { aviso('E-mail e telefone salvos.', true); carregar(); }, erro);

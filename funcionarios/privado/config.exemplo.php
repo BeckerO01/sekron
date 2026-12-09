@@ -20,4 +20,5 @@ return [
 
     // Remetente dos e-mails de recuperação de senha (use um e-mail do domínio do site)
     'email_remetente' => 'nao-responda@gruposekron.com.br',
+
 ];

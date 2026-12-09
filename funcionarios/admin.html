@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="area.css?v=20261209">
+  <link rel="stylesheet" href="area.css?v=20261209b">
 </head>
 <body data-page="admin">
   <header class="header">
@@ -121,10 +121,15 @@
         </div>
         <div class="adm-actions"><button class="btn btn--gold btn--sm" type="submit">Salvar</button><a class="btn btn--ghost btn--sm" href="trocar-senha">Trocar minha senha</a></div>
       </form>
+      <div class="box adm-form adm-conta">
+        <h3>E-mail do código</h3>
+        <p class="adm-note">É este e-mail que chega quando você clica em "Esqueci a senha". Ele leva o logo e as cores da Sekron.</p>
+        <div class="adm-actions"><a class="btn btn--ghost btn--sm" href="api.php?acao=previa_email" target="_blank" rel="noopener">Ver como fica</a><button class="btn btn--gold btn--sm" id="btnTesteEmail" type="button">Enviar e-mail de teste</button></div>
+      </div>
     </section>
   </main>
 
-  <script src="area.js?v=20261209"></script>
-  <script src="admin.js?v=20261209"></script>
+  <script src="area.js?v=20261209b"></script>
+  <script src="admin.js?v=20261209b"></script>
 </body>
 </html>
