@@ -23,6 +23,7 @@ try {
         case 'login':       exigir_post($post); acao_login($in); break;
         case 'sair':        exigir_post($post); $_SESSION = ['csrf' => bin2hex(random_bytes(32))]; session_regenerate_id(true); responder(['ok' => true, 'csrf' => $_SESSION['csrf']]); break;
         case 'trocar_senha':exigir_post($post); acao_trocar_senha($in); break;
+        case 'minha_conta': exigir_post($post); acao_minha_conta($in); break;
         case 'esqueci':     exigir_post($post); acao_esqueci($in); break;
         case 'redefinir':   exigir_post($post); acao_redefinir($in); break;
         case 'trilha':      acao_trilha(); break;
@@ -67,7 +68,7 @@ function exigir_admin(): array
 
 function publico(array $u): array
 {
-    return ['nome' => $u['nome'], 'cpf' => $u['cpf'], 'area' => $u['area'], 'areaNome' => AREAS[$u['area']] ?? '', 'admin' => $u['admin'], 'trocar' => $u['trocar_senha']];
+    return ['nome' => $u['nome'], 'cpf' => $u['cpf'], 'email' => $u['email'], 'telefone' => $u['telefone'], 'area' => $u['area'], 'areaNome' => AREAS[$u['area']] ?? '', 'admin' => $u['admin'], 'dono' => $u['dono'], 'trocar' => $u['trocar_senha']];
 }
 
 function acao_sessao(): void
@@ -131,16 +132,16 @@ function acao_trocar_senha(array $in): void
     responder(['ok' => true]);
 }
 
-/* Esqueci a senha: o admin recebe um código no e-mail da conta;
-   os funcionários são levados ao WhatsApp do telefone da conta. */
+/* Esqueci a senha: quem tem e-mail cadastrado recebe um código nele;
+   quem não tem é levado ao WhatsApp de suporte. */
 
 function acao_esqueci(array $in): void
 {
     $cpf = so_digitos((string)($in['cpf'] ?? ''));
-    $st = db()->prepare('SELECT id, nome, admin FROM usuarios WHERE cpf = ? AND ativo = 1');
+    $st = db()->prepare('SELECT id, nome, email FROM usuarios WHERE cpf = ? AND ativo = 1');
     $st->execute([$cpf]);
     $u = $st->fetch();
-    if (!$u || !$u['admin'] || cfg('email') === '') responder(['tipo' => 'whatsapp', 'telefone' => cfg('telefone')]);
+    if (!$u || $u['email'] === '') responder(['tipo' => 'whatsapp', 'telefone' => cfg('telefone')]);
 
     $st = db()->prepare('SELECT COUNT(*) FROM redefinicoes WHERE usuario_id = ? AND expira_em > ?');
     $st->execute([$u['id'], date('Y-m-d H:i:s', time() + 14 * 60)]);
@@ -151,10 +152,10 @@ function acao_esqueci(array $in): void
     db()->prepare('INSERT INTO redefinicoes (usuario_id, codigo_hash, expira_em) VALUES (?,?,?)')
         ->execute([$u['id'], password_hash($codigo, PASSWORD_DEFAULT), date('Y-m-d H:i:s', time() + 15 * 60)]);
 
-    $enviou = enviar_email_codigo(cfg('email'), $u['nome'], $codigo, 15);
+    $enviou = enviar_email_codigo($u['email'], $u['nome'], $codigo, 15);
     if (eh_sqlite()) error_log("[area-funcionario] (teste local) código: $codigo");
     if (!$enviou) db()->prepare('UPDATE redefinicoes SET usado = 1 WHERE usuario_id = ?')->execute([$u['id']]);
-    responder(['tipo' => 'email', 'email' => mascarar_email(cfg('email')), 'enviado' => $enviou]);
+    responder(['tipo' => 'email', 'email' => mascarar_email($u['email']), 'enviado' => $enviou]);
 }
 
 function acao_redefinir(array $in): void
@@ -162,7 +163,7 @@ function acao_redefinir(array $in): void
     $cpf = so_digitos((string)($in['cpf'] ?? ''));
     $codigo = so_digitos((string)($in['codigo'] ?? ''));
     $nova = (string)($in['nova'] ?? '');
-    $st = db()->prepare('SELECT r.*, u.cpf FROM redefinicoes r JOIN usuarios u ON u.id = r.usuario_id WHERE u.cpf = ? AND u.admin = 1 AND r.usado = 0 AND r.expira_em > ? ORDER BY r.id DESC LIMIT 1');
+    $st = db()->prepare('SELECT r.*, u.cpf FROM redefinicoes r JOIN usuarios u ON u.id = r.usuario_id WHERE u.cpf = ? AND u.ativo = 1 AND r.usado = 0 AND r.expira_em > ? ORDER BY r.id DESC LIMIT 1');
     $st->execute([$cpf, agora()]);
     $r = $st->fetch();
     if (!$r || $r['tentativas'] >= 5) responder(['erro' => 'Código vencido. Peça um novo.'], 422);
@@ -174,6 +175,29 @@ function acao_redefinir(array $in): void
     db()->prepare('UPDATE redefinicoes SET usado = 1 WHERE id = ?')->execute([$r['id']]);
     db()->prepare('UPDATE usuarios SET senha_hash = ?, trocar_senha = 0, tentativas = 0, bloqueado_ate = NULL WHERE id = ?')
         ->execute([password_hash($nova, PASSWORD_DEFAULT), $r['usuario_id']]);
+    responder(['ok' => true]);
+}
+
+/* Confere e normaliza e-mail e telefone (DDD + número, guardado com 55). */
+function contato(array $in): array
+{
+    $email = mb_strtolower(trim((string)($in['email'] ?? '')));
+    $tel = so_digitos((string)($in['telefone'] ?? ''));
+    if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) responder(['erro' => 'E-mail inválido.'], 422);
+    if ($tel !== '' && strlen($tel) <= 11) $tel = '55' . $tel;
+    if ($tel !== '' && (strlen($tel) < 12 || strlen($tel) > 13)) responder(['erro' => 'Celular inválido. Use DDD + número.'], 422);
+    return [$email, $tel];
+}
+
+/* Cada pessoa edita só o próprio e-mail e celular (pede a senha atual). */
+function acao_minha_conta(array $in): void
+{
+    $u = exigir_login();
+    $st = db()->prepare('SELECT senha_hash FROM usuarios WHERE id = ?');
+    $st->execute([$u['id']]);
+    if (!password_verify((string)($in['senha'] ?? ''), (string)$st->fetchColumn())) responder(['erro' => 'Senha atual incorreta.'], 422);
+    [$email, $tel] = contato($in);
+    db()->prepare('UPDATE usuarios SET email = ?, telefone = ? WHERE id = ?')->execute([$email, $tel, $u['id']]);
     responder(['ok' => true]);
 }
 
@@ -276,22 +300,43 @@ function acao_concluir(array $in): void
 /* ---------- Administrador ---------- */
 function acao_admin(): void
 {
-    exigir_admin();
-    $usuarios = db()->query('SELECT u.id, u.cpf, u.nome, u.area, u.admin, u.ativo, u.trocar_senha, u.ultimo_acesso, u.bloqueado_ate,
+    $eu = exigir_admin();
+    $usuarios = db()->query('SELECT u.id, u.cpf, u.nome, u.area, u.email, u.telefone, u.admin, u.dono, u.ativo, u.trocar_senha, u.ultimo_acesso, u.bloqueado_ate,
         (SELECT COUNT(*) FROM progresso p JOIN tutoriais t ON t.id = p.tutorial_id WHERE p.usuario_id = u.id AND t.ativo = 1 AND (t.area = \'geral\' OR t.area = u.area)) AS feitos
-        FROM usuarios u ORDER BY u.admin DESC, u.nome')->fetchAll();
+        FROM usuarios u ORDER BY u.dono DESC, u.admin DESC, u.nome')->fetchAll();
     $totais = [];
     foreach (array_keys(AREAS) as $a) $totais[$a] = count(lista_trilha($a));
     foreach ($usuarios as &$x) {
         foreach (['id', 'feitos'] as $k) $x[$k] = (int)$x[$k];
-        foreach (['admin', 'ativo', 'trocar_senha'] as $k) $x[$k] = (bool)$x[$k];
+        foreach (['admin', 'dono', 'ativo', 'trocar_senha'] as $k) $x[$k] = (bool)$x[$k];
         $x['total'] = $totais[$x['area']] ?? 0;
         $x['bloqueado'] = $x['bloqueado_ate'] && strtotime($x['bloqueado_ate']) > time();
         unset($x['bloqueado_ate']);
+        $x['podeEditar'] = pode_mexer($eu, $x);
     }
     $tut = db()->query('SELECT id, area, ordem, titulo, resumo, youtube, minutos, texto, ativo FROM tutoriais ORDER BY area, ordem, id')->fetchAll();
     foreach ($tut as &$t) { foreach (['id', 'ordem', 'minutos'] as $k) $t[$k] = (int)$t[$k]; $t['ativo'] = (bool)$t['ativo']; }
-    responder(['usuarios' => $usuarios, 'tutoriais' => $tut, 'areas' => AREAS, 'email' => cfg('email'), 'telefone' => cfg('telefone')]);
+    responder(['usuarios' => $usuarios, 'tutoriais' => $tut, 'areas' => AREAS, 'telefone' => cfg('telefone'), 'souDono' => $eu['dono'], 'meuId' => (int)$eu['id']]);
+}
+
+/* Hierarquia: o dono (admin 00) mexe em todos, menos em si mesmo pelo painel
+   (ele usa "Minha conta"). Os outros admins só mexem em funcionários comuns. */
+function pode_mexer(array $eu, array $alvo): bool
+{
+    if (!empty($alvo['dono'])) return false;
+    if ((int)$alvo['id'] === (int)$eu['id']) return false;
+    if (!empty($alvo['admin']) && !$eu['dono']) return false;
+    return true;
+}
+
+function alvo(int $id): array
+{
+    $st = db()->prepare('SELECT id, cpf, admin, dono FROM usuarios WHERE id = ?');
+    $st->execute([$id]);
+    $a = $st->fetch();
+    if (!$a) responder(['erro' => 'Funcionário não encontrado.'], 404);
+    $a['admin'] = (bool)$a['admin']; $a['dono'] = (bool)$a['dono'];
+    return $a;
 }
 
 function acao_salvar_usuario(array $in): void
@@ -301,24 +346,29 @@ function acao_salvar_usuario(array $in): void
     $nome = trim(preg_replace('/\s+/', ' ', (string)($in['nome'] ?? '')));
     $area = (string)($in['area'] ?? '');
     $ativo = !empty($in['ativo']) ? 1 : 0;
+    $admin = !empty($in['admin']) ? 1 : 0;
     if (mb_strlen($nome) < 3) responder(['erro' => 'Digite o nome completo.'], 422);
     if (!isset(AREAS[$area])) responder(['erro' => 'Escolha a área.'], 422);
+    [$email, $tel] = contato($in);
+    if ($admin && !$eu['dono']) responder(['erro' => 'Só o administrador 00 pode criar ou mudar administradores.'], 403);
     if ($id) {
-        if ($id === (int)$eu['id']) $ativo = 1; // o admin não se desativa
-        db()->prepare('UPDATE usuarios SET nome = ?, area = ?, ativo = ? WHERE id = ?')->execute([$nome, $area, $ativo, $id]);
+        $a = alvo($id);
+        if (!pode_mexer($eu, $a)) responder(['erro' => 'Você não tem permissão para alterar esta conta.'], 403);
+        db()->prepare('UPDATE usuarios SET nome = ?, area = ?, email = ?, telefone = ?, ativo = ?, admin = ? WHERE id = ?')
+            ->execute([$nome, $area, $email, $tel, $ativo, $eu['dono'] ? $admin : (int)$a['admin'], $id]);
     } else {
         $cpf = so_digitos((string)($in['cpf'] ?? ''));
         if (!cpf_valido($cpf)) responder(['erro' => 'CPF inválido.'], 422);
         $st = db()->prepare('SELECT 1 FROM usuarios WHERE cpf = ?');
         $st->execute([$cpf]);
         if ($st->fetchColumn()) responder(['erro' => 'Este CPF já está cadastrado.'], 422);
-        db()->prepare('INSERT INTO usuarios (cpf, nome, area, senha_hash, trocar_senha, admin, ativo, criado_em) VALUES (?,?,?,?,1,0,1,?)')
-            ->execute([$cpf, $nome, $area, password_hash($cpf, PASSWORD_DEFAULT), agora()]);
+        db()->prepare('INSERT INTO usuarios (cpf, nome, area, email, telefone, senha_hash, trocar_senha, admin, dono, ativo, criado_em) VALUES (?,?,?,?,?,?,1,?,0,1,?)')
+            ->execute([$cpf, $nome, $area, $email, $tel, password_hash($cpf, PASSWORD_DEFAULT), $admin, agora()]);
     }
     responder(['ok' => true]);
 }
 
-/* Lista colada do Excel/planilha: uma pessoa por linha -> CPF ; Nome ; Área */
+/* Lista colada do Excel/planilha: uma pessoa por linha -> CPF ; Nome ; Área ; E-mail ; Celular (os 2 últimos opcionais) */
 function acao_importar(array $in): void
 {
     exigir_admin();
@@ -327,10 +377,10 @@ function acao_importar(array $in): void
     $mapa['vigilancia'] = 'vigilancia';
     $ok = 0; $erros = [];
     $existe = db()->prepare('SELECT 1 FROM usuarios WHERE cpf = ?');
-    $ins = db()->prepare('INSERT INTO usuarios (cpf, nome, area, senha_hash, trocar_senha, admin, ativo, criado_em) VALUES (?,?,?,?,1,0,1,?)');
+    $ins = db()->prepare('INSERT INTO usuarios (cpf, nome, area, email, telefone, senha_hash, trocar_senha, admin, ativo, criado_em) VALUES (?,?,?,?,?,?,1,0,1,?)');
     foreach (preg_split('/\r?\n/', (string)($in['texto'] ?? '')) as $n => $linha) {
         if (trim($linha) === '') continue;
-        $p = array_map('trim', preg_split(preg_match('/[;\t]/', $linha) ? '/[;\t]/' : '/,/', $linha, 3));
+        $p = array_map('trim', preg_split(preg_match('/[;\t]/', $linha) ? '/[;\t]/' : '/,/', $linha, 5));
         $cpf = so_digitos($p[0] ?? '');
         $nome = $p[1] ?? '';
         $area = $mapa[mb_strtolower($p[2] ?? '')] ?? null;
@@ -338,9 +388,13 @@ function acao_importar(array $in): void
         if (!cpf_valido($cpf)) { $erros[] = $l . 'CPF inválido'; continue; }
         if (mb_strlen($nome) < 3) { $erros[] = $l . 'nome faltando'; continue; }
         if (!$area) { $erros[] = $l . 'área desconhecida (' . ($p[2] ?? '') . ')'; continue; }
+        $email = mb_strtolower($p[3] ?? '');
+        $tel = so_digitos($p[4] ?? '');
+        if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) { $erros[] = $l . 'e-mail inválido'; continue; }
+        if ($tel !== '' && strlen($tel) <= 11) $tel = '55' . $tel;
         $existe->execute([$cpf]);
         if ($existe->fetchColumn()) { $erros[] = $l . 'CPF já cadastrado'; continue; }
-        $ins->execute([$cpf, $nome, $area, password_hash($cpf, PASSWORD_DEFAULT), agora()]);
+        $ins->execute([$cpf, $nome, $area, $email, $tel, password_hash($cpf, PASSWORD_DEFAULT), agora()]);
         $ok++;
     }
     responder(['ok' => true, 'importados' => $ok, 'erros' => $erros]);
@@ -350,11 +404,9 @@ function acao_resetar_senha(array $in): void
 {
     $eu = exigir_admin();
     $id = (int)($in['id'] ?? 0);
-    if ($id === (int)$eu['id']) responder(['erro' => 'Para trocar a sua senha, use "Trocar minha senha".'], 422);
-    $st = db()->prepare('SELECT cpf FROM usuarios WHERE id = ?');
-    $st->execute([$id]);
-    $cpf = $st->fetchColumn();
-    if (!$cpf) responder(['erro' => 'Funcionário não encontrado.'], 404);
+    $a = alvo($id);
+    if (!pode_mexer($eu, $a)) responder(['erro' => 'Você não tem permissão para alterar esta conta.'], 403);
+    $cpf = $a['cpf'];
     db()->prepare('UPDATE usuarios SET senha_hash = ?, trocar_senha = 1, tentativas = 0, bloqueado_ate = NULL WHERE id = ?')
         ->execute([password_hash($cpf, PASSWORD_DEFAULT), $id]);
     responder(['ok' => true]);
@@ -384,15 +436,10 @@ function acao_salvar_tutorial(array $in): void
 
 function acao_salvar_config(array $in): void
 {
-    exigir_admin();
-    $email = trim((string)($in['email'] ?? ''));
-    $tel = so_digitos((string)($in['telefone'] ?? ''));
-    if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) responder(['erro' => 'E-mail inválido.'], 422);
-    if ($tel !== '' && (strlen($tel) < 10 || strlen($tel) > 13)) responder(['erro' => 'Telefone inválido. Use DDD + número.'], 422);
-    if ($tel !== '' && strlen($tel) <= 11) $tel = '55' . $tel;
-    $up = db()->prepare('UPDATE config SET valor = ? WHERE chave = ?');
-    $up->execute([$email, 'email']);
-    $up->execute([$tel, 'telefone']);
+    $eu = exigir_admin();
+    if (!$eu['dono']) responder(['erro' => 'Só o administrador 00 muda o WhatsApp de suporte.'], 403);
+    [, $tel] = contato(['telefone' => $in['telefone'] ?? '']);
+    db()->prepare('UPDATE config SET valor = ? WHERE chave = ?')->execute([$tel, 'telefone']);
     responder(['ok' => true]);
 }
 
@@ -400,9 +447,9 @@ function acao_salvar_config(array $in): void
 function acao_teste_envio(array $in): void
 {
     $eu = exigir_admin();
-    if (cfg('email') === '') responder(['erro' => 'Salve um e-mail primeiro.'], 422);
+    if ($eu['email'] === '') responder(['erro' => 'Cadastre o seu e-mail em "Minha conta" primeiro.'], 422);
     $codigo = str_pad((string)random_int(0, 999999), 6, '0', STR_PAD_LEFT);
-    $ok = enviar_email_codigo(cfg('email'), $eu['nome'], $codigo, 15);
-    responder($ok ? ['ok' => true, 'msg' => 'E-mail de teste enviado para ' . cfg('email') . '. Confira também o spam.']
+    $ok = enviar_email_codigo($eu['email'], $eu['nome'], $codigo, 15);
+    responder($ok ? ['ok' => true, 'msg' => 'E-mail de teste enviado para ' . $eu['email'] . '. Confira também o spam.']
                   : ['erro' => 'O e-mail não saiu deste servidor. Na hospedagem (GoDaddy/Hostinger) ele sai normalmente; no PC de teste não existe servidor de e-mail.'], $ok ? 200 : 502);
 }

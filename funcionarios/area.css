@@ -334,3 +334,12 @@ a.step-card:hover .step-cta svg { transform: translateX(4px); }
 .tag--bad { background: rgba(255,90,78,.12); color: var(--danger); }
 @media (max-width: 860px) { .adm-grid, .adm-conta .adm-grid { grid-template-columns: 1fr; } .adm-span2 { grid-column: auto; } }
 .adm .field label { color: rgba(243,241,234,.85); }
+.adm-checks { display: flex; gap: 28px; flex-wrap: wrap; }
+.adm .mono, .adm-note .mono { font-family: var(--f-mono); }
+.tbl .contato { font-size: 13px; color: var(--muted); line-height: 1.45; }
+body[data-page="admin"] .container { max-width: 1440px; }
+.tbl td, .tbl th { padding-left: 12px; padding-right: 12px; }
+.tbl td:first-child strong { white-space: nowrap; }
+.tbl .tag { margin-top: 4px; }
+.tbl .acoes .btn--sm { --h: 34px; padding: 0 12px; font-size: 13px; }
+.tbl .mini-bar { min-width: 100px; }

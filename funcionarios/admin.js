@@ -22,6 +22,7 @@
     if (j.usuario.trocar) { location.href = 'trocar-senha'; return; }
     if (!j.usuario.admin) { location.href = 'tutoriais'; return; }
     $('#userNome').textContent = j.usuario.nome;
+    $('#userCargo').textContent = j.usuario.dono ? 'Administrador 00' : 'Administrador';
     $('#avatar').textContent = S.iniciais(j.usuario.nome);
     $('#sair').addEventListener('click', S.sair);
     carregar();
@@ -33,8 +34,8 @@
       $('#nFunc').textContent = j.usuarios.length;
       $('#nTut').textContent = j.tutoriais.length;
       $('#impAreas').textContent = Object.keys(j.areas).map(function (k) { return j.areas[k]; }).join(', ');
-      $('#cEmail').value = j.email;
-      $('#cTel').value = j.telefone ? j.telefone.replace(/^55/, '') : '';
+      $('#cTel').value = S.telFmt(j.telefone);
+      $('#cTel').disabled = !j.souDono; $('#cSalvar').hidden = !j.souDono; $('#soDono').hidden = j.souDono;
       listaFunc(); filtros(); listaTut();
     }, erro);
   }
@@ -57,13 +58,15 @@
         : u.bloqueado ? '<span class="tag tag--bad">Bloqueado</span>'
         : u.trocar_senha ? '<span class="tag tag--warn">1º acesso pendente</span>'
         : '<span class="tag tag--ok">Ativo</span>';
-      return '<tr><td><strong>' + esc(u.nome) + '</strong>' + (u.admin ? ' <span class="tag tag--warn">Admin</span>' : '') + '</td>' +
-        '<td class="mono">' + cpfFmt(u.cpf) + '</td><td>' + esc(D.areas[u.area] || u.area) + '</td>' +
+      var tag = u.dono ? ' <span class="tag tag--warn">Admin 00</span>' : u.admin ? ' <span class="tag tag--warn">Admin</span>' : '';
+      var cont = [u.email ? esc(u.email) : '', u.telefone ? esc(S.telFmt(u.telefone)) : ''].filter(Boolean).join('<br>') || '—';
+      return '<tr><td><strong>' + esc(u.nome) + '</strong>' + tag + (u.id === D.meuId ? ' <span class="tag tag--off">Você</span>' : '') + '</td>' +
+        '<td class="mono">' + cpfFmt(u.cpf) + '</td><td>' + esc(D.areas[u.area] || u.area) + '</td><td class="contato">' + cont + '</td>' +
         '<td><div class="mini-bar"><span><i style="width:' + pct + '%"></i></span>' + u.feitos + '/' + u.total + '</div></td>' +
         '<td class="mono">' + data(u.ultimo_acesso) + '</td><td>' + sit + '</td>' +
-        '<td class="acoes"><button class="btn btn--ghost btn--sm" data-edit="' + u.id + '">Editar</button>' +
-        (u.admin ? '' : '<button class="btn btn--ghost btn--sm" data-reset="' + u.id + '">Resetar senha</button>') + '</td></tr>';
-    }).join('') : '<tr><td colspan="7" class="vazio">Nenhum funcionário encontrado.</td></tr>';
+        '<td class="acoes">' + (u.podeEditar ? '<button class="btn btn--ghost btn--sm" data-edit="' + u.id + '">Editar</button>' +
+        '<button class="btn btn--ghost btn--sm" data-reset="' + u.id + '">Resetar senha</button>' : u.id === D.meuId ? '<a class="btn btn--ghost btn--sm" href="conta">Minha conta</a>' : '<span class="mono">protegido</span>') + '</td></tr>';
+    }).join('') : '<tr><td colspan="8" class="vazio">Nenhum funcionário encontrado.</td></tr>';
   }
   $('#busca').addEventListener('input', listaFunc);
 
@@ -75,8 +78,12 @@
     $('#fCpf').value = u ? cpfFmt(u.cpf) : ''; $('#fCpf').disabled = !!u;
     $('#fNome').value = u ? u.nome : '';
     opcoes($('#fArea'), u ? u.area : 'portaria');
+    $('#fEmail').value = u ? u.email : '';
+    $('#fTel').value = u ? S.telFmt(u.telefone) : '';
     $('#fAtivo').checked = u ? u.ativo : true;
-    $('#fAtivoBox').hidden = !u || u.admin;
+    $('#fAtivoBox').hidden = !u;
+    $('#fAdminBox').hidden = !D.souDono;
+    $('#fAdmin').checked = u ? u.admin : false;
     $('#fNota').hidden = !!u;
     (u ? $('#fNome') : $('#fCpf')).focus();
   }
@@ -85,7 +92,7 @@
   $('#formFunc').addEventListener('submit', function (e) {
     e.preventDefault();
     var id = +$('#fId').value || 0;
-    api('salvar_usuario', { id: id, cpf: S.digitos($('#fCpf').value), nome: $('#fNome').value, area: $('#fArea').value, ativo: $('#fAtivo').checked })
+    api('salvar_usuario', { id: id, cpf: S.digitos($('#fCpf').value), nome: $('#fNome').value, area: $('#fArea').value, email: $('#fEmail').value, telefone: $('#fTel').value, ativo: $('#fAtivo').checked, admin: $('#fAdmin').checked })
       .then(function () { $('#formFunc').hidden = true; aviso(id ? 'Funcionário atualizado.' : 'Funcionário cadastrado. A primeira senha é o CPF.', true); carregar(); }, erro);
   });
   $('#listaFunc').addEventListener('click', function (e) {
@@ -167,6 +174,6 @@
   });
   $('#formConta').addEventListener('submit', function (e) {
     e.preventDefault();
-    api('salvar_config', { email: $('#cEmail').value, telefone: $('#cTel').value }).then(function () { aviso('E-mail e telefone salvos.', true); carregar(); }, erro);
+    api('salvar_config', { telefone: $('#cTel').value }).then(function () { aviso('WhatsApp de suporte salvo.', true); carregar(); }, erro);
   });
 })();

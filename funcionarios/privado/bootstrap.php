@@ -48,7 +48,7 @@ function agora(): string { return date('Y-m-d H:i:s'); }
 /* Cria as tabelas na primeira vez (o mesmo que privado/schema.sql) e o administrador. */
 function instalar(PDO $pdo): void
 {
-    try { $pdo->query('SELECT 1 FROM config LIMIT 1'); return; } catch (PDOException $e) { /* ainda não instalado */ }
+    try { $pdo->query('SELECT 1 FROM config LIMIT 1'); migrar($pdo); return; } catch (PDOException $e) { /* ainda não instalado */ }
 
     $sql = file_get_contents(__DIR__ . '/schema.sql');
     if (eh_sqlite()) {
@@ -68,9 +68,24 @@ function instalar(PDO $pdo): void
 
     $cpf = so_digitos((string)(config()['admin_cpf'] ?? ''));
     if (cpf_valido($cpf)) {
-        $pdo->prepare('INSERT INTO usuarios (cpf, nome, area, senha_hash, trocar_senha, admin, ativo, criado_em) VALUES (?,?,?,?,1,1,1,?)')
+        $pdo->prepare('INSERT INTO usuarios (cpf, nome, area, senha_hash, trocar_senha, admin, dono, ativo, criado_em) VALUES (?,?,?,?,1,1,1,1,?)')
             ->execute([$cpf, config()['admin_nome'] ?? 'Administrador', 'geral', password_hash($cpf, PASSWORD_DEFAULT), agora()]);
     }
+}
+
+/* Atualiza bancos criados por versões anteriores e garante que o dono
+   (CPF do config.php) é sempre o administrador 00. */
+function migrar(PDO $pdo): void
+{
+    try { $pdo->query('SELECT dono, email, telefone FROM usuarios LIMIT 1'); }
+    catch (PDOException $e) {
+        foreach (["email VARCHAR(160) NOT NULL DEFAULT ''", "telefone VARCHAR(20) NOT NULL DEFAULT ''", 'dono TINYINT(1) NOT NULL DEFAULT 0'] as $col) {
+            try { $pdo->exec("ALTER TABLE usuarios ADD COLUMN $col"); } catch (PDOException $e2) { /* já existe */ }
+        }
+    }
+    $cpf = so_digitos((string)(config()['admin_cpf'] ?? ''));
+    $pdo->prepare('UPDATE usuarios SET dono = CASE WHEN cpf = ? THEN 1 ELSE 0 END')->execute([$cpf]);
+    $pdo->prepare('UPDATE usuarios SET admin = 1, ativo = 1 WHERE dono = 1')->execute();
 }
 
 /* ---------- Utilidades ---------- */
@@ -140,11 +155,12 @@ function iniciar_sessao(): void
 function usuario_atual(): ?array
 {
     if (empty($_SESSION['uid'])) return null;
-    $st = db()->prepare('SELECT id, cpf, nome, area, trocar_senha, admin FROM usuarios WHERE id = ? AND ativo = 1');
+    $st = db()->prepare('SELECT id, cpf, nome, area, email, telefone, trocar_senha, admin, dono FROM usuarios WHERE id = ? AND ativo = 1');
     $st->execute([$_SESSION['uid']]);
     $u = $st->fetch();
     if (!$u) { $_SESSION = ['csrf' => $_SESSION['csrf']]; return null; }
     $u['admin'] = (bool)$u['admin'];
+    $u['dono'] = (bool)$u['dono'];
     $u['trocar_senha'] = (bool)$u['trocar_senha'];
     return $u;
 }

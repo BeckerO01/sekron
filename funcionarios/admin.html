@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="area.css?v=20261209b">
+  <link rel="stylesheet" href="area.css?v=20261209c">
 </head>
 <body data-page="admin">
   <header class="header">
@@ -18,8 +18,9 @@
       <a href="tutoriais" class="brand" aria-label="Início da área do funcionário"><img src="../assets/img/logo.png" alt="Grupo Sekron" width="60" height="60"><span class="brand-text"><strong>GRUPO SEKRON</strong>Painel do administrador</span></a>
       <div class="user">
         <span class="avatar" id="avatar"></span>
-        <span class="user-name"><span id="userNome"></span><small>Administrador</small></span>
+        <span class="user-name"><span id="userNome"></span><small id="userCargo">Administrador</small></span>
         <a class="btn btn--ghost btn--sm" href="tutoriais">Trilha</a>
+        <a class="btn btn--ghost btn--sm" href="conta">Minha conta</a>
         <button class="btn btn--ghost btn--sm" id="sair" type="button">Sair</button>
       </div>
     </div>
@@ -31,7 +32,7 @@
     <nav class="tabs" role="tablist">
       <button class="chip is-on" data-tab="func" role="tab">Funcionários <b id="nFunc"></b></button>
       <button class="chip" data-tab="tut" role="tab">Tutoriais <b id="nTut"></b></button>
-      <button class="chip" data-tab="conta" role="tab">Conta</button>
+      <button class="chip" data-tab="conta" role="tab">Suporte e e-mail</button>
     </nav>
     <p class="alert" id="aviso" role="status" hidden></p>
 
@@ -50,7 +51,12 @@
           <div class="field"><label for="fCpf">CPF</label><div class="input"><input id="fCpf" inputmode="numeric" placeholder="000.000.000-00"></div></div>
           <div class="field"><label for="fNome">Nome completo</label><div class="input"><input id="fNome" autocomplete="off"></div></div>
           <div class="field"><label for="fArea">Área</label><div class="input"><select id="fArea"></select></div></div>
+          <div class="field"><label for="fEmail">E-mail (opcional)</label><div class="input"><input id="fEmail" type="email" autocomplete="off"></div></div>
+          <div class="field adm-span2"><label for="fTel">Celular (opcional)</label><div class="input"><input id="fTel" inputmode="tel" autocomplete="off" placeholder="(41) 99999-9999"></div></div>
+        </div>
+        <div class="adm-checks">
           <label class="check" id="fAtivoBox"><input type="checkbox" id="fAtivo" checked> Acesso ativo</label>
+          <label class="check" id="fAdminBox" hidden><input type="checkbox" id="fAdmin"> Administrador (pode entrar no painel)</label>
         </div>
         <p class="adm-note" id="fNota">A primeira senha é o CPF (só números). No primeiro acesso a pessoa cria a senha dela.</p>
         <div class="adm-actions"><button class="btn btn--gold btn--sm" type="submit">Salvar</button><button class="btn btn--ghost btn--sm" type="button" data-fechar>Cancelar</button></div>
@@ -58,7 +64,7 @@
 
       <form class="box adm-form" id="formImp" hidden novalidate>
         <h3>Importar lista de funcionários</h3>
-        <p class="adm-note">Cole uma pessoa por linha: <code>CPF ; Nome ; Área</code>. Dá para copiar as 3 colunas direto do Excel. Áreas: <span id="impAreas"></span>.</p>
+        <p class="adm-note">Cole uma pessoa por linha: <code>CPF ; Nome ; Área ; E-mail ; Celular</code> (e-mail e celular são opcionais). Dá para copiar as 3 colunas direto do Excel. Áreas: <span id="impAreas"></span>.</p>
         <textarea id="impTexto" rows="7" placeholder="123.456.789-09; Maria da Silva; Portaria"></textarea>
         <div class="adm-actions"><button class="btn btn--gold btn--sm" type="submit">Importar</button><button class="btn btn--ghost btn--sm" type="button" data-fechar>Cancelar</button></div>
         <ul class="adm-erros" id="impErros"></ul>
@@ -66,7 +72,7 @@
 
       <div class="table-wrap">
         <table class="tbl">
-          <thead><tr><th>Nome</th><th>CPF</th><th>Área</th><th>Progresso</th><th>Último acesso</th><th>Situação</th><th></th></tr></thead>
+          <thead><tr><th>Nome</th><th>CPF</th><th>Área</th><th>Contato</th><th>Progresso</th><th>Último acesso</th><th>Situação</th><th></th></tr></thead>
           <tbody id="listaFunc"></tbody>
         </table>
       </div>
@@ -113,23 +119,20 @@
     <!-- ========== Conta ========== -->
     <section class="tab" id="tab-conta" hidden>
       <form class="box adm-form adm-conta" id="formConta" novalidate>
-        <h3>E-mail e telefone da conta</h3>
-        <p class="adm-note">Um e-mail e um telefone para o sistema todo. O <strong>e-mail</strong> recebe o código quando você (admin) esquece a senha. O <strong>telefone</strong> é o WhatsApp que aparece para o funcionário em "Esqueci a senha" e em "Ficou com dúvida?".</p>
-        <div class="adm-grid">
-          <div class="field adm-span2"><label for="cEmail">E-mail</label><div class="input"><input id="cEmail" type="email" placeholder="seuemail@exemplo.com"></div></div>
-          <div class="field adm-span2"><label for="cTel">Telefone / WhatsApp (com DDD)</label><div class="input"><input id="cTel" inputmode="tel" placeholder="(41) 99999-9999"></div></div>
-        </div>
-        <div class="adm-actions"><button class="btn btn--gold btn--sm" type="submit">Salvar</button><a class="btn btn--ghost btn--sm" href="trocar-senha">Trocar minha senha</a></div>
+        <h3>WhatsApp de suporte</h3>
+        <p class="adm-note">Aparece para o funcionário em "Ficou com dúvida?" e em "Esqueci a senha" quando ele não tem e-mail cadastrado. <span id="soDono">Só o administrador 00 pode mudar.</span></p>
+        <div class="field"><label for="cTel">WhatsApp (com DDD)</label><div class="input"><input id="cTel" inputmode="tel" placeholder="(41) 99999-9999"></div></div>
+        <div class="adm-actions"><button class="btn btn--gold btn--sm" id="cSalvar" type="submit">Salvar</button></div>
       </form>
       <div class="box adm-form adm-conta">
         <h3>E-mail do código</h3>
-        <p class="adm-note">É este e-mail que chega quando você clica em "Esqueci a senha". Ele leva o logo e as cores da Sekron.</p>
+        <p class="adm-note">É o e-mail que cada pessoa recebe quando clica em "Esqueci a senha". O teste vai para o e-mail da sua conta.</p>
         <div class="adm-actions"><a class="btn btn--ghost btn--sm" href="api.php?acao=previa_email" target="_blank" rel="noopener">Ver como fica</a><button class="btn btn--gold btn--sm" id="btnTesteEmail" type="button">Enviar e-mail de teste</button></div>
       </div>
     </section>
   </main>
 
-  <script src="area.js?v=20261209b"></script>
-  <script src="admin.js?v=20261209b"></script>
+  <script src="area.js?v=20261209c"></script>
+  <script src="admin.js?v=20261209c"></script>
 </body>
 </html>

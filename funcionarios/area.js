@@ -185,7 +185,7 @@
     var s = j.usuario;
     AREAS = j.areas || AREAS;
     $('#userNome').textContent = s.nome;
-    $('#userArea').textContent = s.admin ? 'Administrador' : s.areaNome;
+    $('#userArea').textContent = s.dono ? 'Administrador 00' : s.admin ? 'Administrador' : s.areaNome;
     $('#avatar').textContent = iniciais(s.nome);
     $('#painelLink').hidden = !s.admin;
     var b = $('#sair'); if (!b.__ok) { b.__ok = 1; b.addEventListener('click', sair); }
@@ -407,11 +407,40 @@
     carregar();
   }
 
-  window.Sekron = { api: api, iniciar: iniciar, sair: sair, esc: esc, digitos: digitos, mascaraCpf: mascaraCpf, cpfValido: cpfValido, iniciais: iniciais, setAreas: function (a) { AREAS = a; } };
+  /* ---------- Minha conta ---------- */
+  function telFmt(t) {
+    t = digitos(t || '').replace(/^55(?=\d{10,11}$)/, '');
+    return t.length === 11 ? '(' + t.slice(0, 2) + ') ' + t.slice(2, 7) + '-' + t.slice(7)
+      : t.length === 10 ? '(' + t.slice(0, 2) + ') ' + t.slice(2, 6) + '-' + t.slice(6) : t;
+  }
+  function paginaConta() {
+    var av = $('#aviso');
+    function aviso(m, ok) { av.textContent = m; av.className = 'alert ' + (ok ? 'alert--ok' : 'alert--error'); av.hidden = false; }
+    iniciar().then(function (j) {
+      if (!j.usuario) { location.href = './'; return; }
+      if (j.usuario.trocar) { location.href = 'trocar-senha'; return; }
+      var s = topo(j);
+      $('#mNome').textContent = s.nome;
+      $('#mCpf').textContent = mascaraCpf(s.cpf);
+      $('#mArea').textContent = s.dono ? 'Administrador 00' : s.admin ? 'Administrador' : s.areaNome;
+      $('#mEmail').value = s.email; $('#mTel').value = telFmt(s.telefone);
+    });
+    $('#mTel').addEventListener('blur', function () { this.value = telFmt(this.value); });
+    $('#formMinha').addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!$('#mSenha').value) return aviso('Digite a sua senha atual para confirmar.');
+      api('minha_conta', { email: $('#mEmail').value, telefone: $('#mTel').value, senha: $('#mSenha').value }).then(function () {
+        $('#mSenha').value = ''; aviso('Dados salvos.', true);
+      }, function (j) { aviso(j.erro || 'Não foi possível salvar.'); });
+    });
+  }
+
+  window.Sekron = { api: api, iniciar: iniciar, sair: sair, esc: esc, digitos: digitos, mascaraCpf: mascaraCpf, cpfValido: cpfValido, iniciais: iniciais, telFmt: telFmt, setAreas: function (a) { AREAS = a; } };
 
   var p = document.body.dataset.page;
   if (p === 'login') paginaLogin();
   else if (p === 'trocar') paginaTrocar();
   else if (p === 'lista') paginaLista();
   else if (p === 'tutorial') paginaTutorial();
+  else if (p === 'conta') paginaConta();
 })();

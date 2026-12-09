@@ -9,7 +9,10 @@ CREATE TABLE IF NOT EXISTS usuarios (
   area VARCHAR(20) NOT NULL DEFAULT 'geral',
   senha_hash VARCHAR(255) NOT NULL,
   trocar_senha TINYINT(1) NOT NULL DEFAULT 1,
+  email VARCHAR(160) NOT NULL DEFAULT '',
+  telefone VARCHAR(20) NOT NULL DEFAULT '',
   admin TINYINT(1) NOT NULL DEFAULT 0,
+  dono TINYINT(1) NOT NULL DEFAULT 0,
   ativo TINYINT(1) NOT NULL DEFAULT 1,
   tentativas INT UNSIGNED NOT NULL DEFAULT 0,
   bloqueado_ate DATETIME NULL,
@@ -38,7 +41,7 @@ CREATE TABLE IF NOT EXISTS progresso (
   FOREIGN KEY (tutorial_id) REFERENCES tutoriais(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- Códigos de recuperação de senha do administrador (enviados ao e-mail da conta)
+-- Códigos de recuperação de senha (enviados ao e-mail de cada pessoa)
 CREATE TABLE IF NOT EXISTS redefinicoes (
   id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
   usuario_id INT UNSIGNED NOT NULL,
@@ -49,7 +52,7 @@ CREATE TABLE IF NOT EXISTS redefinicoes (
   FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- E-mail e telefone únicos da conta (recuperação de senha e "falar com o admin")
+-- Configurações gerais (ex.: WhatsApp de suporte que aparece para os funcionários)
 CREATE TABLE IF NOT EXISTS config (
   chave VARCHAR(40) NOT NULL PRIMARY KEY,
   valor VARCHAR(255) NOT NULL DEFAULT ''
