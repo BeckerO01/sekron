@@ -17,7 +17,7 @@
   function addCss(href) { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; document.head.appendChild(l); }
   // Vidro líquido estilo Apple: biblioteca liquid-glass (MIT, Asimov Academy), servida pelo próprio site
   if (!document.querySelector('link[href*="liquid-glass.min.css"]')) addCss(base + 'assets/vendor/liquid-glass/liquid-glass.min.css?v=1');
-  addCss(base + 'css/cookies.css?v=20261210h');
+  addCss(base + 'css/cookies.css?v=20261210i');
   var lg = document.createElement('script');
   lg.src = base + 'assets/vendor/liquid-glass/liquid-glass.min.js?v=1';
   lg.defer = true;
