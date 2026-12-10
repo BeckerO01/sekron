@@ -352,7 +352,7 @@
     el = h("div", "sk-bot"); el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Maurício, assistente virtual da Sekron"); el.hidden = true;
     el.setAttribute("data-lenis-prevent", "");
     var head = h("div", "sk-bot__head");
-    var av = h("img", "sk-bot__av"); av.src = BASE + "assets/img/mascote-rosto.png?v=1"; av.alt = ""; av.width = 44; av.height = 44;
+    var av = h("img", "sk-bot__av"); av.src = BASE + "assets/img/mascote-rosto.png?v=2"; av.alt = ""; av.width = 44; av.height = 44;
     var t = h("div", "sk-bot__t"); t.appendChild(h("strong", null, "Maurício")); t.appendChild(h("span", null, "Assistente virtual Sekron · online"));
     var x = h("button", "sk-bot__x", "×"); x.type = "button"; x.setAttribute("aria-label", "Fechar"); x.onclick = fechar;
     head.appendChild(av); head.appendChild(t); head.appendChild(x);
