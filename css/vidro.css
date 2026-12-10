@@ -1,7 +1,12 @@
 /* Vidro líquido nos botões transparentes + barra de rolagem própria (carregado por js/vidro.js) */
 .sk-vidro { position: relative; }
 .sk-vidro.lg-ready { background: transparent !important; border-color: transparent !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
-.btn--ghost.lg-ready:hover, .staff-btn.lg-ready:hover, .f-top.lg-ready:hover, .socials a.lg-ready:hover { color: var(--gold); }
+.sk-vidro.lg-ready { --lg-glow-color: rgb(255 255 255 / .35); }
+.sk-vidro.lg-ready > .lg-layers > .lg-fill { transition: background-color .3s; }
+/* passar o mouse: o vidro clareia (nada de escurecer) */
+.sk-vidro.lg-ready:hover, .sk-vidro.lg-ready:focus-visible { color: #fff !important; }
+.sk-vidro.lg-ready:hover > .lg-layers > .lg-fill, .sk-vidro.lg-ready:focus-visible > .lg-layers > .lg-fill { background-color: rgb(255 255 255 / .2) !important; }
+.sk-vidro.lg-ready:hover > .lg-layers, .sk-vidro.lg-ready:focus-visible > .lg-layers { box-shadow: inset 0 0 0 1px rgb(255 255 255 / .45), 0 6px 22px -8px rgb(255 255 255 / .25); }
 
 /* Barra de rolagem própria: a nativa some e o site ocupa a tela toda */
 html.sk-barra { scrollbar-width: none; }
