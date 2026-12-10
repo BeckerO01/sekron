@@ -104,6 +104,7 @@ button, input { font: inherit; color: inherit; }
 .eye:hover { background: #f0ede4; }
 .eye svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .form-card .btn--gold { margin-top: 6px; }
+.form-card .btn--gold:disabled { opacity: 1; background: #c5c5c5; color: #fff; } /* cinza até o e-mail estar completo, aí fica dourado */
 .alert { margin: 0 0 16px; padding: 12px 14px; border-radius: 12px; font-size: 14.5px; font-weight: 500; }
 .alert[hidden] { display: none; }
 .alert--error { background: #fde8e5; color: #8f2216; }

@@ -196,12 +196,15 @@
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return erro('Digite um e-mail válido.');
       btn.disabled = true; err.hidden = true;
       api('email_enviar', { email: v }).then(function (j) {
-        btn.disabled = false;
+        cor();
         if (!j.enviado) { erro('Não consegui enviar o e-mail agora. Confira o endereço ou tente mais tarde.'); $('#ePular').hidden = false; return; }
         ok.textContent = 'Enviamos um código de 6 números para ' + j.email + '. Veja também a caixa de spam.'; ok.hidden = false;
         $('#eEtapaCodigo').hidden = false; btn.textContent = 'Reenviar código'; cod.focus();
-      }, function (j) { btn.disabled = false; erro(j.erro || 'Não foi possível enviar.'); });
+      }, function (j) { cor(); erro(j.erro || 'Não foi possível enviar.'); });
     }
+    // Botão fica dourado assim que o e-mail estiver completo (algo@algo.algo)
+    function cor() { btn.disabled = !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em.value.trim()); }
+    em.addEventListener('input', cor); cor();
     btn.addEventListener('click', enviar);
     em.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); enviar(); } });
     cod.addEventListener('input', function () { cod.value = digitos(cod.value).slice(0, 6); btnC.disabled = cod.value.length !== 6; });
