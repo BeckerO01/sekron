@@ -42,3 +42,18 @@
 
 /* aviso de privacidade (LGPD) embaixo do campo de mensagem */
 .sk-priv { margin: 6px 2px 0; font-size: 11px; line-height: 1.35; color: rgba(255,255,255,.55); text-align: center; }
+
+/* ao abrir: a caixa do chat cai de cima num movimento só, bate e dá uma tremidinha leve */
+.sk-bot.is-open { animation: skCai 1s linear both; }
+@keyframes skCai {
+  0% { opacity: 0; transform: translateY(-110vh); animation-timing-function: cubic-bezier(.55,0,1,.45); }
+  10% { opacity: 1; }
+  60% { transform: translateY(0); animation-timing-function: ease-out; }
+  67% { transform: translateY(0) scaleX(1.02) scaleY(.97); }
+  76% { transform: translateY(-6px) rotate(-.8deg); }
+  85% { transform: translateY(0) rotate(.6deg); }
+  93% { transform: translateY(-1px) rotate(-.2deg); }
+  100% { opacity: 1; transform: none; }
+}
+/* também com animações reduzidas no sistema (pedido do dono) */
+@media (prefers-reduced-motion: reduce) { .sk-bot.is-open { animation-duration: 1s !important; } }

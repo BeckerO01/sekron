@@ -530,7 +530,7 @@
   function mascoteVolta() {
     var fab = document.querySelector(".wa-float"); if (!fab || !fab.classList.contains("is-fora")) return;
     fab.classList.remove("is-fora"); fab.classList.add("is-volta");
-    setTimeout(function () { fab.classList.remove("is-volta"); }, 1200);
+    setTimeout(function () { fab.classList.remove("is-volta"); }, 700);
   }
 
   // Todo link de WhatsApp do site abre o assistente antes.
