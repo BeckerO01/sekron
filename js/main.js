@@ -622,6 +622,82 @@
   // Foto do hero com leve parallax ao rolar (como antes)
   if ($("#heroMedia > img")) gsap.to("#heroMedia > img", { yPercent: 8, ease: "none", scrollTrigger: { trigger: ".hero", start: "top top", end: "bottom top", scrub: true } });
 
+  // Hero V1 (antiga) x V2 (nova): o botão troca com uma varredura dourada; a escolha fica na sessão.
+  const heroStage = $("#topo.hero--stage"), heroSwitch = $("#heroSwitch"), heroSwap = $("#heroSwap");
+  if (heroStage && heroSwitch && heroSwap) {
+    const setV = (v) => {
+      heroStage.dataset.v = v;
+      const other = v === "1" ? "2" : "1";
+      heroSwitch.textContent = "V" + other;
+      heroSwitch.setAttribute("aria-label", "Trocar para a hero V" + other);
+      try { sessionStorage.setItem("skHeroV", v); } catch (e) {}
+      if (window.ScrollTrigger) ScrollTrigger.refresh();
+    };
+    let saved = "1";
+    try { saved = sessionStorage.getItem("skHeroV") || "1"; } catch (e) {}
+    setV(saved === "2" ? "2" : "1");
+    let busy = false;
+    heroSwitch.addEventListener("click", () => {
+      if (busy) return;
+      const next = heroStage.dataset.v === "1" ? "2" : "1";
+      if (reduceMotion) { setV(next); return; }
+      busy = true;
+      $("#heroSwapLabel").textContent = "V" + next;
+      heroSwap.style.visibility = "visible";
+      const ease = "cubic-bezier(.65,0,.35,1)";
+      heroSwap.animate([{ clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)" }], { duration: 550, easing: ease, fill: "forwards" })
+        .finished.then(() => {
+          setV(next);
+          const items = $$(".hero-copy > *, .hero-strip", heroStage);
+          setTimeout(() => {
+            heroSwap.animate([{ clipPath: "inset(0 0 0 0%)" }, { clipPath: "inset(0 0 0 100%)" }], { duration: 650, easing: ease, fill: "forwards" })
+              .finished.then(() => { heroSwap.style.visibility = "hidden"; busy = false; });
+            items.forEach((el, i) => el.animate([{ opacity: 0, transform: "translateY(24px)" }, { opacity: 1, transform: "none" }],
+              { duration: 800, delay: 200 + i * 70, easing: "cubic-bezier(.16,1,.3,1)", fill: "backwards" }));
+          }, 180);
+        });
+    });
+  }
+
+  // Hero: a palavra SEKRON gigante do fundo só aparece num círculo que segue o mouse.
+  // No celular aparece onde a pessoa toca e, parada, o círculo passeia devagar sozinho.
+  const heroWord = $("#heroWord");
+  if (heroWord) {
+    const host = heroWord.parentElement;
+    const canHover = matchMedia("(hover: hover)").matches;
+    const target = { x: -999, y: -999 }, pos = { x: -999, y: -999 };
+    let shown = 0, want = 0, lastInput = -1e9, onScreen = true;
+    const aim = (cx, cy) => {
+      const r = host.getBoundingClientRect();
+      target.x = cx - r.left; target.y = cy - r.top;
+      if (pos.x < -900) { pos.x = target.x; pos.y = target.y; }
+      want = 1; lastInput = performance.now();
+    };
+    host.addEventListener("pointermove", (e) => aim(e.clientX, e.clientY), { passive: true });
+    host.addEventListener("pointerdown", (e) => aim(e.clientX, e.clientY), { passive: true });
+    host.addEventListener("pointerleave", () => { want = 0; });
+    new IntersectionObserver(([en]) => { onScreen = en.isIntersecting; }).observe(host);
+    const tick = (t) => {
+      if (onScreen) {
+        if (!canHover && !reduceMotion && t - lastInput > 2000) {
+          const r = host.getBoundingClientRect();
+          target.x = r.width * (0.5 + 0.38 * Math.sin(t / 2600));
+          target.y = r.height * (0.48 + 0.12 * Math.sin(t / 1700));
+          if (pos.x < -900) { pos.x = target.x; pos.y = target.y; }
+          want = 1;
+        }
+        const k = reduceMotion ? 1 : 0.14;
+        pos.x += (target.x - pos.x) * k; pos.y += (target.y - pos.y) * k;
+        shown += (want - shown) * 0.08;
+        heroWord.style.setProperty("--x", pos.x.toFixed(1) + "px");
+        heroWord.style.setProperty("--y", pos.y.toFixed(1) + "px");
+        heroWord.style.opacity = shown.toFixed(3);
+      }
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+
   // Home: ao rolar, o topo fica parado e o bloco 2 (Sobre) sobe por cima dele com os cantos arredondados;
   // enquanto isso a frase se apaga devagar e o topo escurece (sem encolher, para não abrir borda nas laterais).
   const stageEl = $(".hero--stage");

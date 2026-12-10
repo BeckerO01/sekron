@@ -1444,3 +1444,66 @@ html:not(.js) .route-svg, html:not(.js) .route-dot { display: none; }
   .wa-float.is-tchau .wa-float__img, .wa-float.is-tchau::after { animation-duration: .9s !important; }
   .wa-float.is-volta .wa-float__img { animation-duration: .6s !important; }
 }
+
+/* =========================================================
+   HOME — HERO (layout novo, 2026-12-10): tudo no centro, prova social ao lado do botão,
+   faixa de serviços no pé e a palavra SEKRON gigante no fundo, revelada pelo mouse.
+   ========================================================= */
+.hero.hero--stage { flex-direction: column; padding-bottom: 36px; }
+.hero--stage .hero-inner { margin: auto 0; }
+.hero--stage .hero-ctas { align-items: center; gap: 18px 32px; }
+
+/* SEKRON no fundo: invisível; js/main.js move --x/--y e a opacidade */
+.hero-word { --x: -999px; --y: -999px; position: absolute; inset: 0; z-index: 0; display: flex; align-items: center; pointer-events: none; opacity: 0;
+  -webkit-mask-image: radial-gradient(circle 240px at var(--x) var(--y), #000 0%, rgba(0,0,0,.6) 45%, transparent 100%);
+  mask-image: radial-gradient(circle 240px at var(--x) var(--y), #000 0%, rgba(0,0,0,.6) 45%, transparent 100%); }
+.hero-word svg { width: 100%; height: auto; }
+.hero-word text { font: 700 220px var(--f-display); letter-spacing: -.02em; }
+
+/* prova social: rostos + estrelas */
+.hero-proof { display: inline-flex; align-items: center; gap: 12px; text-align: left; color: var(--muted); font-size: 14px; line-height: 1.3; }
+.hero-proof-faces { display: flex; }
+.hero-proof-faces img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px #000; }
+.hero-proof-faces img + img { margin-left: -10px; }
+.hero-proof-text { display: flex; flex-direction: column; gap: 3px; transition: color .3s; }
+.hero-proof:hover .hero-proof-text { color: var(--text); }
+.hero-proof-stars { display: flex; gap: 2px; }
+.hero-proof-stars svg { width: 16px; height: 16px; fill: var(--gold); stroke: var(--gold); stroke-width: 2; stroke-linejoin: round; }
+
+/* faixa de serviços */
+.hero-strip { position: relative; z-index: 2; width: 100%; margin-top: 48px; }
+.hero-strip-title { display: flex; align-items: center; gap: 24px; max-width: 760px; margin: 0 auto 22px; padding: 0 24px; font-size: 14px; color: var(--muted); text-align: center; }
+.hero-strip-title::before, .hero-strip-title::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, rgba(250,190,33,.3)); }
+.hero-strip-title::after { background: linear-gradient(270deg, transparent, rgba(250,190,33,.3)); }
+.hero-strip-track { max-width: 1100px; margin: 0 auto; overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent); mask-image: linear-gradient(90deg, transparent, #000 15%, #000 85%, transparent); }
+.hero-strip-list { display: flex; gap: 56px; width: max-content; margin: 0; padding: 0; list-style: none; animation: heroStrip 34s linear infinite; }
+.hero-strip-track:hover .hero-strip-list { animation-play-state: paused; }
+.hero-strip-list li { display: flex; align-items: center; gap: 10px; white-space: nowrap; font: 500 18px var(--f-display); color: rgba(243,241,234,.5); transition: color .3s; }
+.hero-strip-list li:hover { color: var(--gold); }
+.hero-strip-list svg { width: 20px; height: 20px; fill: none; stroke: rgba(250,190,33,.8); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+@keyframes heroStrip { to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .hero-strip-list { animation: none; } }
+@media (max-width: 860px) {
+  .hero.hero--stage { padding-bottom: 24px; }
+  .hero-strip { margin-top: 32px; }
+  .hero-strip-list { gap: 36px; }
+  .hero-strip-list li { font-size: 16px; }
+}
+@media (max-width: 640px) {
+  .hero--stage .hero-ctas { gap: 22px; }
+  .hero-word { -webkit-mask-image: radial-gradient(circle 150px at var(--x) var(--y), #000 0%, rgba(0,0,0,.6) 45%, transparent 100%);
+    mask-image: radial-gradient(circle 150px at var(--x) var(--y), #000 0%, rgba(0,0,0,.6) 45%, transparent 100%); }
+}
+/* subtítulo da hero em 2 linhas no desktop */
+@media (min-width: 861px) { .hero--stage[data-v="2"] .hero-lead { max-width: 900px; } }
+
+/* ---------- Comparação V1 x V2 da hero (só na prévia da home) ---------- */
+.hero--stage[data-v="1"] .hero-v2, .hero--stage[data-v="2"] .hero-v1 { display: none !important; }
+.hero--stage[data-v="2"] .edges-canvas { opacity: 0 !important; }
+.hero--stage[data-v="1"] { padding-bottom: 96px; }
+.hero-vswitch, .hero-vswitch.sk-vidro { position: absolute !important; z-index: 8; top: calc(var(--header-h) + 14px); right: 24px; min-width: 56px; font-family: var(--f-display); letter-spacing: .06em; }
+.hero-swap { position: absolute; inset: 0; z-index: 7; display: grid; place-items: center; pointer-events: none; visibility: hidden;
+  background: #fabe21; color: #0a0a0a; clip-path: inset(0 100% 0 0); }
+.hero-swap span { font: 700 clamp(80px, 16vw, 240px)/1 var(--f-display); letter-spacing: -.05em; }
+@media (max-width: 640px) { .hero-vswitch { top: calc(var(--header-h) + 8px); right: 16px; } }
