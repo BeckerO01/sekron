@@ -77,8 +77,50 @@ function enviar_email(string $para, string $assuntoTxt, string $html, string $te
     }
     $corpo .= "--$b2--\r\n";
 
-    $ok = @mail($para, $assunto, $corpo, $hdr, $de ? '-f' . $de : '');
+    $smtp = config()['smtp'] ?? null;
+    if (is_array($smtp) && !empty($smtp['host']) && !empty($smtp['usuario'])) {
+        // Envio autenticado (SMTP da caixa de e-mail): chega muito mais na caixa de entrada que o mail() do PHP
+        $de = filter_var((string)($smtp['usuario']), FILTER_VALIDATE_EMAIL) ? (string)$smtp['usuario'] : $de;
+        $dom = substr(strrchr($de, '@') ?: '@sekron.local', 1);
+        $hdrSmtp = 'Date: ' . date('r') . "\r\nMessage-ID: <" . bin2hex(random_bytes(12)) . "@$dom>\r\n"
+            . 'From: =?UTF-8?B?' . base64_encode('Grupo Sekron') . "?= <$de>\r\nReply-To: $de\r\nTo: <$para>\r\nSubject: $assunto\r\n"
+            . "MIME-Version: 1.0\r\nContent-Type: multipart/related; boundary=\"$b2\"\r\n";
+        $ok = smtp_enviar($smtp, $de, $para, $hdrSmtp . "\r\n" . $corpo);
+    } else {
+        $ok = @mail($para, $assunto, $corpo, $hdr, $de ? '-f' . $de : '');
+    }
     if (!$ok) error_log('[area-funcionario] falha ao enviar e-mail: ' . $assuntoTxt);
+    return $ok;
+}
+
+/* Cliente SMTP mínimo (SSL na porta 465, ou STARTTLS na 587), com AUTH LOGIN. */
+function smtp_enviar(array $c, string $de, string $para, string $mensagem): bool
+{
+    $porta = (int)($c['porta'] ?? 465);
+    $host = (string)$c['host'];
+    $ctx = stream_context_create(['ssl' => ['verify_peer' => true, 'verify_peer_name' => true, 'peer_name' => $host]]);
+    $fp = @stream_socket_client(($porta === 465 ? 'ssl://' : 'tcp://') . $host . ':' . $porta, $en, $es, 15, STREAM_CLIENT_CONNECT, $ctx);
+    if (!$fp) { error_log("[area-funcionario] SMTP sem conexão: $es"); return false; }
+    stream_set_timeout($fp, 15);
+    $ler = function () use ($fp): string { $r = ''; while (($l = fgets($fp, 1024)) !== false) { $r .= $l; if (strlen($l) < 4 || $l[3] === ' ') break; } return $r; };
+    $cmd = function (string $linha, string $espera) use ($fp, $ler): bool {
+        if ($linha !== '') fwrite($fp, $linha . "\r\n");
+        $r = $ler();
+        if (strpos($r, $espera) !== 0) { error_log('[area-funcionario] SMTP: ' . trim(preg_replace('/\s+/', ' ', $r))); return false; }
+        return true;
+    };
+    $nome = $_SERVER['SERVER_NAME'] ?? 'localhost';
+    $ok = $cmd('', '220') && $cmd("EHLO $nome", '250');
+    if ($ok && $porta !== 465 && ($c["tls"] ?? true)) {
+        $ok = $cmd('STARTTLS', '220') && stream_socket_enable_crypto($fp, true, STREAM_CRYPTO_METHOD_TLS_CLIENT) && $cmd("EHLO $nome", '250');
+    }
+    $ok = $ok && $cmd('AUTH LOGIN', '334') && $cmd(base64_encode((string)$c['usuario']), '334') && $cmd(base64_encode((string)($c['senha'] ?? '')), '235')
+        && $cmd("MAIL FROM:<$de>", '250') && $cmd("RCPT TO:<$para>", '25') && $cmd('DATA', '354');
+    if ($ok) {
+        $mensagem = preg_replace('/^\./m', '..', str_replace(["\r\n", "\n"], ["\n", "\r\n"], $mensagem)); // ponto no início da linha
+        $ok = $cmd($mensagem . "\r\n.", '250');
+    }
+    @fwrite($fp, "QUIT\r\n"); @fclose($fp);
     return $ok;
 }
 

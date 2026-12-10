@@ -31,6 +31,8 @@ function config(): array
             responder(['erro' => 'Sistema ainda não configurado (falta privado/config.php).'], 503);
         }
         $c = require $arq;
+        // Dados do SMTP (opcional) num arquivo separado, também fora do GitHub
+        if (is_file(__DIR__ . '/smtp.php')) $c['smtp'] = require __DIR__ . '/smtp.php';
     }
     return $c;
 }
