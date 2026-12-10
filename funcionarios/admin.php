@@ -157,6 +157,6 @@ header('X-Frame-Options: DENY');
 
   <script src="area.js?v=20261209d"></script>
   <script src="admin.js?v=20261209d"></script>
-  <script src="../js/cookies.js?v=20261210e"></script>
+  <script src="../js/cookies.js?v=20261210g"></script>
 </body>
 </html>
