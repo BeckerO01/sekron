@@ -51,7 +51,7 @@ export function montarLogin(el: HTMLElement, o: { api: Api; destino: (u: any) =>
           </>
         }
         description="Entre com o seu CPF e a sua senha para ver a sua trilha de tutoriais."
-        heroImageSrc="react/login-fundo.svg"
+        heroImageSrc="react/login-ceu.png"
         testimonials={DEPOIMENTOS}
         onCheckCpf={async (cpf) => {
           try {
