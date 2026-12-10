@@ -8,7 +8,7 @@
   if (!document.querySelector('link[href*="liquid-glass.min.css"]')) {
     var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = base + 'assets/vendor/liquid-glass/liquid-glass.min.css?v=1'; document.head.appendChild(l);
   }
-  var v = document.createElement('link'); v.rel = 'stylesheet'; v.href = base + 'css/vidro.css?v=1'; document.head.appendChild(v);
+  var v = document.createElement('link'); v.rel = 'stylesheet'; v.href = base + 'css/vidro.css?v=2'; document.head.appendChild(v);
   if (!document.querySelector('script[src*="liquid-glass.min.js"]')) {
     var s = document.createElement('script'); s.src = base + 'assets/vendor/liquid-glass/liquid-glass.min.js?v=1'; s.defer = true; document.head.appendChild(s);
   }
