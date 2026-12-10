@@ -1,5 +1,5 @@
 /* Assistente de atendimento (js/atendimento.js) */
-.sk-bot { position: fixed; right: 22px; bottom: 196px; z-index: 95; width: min(370px, calc(100vw - 28px)); max-height: min(560px, calc(100vh - 220px));
+.sk-bot { position: fixed; right: 22px; bottom: 16px; z-index: 95; width: min(370px, calc(100vw - 28px)); max-height: min(600px, calc(100vh - 32px));
   display: flex; flex-direction: column; background: #0c0e11; color: #f3f1ea; border: 1px solid rgba(250,190,33,.22); border-radius: 18px;
   box-shadow: 0 30px 70px -20px rgba(0,0,0,.8); font-family: "Inter", system-ui, sans-serif; font-size: 14.5px; overflow: hidden;
   opacity: 0; transform: translateY(14px) scale(.98); transform-origin: bottom right; transition: opacity .25s, transform .3s cubic-bezier(.16,1,.3,1); }
@@ -38,7 +38,7 @@
 .sk-re { display: block; margin: 10px auto 0; background: none; border: 0; color: #9b998f; font-size: 12.5px; cursor: pointer; text-decoration: underline; }
 @keyframes skIn { from { opacity: 0; transform: translateY(6px); } }
 @keyframes skDots { 50% { opacity: .35; } }
-@media (max-width: 520px) { .sk-bot { right: 10px; bottom: 136px; max-height: calc(100vh - 156px); } }
+@media (max-width: 520px) { .sk-bot { right: 10px; bottom: 10px; max-height: calc(100vh - 20px); max-height: calc(100dvh - 20px); } }
 
 /* aviso de privacidade (LGPD) embaixo do campo de mensagem */
 .sk-priv { margin: 6px 2px 0; font-size: 11px; line-height: 1.35; color: rgba(255,255,255,.55); text-align: center; }
