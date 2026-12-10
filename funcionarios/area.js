@@ -82,6 +82,20 @@
       if (j.usuario) location.href = destino(j.usuario);
     }, function (j) { erro(j.erro || 'Servidor indisponível.'); });
 
+    /* Login novo (React): o vigilante. A tela antiga fica para o "Esqueci a senha" e de reserva se o React não carregar. */
+    var vig = $('#vigilante'), auth = $('.auth');
+    if (vig && window.SekronReact) {
+      auth.hidden = true; vig.hidden = false;
+      window.SekronReact.montarLogin(vig, {
+        api: api, destino: destino,
+        esqueci: function (cpf) {
+          vig.hidden = true; auth.hidden = false;
+          user.value = mascaraCpf(cpf || ''); mostrarRec(true); window.scrollTo(0, 0);
+        }
+      });
+      $('#recVoltar').addEventListener('click', function () { auth.hidden = true; vig.hidden = false; });
+    }
+
     function erro(msg) { err.textContent = msg; err.hidden = false; user.classList.add('is-error'); }
     function mask(inp) {
       inp.addEventListener('input', function () {
@@ -191,25 +205,52 @@
     var f = $('#emailForm'), em = $('#eEmail'), cod = $('#eCodigo'), err = $('#emailErro'), ok = $('#emailOk'), btn = $('#eEnviar'), btnC = $('#eConfirmar');
     f.hidden = false; em.value = s.email || ''; em.focus();
     function erro(m) { ok.hidden = true; err.textContent = m; err.hidden = false; }
+    // devolve uma Promise: o botão de confete comemora quando ela resolve e treme quando ela falha
     function enviar() {
       var v = em.value.trim();
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return erro('Digite um e-mail válido.');
-      btn.disabled = true; err.hidden = true;
-      api('email_enviar', { email: v }).then(function (j) {
-        btn.disabled = false;
-        if (!j.enviado) { erro('Não consegui enviar o e-mail agora. Confira o endereço ou tente mais tarde.'); $('#ePular').hidden = false; return; }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) { erro('Digite um e-mail válido.'); em.focus(); return Promise.reject(); }
+      err.hidden = true;
+      return api('email_enviar', { email: v }).then(function (j) {
+        if (!j.enviado) { erro('Não consegui enviar o e-mail agora. Confira o endereço ou tente mais tarde.'); $('#ePular').hidden = false; throw j; }
         ok.textContent = 'Enviamos um código de 6 números para ' + j.email + '. Veja também a caixa de spam.'; ok.hidden = false;
-        $('#eEtapaCodigo').hidden = false; btn.textContent = 'Reenviar código'; cod.focus();
-      }, function (j) { btn.disabled = false; erro(j.erro || 'Não foi possível enviar.'); });
+        $('#eEtapaCodigo').hidden = false; if (cEnviar) cEnviar.rotulo('Reenviar código'); else btn.textContent = 'Reenviar código';
+        setTimeout(function () { cod.focus(); }, 400);
+      }, function (j) { erro(j.erro || 'Não foi possível enviar.'); throw j; });
     }
-    btn.addEventListener('click', enviar);
-    em.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); enviar(); } });
-    cod.addEventListener('input', function () { cod.value = digitos(cod.value).slice(0, 6); btnC.disabled = cod.value.length !== 6; });
+    function confirmar() {
+      err.hidden = true;
+      return api('email_confirmar', { codigo: cod.value }).then(function () {
+        setTimeout(function () { location.href = 'tutoriais?senha=ok'; }, 1600); // tempo do confete
+      }, function (j) { erro(j.erro || 'Código incorreto.'); throw j; });
+    }
+    var cEnviar = null, cConfirmar = null;
+    if (window.SekronReact) {
+      cEnviar = window.SekronReact.montarConfete(btn, { acao: enviar, enviado: 'Código enviado', fantasma: true });
+      cConfirmar = window.SekronReact.montarConfete(btnC, { acao: confirmar, enviado: 'E-mail confirmado' });
+      cConfirmar.travar(true);
+    } else {
+      btn.addEventListener('click', function () { btn.disabled = true; enviar().then(function () { btn.disabled = false; }, function () { btn.disabled = false; }); });
+    }
+    em.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter') return;
+      e.preventDefault();
+      var b = cEnviar ? cEnviar.caixa.querySelector('button') : btn; if (b) b.click();
+    });
+    cod.addEventListener('input', function () {
+      cod.value = digitos(cod.value).slice(0, 6);
+      if (cConfirmar) cConfirmar.travar(cod.value.length !== 6); else btnC.disabled = cod.value.length !== 6;
+    });
+    cod.addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter' || !cConfirmar) return;
+      e.preventDefault();
+      if (cod.value.length === 6) { var b = cConfirmar.caixa.querySelector('button'); if (b) b.click(); }
+    });
     f.addEventListener('submit', function (e) {
-      e.preventDefault(); if (btnC.disabled) return;
-      btnC.disabled = true; err.hidden = true;
-      api('email_confirmar', { codigo: cod.value }).then(function () { location.href = 'tutoriais?senha=ok'; },
-        function (j) { btnC.disabled = false; erro(j.erro || 'Código incorreto.'); });
+      e.preventDefault();
+      if (cConfirmar) { if (cod.value.length === 6) { var b = cConfirmar.caixa.querySelector('button'); if (b) b.click(); } return; }
+      if (btnC.disabled) return;
+      btnC.disabled = true;
+      confirmar().then(null, function () { btnC.disabled = false; });
     });
   }
 

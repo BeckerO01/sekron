@@ -23,6 +23,7 @@ if ($post) {
 try {
     switch ($acao) {
         case 'sessao':      acao_sessao(); break;
+        case 'checar_cpf':  exigir_post($post); acao_checar_cpf($in); break;
         case 'login':       exigir_post($post); acao_login($in); break;
         case 'sair':        exigir_post($post); $_SESSION = ['csrf' => bin2hex(random_bytes(32))]; session_regenerate_id(true); responder(['ok' => true, 'csrf' => $_SESSION['csrf']]); break;
         case 'trocar_senha':exigir_post($post); acao_trocar_senha($in); break;
@@ -81,6 +82,26 @@ function acao_sessao(): void
 {
     $u = usuario_atual();
     responder(['csrf' => $_SESSION['csrf'], 'usuario' => $u ? publico($u) : null, 'telefone' => cfg('telefone')]);
+}
+
+/* Login, passo 1: confere se o CPF está cadastrado (e ativo) antes de liberar a senha.
+   Para não virar um jeito de descobrir CPFs: só por POST com CSRF, e cada CPF não achado conta como erro
+   no limite do IP (10 em 10 min, bloqueio crescente), o mesmo do login. */
+function acao_checar_cpf(array $in): void
+{
+    $cpf = so_digitos(texto_limpo($in['cpf'] ?? '', 20));
+    if ($min = limite_bloqueado('ip:' . ip())) responder(['erro' => "Muitas tentativas erradas. Tente de novo em $min min."], 429);
+    if (!cpf_valido($cpf)) { limite_falha('ip:' . ip()); responder(['erro' => 'Confira o CPF digitado.'], 422); }
+    $st = db()->prepare('SELECT id FROM usuarios WHERE cpf = ? AND ativo = 1');
+    $st->execute([$cpf]);
+    $existe = (bool)$st->fetchColumn();
+    if (!$existe) {
+        $min = limite_falha('ip:' . ip());
+        registrar_acesso(null, $cpf, 'cpf_desconhecido', $min ? "IP bloqueado por $min min após 10 CPFs não cadastrados" : '');
+        usleep(300000);
+        if ($min) responder(['erro' => "Muitas tentativas erradas. Tente de novo em $min min."], 429);
+    }
+    responder(['existe' => $existe]);
 }
 
 function acao_login(array $in): void

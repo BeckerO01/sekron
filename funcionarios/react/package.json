@@ -1,0 +1,16 @@
+{
+  "name": "sekron-area-react",
+  "private": true,
+  "description": "Login com o vigilante e botão de confete da área do funcionário. Gera sekron-react.js.",
+  "scripts": {
+    "build": "tsc -p . && esbuild src/entrada.tsx --bundle --minify --format=iife --target=es2019 --define:process.env.NODE_ENV=\\\"production\\\" --outfile=sekron-react.js"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "esbuild": "^0.25.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "typescript": "^5.6.0"
+  }
+}

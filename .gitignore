@@ -1,3 +1,4 @@
 funcionarios/privado/config.php
 funcionarios/privado/smtp.php
 funcionarios/privado/dados/*.sqlite*
+funcionarios/privado/dados/*.txt

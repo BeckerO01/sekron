@@ -57,6 +57,12 @@ function enviar_email(string $para, string $assuntoTxt, string $html, string $te
 {
     $para = trim($para);
     if (!filter_var($para, FILTER_VALIDATE_EMAIL) || preg_match('/[\r\n]/', $para)) return false; // bloqueia injeção de cabeçalho
+    // Só para testar no PC (php -S, sem servidor de e-mail): com 'email_teste' => true no config.php,
+    // o e-mail vira um arquivo em privado/dados/ultimo-email.txt em vez de ser enviado.
+    if (!empty(config()['email_teste']) && PHP_SAPI === 'cli-server') {
+        @file_put_contents(__DIR__ . '/dados/ultimo-email.txt', "Para: $para\nAssunto: $assuntoTxt\n\n$texto\n");
+        return true;
+    }
     $de = (string)(config()['email_remetente'] ?? '');
     if (!filter_var($de, FILTER_VALIDATE_EMAIL)) $de = '';
     $logo = __DIR__ . '/../../assets/img/logo.png';
