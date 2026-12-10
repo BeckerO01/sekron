@@ -1518,10 +1518,10 @@ html:not(.js) .route-svg, html:not(.js) .route-dot { display: none; }
 .hero--photo .hero-strip { margin-top: 40px; }
 @media (min-width: 861px) { .hero--photo .hero-lead { max-width: 900px; } }
 
-/* pontos de luz bem fracos no fundo da hero nova: frio à esquerda, dourado à direita, um leve no topo */
+/* pontos de luz bem fracos no fundo da hero nova: dourado dos dois lados, um leve no topo */
 .hero-glow { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
 .hero-glow i { position: absolute; border-radius: 50%; }
-.hero-glow i:nth-child(1) { left: -280px; top: 22%; width: 760px; height: 760px; background: radial-gradient(circle, rgba(40,62,100,.55) 0%, rgba(40,62,100,.2) 40%, transparent 70%); }
+.hero-glow i:nth-child(1) { left: -280px; top: 22%; width: 760px; height: 760px; background: radial-gradient(circle, rgba(250,190,33,.13) 0%, rgba(250,190,33,.045) 40%, transparent 70%); }
 .hero-glow i:nth-child(2) { right: -280px; top: 22%; width: 760px; height: 760px; background: radial-gradient(circle, rgba(250,190,33,.13) 0%, rgba(250,190,33,.045) 40%, transparent 70%); }
 .hero-glow i:nth-child(3) { left: 50%; top: -120px; width: 1000px; height: 480px; transform: translateX(-50%); background: radial-gradient(ellipse, rgba(255,255,255,.05) 0%, transparent 70%); }
 @media (max-width: 860px) { .hero-glow i:nth-child(1), .hero-glow i:nth-child(2) { width: 460px; height: 460px; } .hero-glow i:nth-child(1) { left: -220px; } .hero-glow i:nth-child(2) { right: -220px; } }
