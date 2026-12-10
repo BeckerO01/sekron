@@ -386,16 +386,20 @@
   }
   function eu(txt) { body.appendChild(h("div", "sk-msg sk-msg--eu", txt)); rolar(); }
 
-  function botoes(lista, grade) {
-    ops.innerHTML = ""; ops.classList.toggle("sk-ops--grade", !!grade);
+  // Botões do chat: cartões sem ícone, sempre no mesmo visual. comMenu = mostra também "Ver opções".
+  function botoes(lista, comMenu) {
+    ops.innerHTML = ""; ops.classList.add("sk-ops--grade");
     lista.forEach(function (o) {
-      var b = h("button", "sk-op" + (o.ic ? " sk-op--ic" : ""));
-      if (o.ic) b.appendChild(icone(o.ic));
-      b.appendChild(h("span", null, o.label)); b.type = "button";
+      var b = h("button", "sk-op"); b.appendChild(h("span", null, o.label)); b.type = "button";
       b.onclick = function () { ops.innerHTML = ""; eu(o.label); o.acao(); };
       ops.appendChild(b);
     });
+    if (comMenu) {
+      var v = h("button", "sk-op sk-op--mais"); v.type = "button"; v.appendChild(h("span", null, "Ver opções"));
+      v.setAttribute("aria-expanded", "false"); v.onclick = verOpcoes; ops.appendChild(v);
+    }
   }
+  function verOpcoes() { botoes(acoes(["fluxo:cliente", "fluxo:vagas", "faq:servicos", "fluxo:orcamento"])); var p = ops.querySelector(".sk-op"); if (p) p.focus(); }
   function acoes(ids) {
     return ids.map(function (id) {
       var p = id.split(":");
@@ -408,17 +412,17 @@
   var LINKS = { cliente: ["/area-do-cliente", "Abrir Área do cliente"], funcionario: ["/funcionarios/", "Abrir Área do funcionário"],
     vagas: ["/trabalhe-conosco", "Ver Trabalhe conosco"], ouvidoria: ["/ouvidoria", "Abrir Ouvidoria"], contato: ["/contato", "Abrir Contato"],
     servicos: ["/servicos", "Ver página de serviços"], quem: ["/quem-somos", "Ver Quem somos"], eventos: ["/eventos", "Ver Eventos"] };
-  function menu() { botoes(acoes(["fluxo:orcamento", "faq:servicos", "fluxo:cliente", "fluxo:vagas"]), true); }
+  function menu() { botoes([], true); }
 
   function responder(item) {
     estado = null; input.placeholder = "Escreva sua dúvida...";
     if (!item) {
       var t = norm(ultimaPergunta), doTema = PALAVRAS_DO_TEMA.some(function (w) { return t.indexOf(w) >= 0; });
-      if (doTema) { bot(NAO_SEI).then(function () { botoes(acoes(["fluxo:outro", "fluxo:orcamento", "faq:contato"])); }); return; }
-      bot(FORA_DO_TEMA[foraIdx++ % FORA_DO_TEMA.length]).then(function () { botoes(acoes(["faq:servicos", "fluxo:orcamento", "fluxo:outro"])); });
+      if (doTema) { bot(NAO_SEI).then(function () { botoes(acoes(["fluxo:outro", "fluxo:orcamento", "faq:contato"]), true); }); return; }
+      bot(FORA_DO_TEMA[foraIdx++ % FORA_DO_TEMA.length]).then(function () { botoes(acoes(["faq:servicos", "fluxo:orcamento", "fluxo:outro"]), true); });
       return;
     }
-    bot(item.resposta).then(function () { botoes(acoes(item.botoes || [])); });
+    bot(item.resposta).then(function () { botoes(acoes(item.botoes || []), true); });
   }
 
   function enviarTexto() {
@@ -427,7 +431,7 @@
     var agora = Date.now(); if (agora - ultimo < 800) return; ultimo = agora;
     input.value = ""; ops.innerHTML = ""; eu(v); enviadas++;
     if (estado && estado.esperaTexto) { var p = estado.esperaTexto; estado.esperaTexto = null; p(v); return; }
-    if (enviadas > 40) { bot("Para continuar, é melhor falar direto com a equipe.").then(function () { botoes(acoes(["fluxo:outro"])); }); return; }
+    if (enviadas > 40) { bot("Para continuar, é melhor falar direto com a equipe.").then(function () { botoes(acoes(["fluxo:outro"]), true); }); return; }
     // durante uma pergunta com opções, aceita a opção digitada
     if (estado && estado.opcoes) {
       var achou = estado.opcoes.filter(function (o) { return norm(o).indexOf(norm(v).trim()) >= 0 || norm(v).indexOf(norm(o).trim()) >= 0; })[0];
@@ -442,7 +446,7 @@
   function mostrar(r) {
     estado = null; input.placeholder = "Escreva sua dúvida...";
     if (r.fluxo && FLUXOS[r.fluxo]) return iniciarFluxo(r.fluxo);
-    bot(r.msgs).then(function () { if (r.menu && !(r.botoes && r.botoes.length)) menu(); else botoes(acoes(r.botoes || [])); });
+    bot(r.msgs).then(function () { if (r.menu && !(r.botoes && r.botoes.length)) menu(); else botoes(acoes(r.botoes || []), true); });
   }
 
   function iniciarFluxo(k) { estado = { fluxo: FLUXOS[k], i: 0, dados: {} }; passo(); }
@@ -471,20 +475,74 @@
     });
   }
 
-  function abrir() {
+  // abrir(msg): abre o chat; com msg, já manda essa mensagem como se a pessoa tivesse escrito.
+  // Se o chat já está aberto, não fecha: só manda a mensagem (ou foca o campo).
+  function abrir(msg) {
     if (!el) montar();
-    if (!el.hidden) return fechar();
-    el.hidden = false; requestAnimationFrame(function () { el.classList.add("is-open"); });
-    if (!iniciou) { iniciou = true; bot(["Olá! 👋 Eu sou o Maurício, assistente virtual do Grupo Sekron.", "Pode perguntar sobre nossos serviços, orçamento, vagas ou o que precisar."]).then(menu); }
+    if (!el.hidden && typeof msg !== "string") return fechar();
+    var jaAberto = !el.hidden;
+    if (!jaAberto) { el.hidden = false; requestAnimationFrame(function () { el.classList.add("is-open"); }); }
+    if (typeof msg === "string" && msg) {
+      iniciou = true;
+      fila.then(function () { input.value = msg; ultimo = 0; enviarTexto(); });
+    } else if (!iniciou) { iniciou = true; bot(["Olá! 👋 Eu sou o Maurício, assistente virtual do Grupo Sekron.", "Pode perguntar sobre nossos serviços, orçamento, vagas ou o que precisar."]).then(menu); }
     setTimeout(function () { input.focus(); }, 300);
   }
-  function fechar() { el.classList.remove("is-open"); setTimeout(function () { el.hidden = true; }, 250); }
+  // Mensagem pronta conforme o botão do site que foi clicado
+  function mensagemDoLink(a) {
+    var m = /[?&]text=([^&]+)/.exec(a.getAttribute("href") || "");
+    if (m) { try { return decodeURIComponent(m[1].replace(/\+/g, " ")); } catch (e) {} }
+    var t = norm(a.textContent || "");
+    if (/orcament|solicitar|contratar|proposta/.test(t)) return "Olá, tudo bem? Quero um orçamento.";
+    if (/trabalh|vaga|curricul/.test(t)) return "Olá, tudo bem? Quero trabalhar na Sekron.";
+    return "";
+  }
+  function fechar() { el.classList.remove("is-open"); setTimeout(function () { el.hidden = true; }, 250); mascoteVolta(); }
+
+  /* Mascote: ao clicar, dá tchau e some num "puf" de vento (com barulhinho); volta quando o chat fecha */
+  var audioCtx;
+  function somPuf() {
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      var c = audioCtx, t = c.currentTime + 0.42, dur = 0.45;
+      // vento: ruído com filtro que varre do grave ao agudo
+      var buf = c.createBuffer(1, c.sampleRate * dur, c.sampleRate), d = buf.getChannelData(0);
+      for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      var n = c.createBufferSource(); n.buffer = buf;
+      var f = c.createBiquadFilter(); f.type = "bandpass"; f.Q.value = 1.2;
+      f.frequency.setValueAtTime(500, t); f.frequency.exponentialRampToValueAtTime(3200, t + dur);
+      var g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.22, t + 0.08); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      n.connect(f); f.connect(g); g.connect(c.destination); n.start(t); n.stop(t + dur);
+      // "puf": um toque grave e curtinho
+      var o = c.createOscillator(), go = c.createGain(); o.type = "sine";
+      o.frequency.setValueAtTime(220, t); o.frequency.exponentialRampToValueAtTime(70, t + 0.16);
+      go.gain.setValueAtTime(0.25, t); go.gain.exponentialRampToValueAtTime(0.0001, t + 0.18);
+      o.connect(go); go.connect(c.destination); o.start(t); o.stop(t + 0.2);
+    } catch (e) {}
+  }
+  function mascoteTchau(depois) {
+    var fab = document.querySelector(".wa-float");
+    var calmo = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!fab || calmo) { if (fab) fab.classList.add("is-fora"); return depois(); }
+    if (fab.classList.contains("is-tchau")) return;
+    fab.classList.remove("is-volta"); fab.classList.add("is-tchau"); somPuf();
+    setTimeout(function () { fab.classList.add("is-fora"); fab.classList.remove("is-tchau"); depois(); }, 900);
+  }
+  function mascoteVolta() {
+    var fab = document.querySelector(".wa-float"); if (!fab || !fab.classList.contains("is-fora")) return;
+    fab.classList.remove("is-fora"); fab.classList.add("is-volta");
+    setTimeout(function () { fab.classList.remove("is-volta"); }, 700);
+  }
 
   // Todo link de WhatsApp do site abre o assistente antes.
   document.addEventListener("click", function (e) {
     var a = e.target.closest && e.target.closest('a[href*="wa.me/"]');
     if (!a || a.classList.contains("sk-wa") || a.hasAttribute("data-wa-direto") || e.ctrlKey || e.metaKey) return;
-    e.preventDefault(); abrir();
+    e.preventDefault();
+    if (a.classList.contains("wa-float")) { if (!el || el.hidden) mascoteTchau(function () { abrir(); }); else abrir(); return; }
+    var msg = mensagemDoLink(a);
+    if (msg) return abrir(msg);
+    if (!el || el.hidden) abrir(); else input.focus(); // já aberto: não fecha
   });
   // Balão "Como posso ajudar?" do mascote some depois do primeiro clique (na sessão)
   (function () {

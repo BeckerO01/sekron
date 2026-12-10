@@ -19,20 +19,16 @@
 .sk-dots { display: inline-block; width: 28px; height: 8px; background: radial-gradient(circle, #9b998f 3px, transparent 3.5px) 0 0 / 10px 8px repeat-x; animation: skDots 1s infinite; }
 .sk-bot__foot { padding: 12px 16px 16px; border-top: 1px solid rgba(255,255,255,.07); }
 .sk-ops:empty { display: none; }
-.sk-ops { margin-bottom: 10px; }
-.sk-ops { display: flex; flex-wrap: wrap; gap: 8px; }
-.sk-op { display: inline-flex; align-items: center; gap: 7px; background: rgba(250,190,33,.08); color: #f3f1ea; border: 1px solid rgba(250,190,33,.35); border-radius: 999px; padding: 8px 13px; font: 500 13.5px "Inter", sans-serif; cursor: pointer; transition: background .2s, color .2s, border-color .2s, transform .2s; }
-.sk-op__ic { width: 17px; height: 17px; flex-shrink: 0; fill: none; stroke: #fabe21; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: stroke .2s; }
-.sk-op:hover, .sk-op:focus-visible { background: #fabe21; color: #111; border-color: #fabe21; outline: none; }
-.sk-op:hover .sk-op__ic, .sk-op:focus-visible .sk-op__ic { stroke: #111; }
+/* botões do chat: cartões sem ícone, raio 15px (visual sério), sempre iguais */
+.sk-ops { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+.sk-op { display: flex; align-items: center; justify-content: flex-start; min-height: 46px; padding: 11px 13px; border-radius: 15px; text-align: left;
+  font: 600 13.5px/1.3 "Inter", sans-serif; color: #f3f1ea; cursor: pointer;
+  background: linear-gradient(160deg, rgba(250,190,33,.12), rgba(255,255,255,.02)); border: 1px solid rgba(255,255,255,.1);
+  transition: background .2s, color .2s, border-color .2s, box-shadow .2s, transform .2s; }
+.sk-op:hover, .sk-op:focus-visible { background: linear-gradient(160deg, rgba(255,255,255,.2), rgba(255,255,255,.08)); color: #fff; border-color: rgba(255,255,255,.45); box-shadow: 0 6px 22px -8px rgba(255,255,255,.3); outline: none; }
 .sk-op:active { transform: scale(.97); }
-/* menu inicial: cartões grandes com ícone */
-.sk-ops--grade { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.sk-ops--grade .sk-op { flex-direction: column; align-items: flex-start; gap: 10px; padding: 12px 12px 11px; border-radius: 16px; text-align: left; font-weight: 600; background: linear-gradient(160deg, rgba(250,190,33,.12), rgba(255,255,255,.02)); border-color: rgba(255,255,255,.1); }
-.sk-ops--grade .sk-op__ic { width: 30px; height: 30px; padding: 6px; border-radius: 10px; background: rgba(250,190,33,.16); box-sizing: border-box; }
-/* hover dos cartões: clareia com brilho branco suave (como o vidro do site), texto sempre legível */
-.sk-ops--grade .sk-op:hover, .sk-ops--grade .sk-op:focus-visible { background: linear-gradient(160deg, rgba(255,255,255,.2), rgba(255,255,255,.08)); color: #fff; border-color: rgba(255,255,255,.45); box-shadow: 0 6px 22px -8px rgba(255,255,255,.3); }
-.sk-ops--grade .sk-op:hover .sk-op__ic, .sk-ops--grade .sk-op:focus-visible .sk-op__ic { stroke: #fabe21; background: rgba(250,190,33,.22); }
+.sk-op:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.sk-op--mais { justify-content: center; text-align: center; background: rgba(255,255,255,.04); }
 .sk-in { display: flex; gap: 8px; }
 .sk-in input { flex: 1; min-width: 0; background: #07080a; color: #f3f1ea; border: 1px solid rgba(255,255,255,.12); border-radius: 12px; padding: 10px 12px; font: inherit; }
 .sk-in input:focus { outline: none; border-color: #fabe21; }
