@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="area.css?v=20261207b">
+  <link rel="stylesheet" href="area.css?v=20261210t">
 </head>
 <body data-page="trocar">
   <section class="auth">
@@ -30,6 +30,11 @@
         <p class="kicker">Primeiro acesso</p>
         <h2>Crie a sua senha</h2>
         <p class="sub">Bem-vindo, <span id="nomeTroca"></span>! Por segurança, troque a senha provisória antes de começar a trilha.</p>
+        <p class="alert alert--error" id="trocaErro" role="alert" hidden></p>
+        <div class="field" id="campoAtual" hidden>
+          <label for="atual">Senha atual</label>
+          <div class="input"><input id="atual" type="password" autocomplete="current-password" placeholder="Sua senha de agora"></div>
+        </div>
         <div class="field">
           <label for="nova">Nova senha</label>
           <div class="input">
@@ -53,9 +58,30 @@
         </ul>
         <button class="btn btn--gold btn--lg btn--block" id="salvar" type="submit" disabled>Salvar e começar</button>
       </form>
+      <form class="form-card" id="emailForm" novalidate hidden>
+        <p class="kicker">Primeiro acesso · etapa 2</p>
+        <h2>Confirme o seu e-mail</h2>
+        <p class="sub">Senha criada! Agora cadastre o seu e-mail. Ele recebe o código se você esquecer a senha e os avisos de segurança da sua conta.</p>
+        <p class="alert alert--error" id="emailErro" role="alert" hidden></p>
+        <p class="alert alert--ok" id="emailOk" role="status" hidden></p>
+        <div class="field">
+          <label for="eEmail">Seu e-mail</label>
+          <div class="input"><input id="eEmail" type="email" autocomplete="email" inputmode="email" placeholder="voce@exemplo.com" maxlength="160"></div>
+        </div>
+        <button class="btn btn--gold btn--lg btn--block" id="eEnviar" type="button">Enviar código</button>
+        <div id="eEtapaCodigo" hidden>
+          <div class="field" style="margin-top:18px">
+            <label for="eCodigo">Código de 6 números</label>
+            <div class="input"><input id="eCodigo" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="000000" maxlength="6"></div>
+          </div>
+          <button class="btn btn--gold btn--lg btn--block" id="eConfirmar" type="submit" disabled>Confirmar e começar</button>
+        </div>
+        <p id="ePular" hidden style="margin-top:14px;text-align:center"><a href="tutoriais?senha=ok">Fazer isso depois</a></p>
+      </form>
     </div>
   </section>
-  <span class="demo-tag">Prévia visual · dados de exemplo</span>
-  <script src="area.js?v=20261207b"></script>
+  <script src="area.js?v=20261210t"></script>
+  <script src="../js/cookies.js?v=20261210j"></script>
+  <script src="../js/vidro.js?v=3"></script>
 </body>
 </html>

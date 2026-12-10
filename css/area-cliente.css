@@ -13,7 +13,7 @@
 .ac-store[hidden] { display: none; }
 .ac-store-btn {
   display: inline-flex; align-items: center; gap: 10px; width: 100%; justify-content: center;
-  padding: 11px 16px; border-radius: 12px; background: #15161a; color: #fff; transition: background .3s, color .3s;
+  padding: 11px 16px; border-radius: 15px; background: #15161a; color: #fff; transition: background .3s, color .3s;
 }
 .ac-store-btn:hover { background: var(--gold); color: #111; }
 .ac-store-btn svg { width: 24px; height: 24px; flex-shrink: 0; }

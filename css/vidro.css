@@ -1,0 +1,19 @@
+/* Vidro líquido nos botões transparentes + barra de rolagem própria (carregado por js/vidro.js) */
+.sk-vidro { position: relative; }
+.sk-vidro.lg-ready { background: transparent !important; border-color: transparent !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+.sk-vidro.lg-ready { --lg-glow-color: rgb(255 255 255 / .35); }
+.sk-vidro.lg-ready > .lg-layers > .lg-fill { transition: background-color .3s; }
+/* passar o mouse: o vidro clareia (nada de escurecer) */
+.sk-vidro.lg-ready:hover, .sk-vidro.lg-ready:focus-visible { color: #fff !important; }
+.sk-vidro.lg-ready:hover > .lg-layers > .lg-fill, .sk-vidro.lg-ready:focus-visible > .lg-layers > .lg-fill { background-color: rgb(255 255 255 / .2) !important; }
+.sk-vidro.lg-ready:hover > .lg-layers, .sk-vidro.lg-ready:focus-visible > .lg-layers { box-shadow: inset 0 0 0 1px rgb(255 255 255 / .45), 0 6px 22px -8px rgb(255 255 255 / .25); }
+
+/* Barra de rolagem própria: a nativa some e o site ocupa a tela toda */
+html.sk-barra { scrollbar-width: none; }
+html.sk-barra::-webkit-scrollbar { display: none; width: 0; height: 0; }
+.sk-rolagem { position: fixed; top: 8px; right: 4px; bottom: 8px; z-index: 9998; width: 12px; }
+.sk-rolagem.is-sem { display: none; }
+.sk-rolagem__polegar { position: absolute; left: 0; top: 0; width: 12px; min-height: 48px; border-radius: 999px; cursor: grab; transition: width .25s, left .25s; }
+.sk-rolagem.is-arrastando .sk-rolagem__polegar { cursor: grabbing; }
+.sk-rolagem:hover .sk-rolagem__polegar, .sk-rolagem.is-arrastando .sk-rolagem__polegar { left: -2px; width: 14px; }
+.sk-rolagem__polegar:not(.lg-ready) { background: rgba(255,255,255,.22); box-shadow: inset 0 0 0 1px rgba(255,255,255,.35); }

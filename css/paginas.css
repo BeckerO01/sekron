@@ -6,7 +6,7 @@
 /* Áreas (chips) */
 .pg-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
 .pg-chip {
-  padding: 9px 16px; border: 1px solid var(--line); border-radius: 999px; background: #fff; color: var(--muted);
+  padding: 9px 16px; border: 1px solid var(--line); border-radius: 15px; background: #fff; color: var(--muted);
   font: 600 14px var(--f-body); cursor: pointer; transition: background .25s, color .25s, border-color .25s;
 }
 .pg-chip:hover { color: var(--text); border-color: #b07c00; }

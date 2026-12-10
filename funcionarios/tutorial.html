@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="area.css?v=20261207b">
+  <link rel="stylesheet" href="area.css?v=20261210t">
 </head>
 <body data-page="tutorial">
   <header class="header">
@@ -19,6 +19,8 @@
       <div class="user">
         <span class="avatar" id="avatar"></span>
         <span class="user-name"><span id="userNome"></span><small id="userArea"></small></span>
+        <a class="btn btn--ghost btn--sm" href="conta">Minha conta</a>
+        <a class="btn btn--ghost btn--sm" id="painelLink" href="admin" hidden>Painel</a>
         <button class="btn btn--ghost btn--sm" id="sair" type="button">Sair</button>
       </div>
     </div>
@@ -40,12 +42,6 @@
             <p class="lead" id="lead"></p>
           </header>
           <div class="video" id="video">
-            <!-- Versão final: <iframe src="https://www.youtube-nocookie.com/embed/ID_DO_VIDEO?rel=0" allowfullscreen></iframe> (vídeo não listado) -->
-            <div class="video-ph">
-              <span class="big-play"><svg viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg></span>
-              <strong>Vídeo do tutorial</strong>
-              <small>Aqui entra o vídeo não listado do YouTube</small>
-            </div>
           </div>
           <div class="content">
             <div id="meta"></div>
@@ -67,8 +63,8 @@
         </div>
         <div class="box help">
           <h3>Ficou com dúvida?</h3>
-          <p>Fale com o seu supervisor ou chame a Central 24h.</p>
-          <a class="btn btn--gold btn--block" href="https://wa.me/5541998750995" target="_blank" rel="noopener">Falar com a Central</a>
+          <p>Fale com o seu supervisor ou chame o administrador no WhatsApp.</p>
+          <a class="btn btn--gold btn--block" id="helpZap" href="#" target="_blank" rel="noopener">Chamar no WhatsApp</a>
         </div>
       </aside>
     </div>
@@ -80,7 +76,8 @@
       <a class="link" href="/">Voltar ao site ↗</a>
     </div>
   </footer>
-  <span class="demo-tag">Prévia visual · dados de exemplo</span>
-  <script src="area.js?v=20261207b"></script>
+  <script src="area.js?v=20261210t"></script>
+  <script src="../js/cookies.js?v=20261210j"></script>
+  <script src="../js/vidro.js?v=3"></script>
 </body>
 </html>

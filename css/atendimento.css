@@ -1,11 +1,11 @@
 /* Assistente de atendimento (js/atendimento.js) */
-.sk-bot { position: fixed; right: 22px; bottom: 96px; z-index: 95; width: min(370px, calc(100vw - 28px)); max-height: min(560px, calc(100vh - 120px));
+.sk-bot { position: fixed; right: 22px; bottom: 16px; z-index: 95; width: min(370px, calc(100vw - 28px)); max-height: min(600px, calc(100vh - 32px));
   display: flex; flex-direction: column; background: #0c0e11; color: #f3f1ea; border: 1px solid rgba(250,190,33,.22); border-radius: 18px;
   box-shadow: 0 30px 70px -20px rgba(0,0,0,.8); font-family: "Inter", system-ui, sans-serif; font-size: 14.5px; overflow: hidden;
   opacity: 0; transform: translateY(14px) scale(.98); transform-origin: bottom right; transition: opacity .25s, transform .3s cubic-bezier(.16,1,.3,1); }
 .sk-bot.is-open { opacity: 1; transform: none; }
 .sk-bot__head { display: flex; align-items: center; gap: 12px; padding: 14px 16px; background: #12151a; border-bottom: 1px solid rgba(255,255,255,.07); }
-.sk-bot__av { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: #fabe21; color: #111; font: 700 17px "Space Grotesk", sans-serif; }
+.sk-bot__av { width: 44px; height: 44px; flex-shrink: 0; border-radius: 50%; object-fit: cover; object-position: center; background: radial-gradient(circle at 50% 35%, #2a2f37, #15181d); box-shadow: 0 0 0 2px rgba(250,190,33,.55); }
 .sk-bot__t { flex: 1; display: flex; flex-direction: column; line-height: 1.3; }
 .sk-bot__t strong { font-family: "Space Grotesk", sans-serif; font-size: 15px; }
 .sk-bot__t span { color: #9b998f; font-size: 12px; }
@@ -19,10 +19,16 @@
 .sk-dots { display: inline-block; width: 28px; height: 8px; background: radial-gradient(circle, #9b998f 3px, transparent 3.5px) 0 0 / 10px 8px repeat-x; animation: skDots 1s infinite; }
 .sk-bot__foot { padding: 12px 16px 16px; border-top: 1px solid rgba(255,255,255,.07); }
 .sk-ops:empty { display: none; }
-.sk-ops { margin-bottom: 10px; }
-.sk-ops { display: flex; flex-wrap: wrap; gap: 8px; }
-.sk-op { background: transparent; color: #fabe21; border: 1px solid rgba(250,190,33,.45); border-radius: 999px; padding: 8px 13px; font: 500 13.5px "Inter", sans-serif; cursor: pointer; transition: background .2s, color .2s; }
-.sk-op:hover, .sk-op:focus-visible { background: #fabe21; color: #111; outline: none; }
+/* botões do chat: cartões sem ícone, raio 15px (visual sério), sempre iguais */
+.sk-ops { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+.sk-op { display: flex; align-items: center; justify-content: flex-start; min-height: 46px; padding: 11px 13px; border-radius: 15px; text-align: left;
+  font: 600 13.5px/1.3 "Inter", sans-serif; color: #f3f1ea; cursor: pointer;
+  background: linear-gradient(160deg, rgba(250,190,33,.12), rgba(255,255,255,.02)); border: 1px solid rgba(255,255,255,.1);
+  transition: background .2s, color .2s, border-color .2s, box-shadow .2s, transform .2s; }
+.sk-op:hover, .sk-op:focus-visible { background: linear-gradient(160deg, rgba(255,255,255,.2), rgba(255,255,255,.08)); color: #fff; border-color: rgba(255,255,255,.45); box-shadow: 0 6px 22px -8px rgba(255,255,255,.3); outline: none; }
+.sk-op:active { transform: scale(.97); }
+.sk-op:last-child:nth-child(odd) { grid-column: 1 / -1; }
+.sk-op--mais { justify-content: center; text-align: center; background: rgba(255,255,255,.04); }
 .sk-in { display: flex; gap: 8px; }
 .sk-in input { flex: 1; min-width: 0; background: #07080a; color: #f3f1ea; border: 1px solid rgba(255,255,255,.12); border-radius: 12px; padding: 10px 12px; font: inherit; }
 .sk-in input:focus { outline: none; border-color: #fabe21; }
@@ -32,4 +38,22 @@
 .sk-re { display: block; margin: 10px auto 0; background: none; border: 0; color: #9b998f; font-size: 12.5px; cursor: pointer; text-decoration: underline; }
 @keyframes skIn { from { opacity: 0; transform: translateY(6px); } }
 @keyframes skDots { 50% { opacity: .35; } }
-@media (max-width: 520px) { .sk-bot { right: 14px; bottom: 90px; } }
+@media (max-width: 520px) { .sk-bot { right: 10px; bottom: 10px; max-height: calc(100vh - 20px); max-height: calc(100dvh - 20px); } }
+
+/* aviso de privacidade (LGPD) embaixo do campo de mensagem */
+.sk-priv { margin: 6px 2px 0; font-size: 11px; line-height: 1.35; color: rgba(255,255,255,.55); text-align: center; }
+
+/* ao abrir: a caixa do chat cai de cima num movimento só, bate e dá uma tremidinha leve */
+.sk-bot.is-open { animation: skCai 1s linear both; }
+@keyframes skCai {
+  0% { opacity: 0; transform: translateY(-110vh); animation-timing-function: cubic-bezier(.55,0,1,.45); }
+  10% { opacity: 1; }
+  60% { transform: translateY(0); animation-timing-function: ease-out; }
+  67% { transform: translateY(0) scaleX(1.02) scaleY(.97); }
+  76% { transform: translateY(-6px) rotate(-.8deg); }
+  85% { transform: translateY(0) rotate(.6deg); }
+  93% { transform: translateY(-1px) rotate(-.2deg); }
+  100% { opacity: 1; transform: none; }
+}
+/* também com animações reduzidas no sistema (pedido do dono) */
+@media (prefers-reduced-motion: reduce) { .sk-bot.is-open { animation-duration: 1s !important; } }

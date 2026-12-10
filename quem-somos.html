@@ -11,54 +11,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="preload" as="image" href="assets/img/quem-somos-img.png">
-  <link rel="stylesheet" href="css/style.css?v=20261207a">
-  <link rel="stylesheet" href="css/atendimento.css?v=20261207a">
-  <script>
-    (function () {
-      var root = document.documentElement;
-      // Marca que o JS está ativo (esconde elementos até a animação).
-      root.classList.add('js', 'is-loading');
-
-      // Preloader só na 1ª visita. Quem já visitou começa com ele invisível;
-      // o main.js só o mostra se o site ainda estiver carregando.
-      try { if (localStorage.getItem('sekron_visitou')) root.classList.add('returning'); } catch (e) {}
-
-      // ?loader na URL força o preloader aparecer (para revisar), mesmo para quem já visitou
-      if (/[?&]loader=/.test(location.search)) root.setAttribute('data-loader-forced', '');
-
-      // Ao atualizar a página, sempre começa no topo (hero), sem restaurar rolagem nem âncora (#servicos etc.).
-      if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
-      window.__sekronHash = location.hash; // guardado antes de limpar (a página Contato usa para abrir a aba certa)
-      if (location.hash) history.replaceState(null, '', location.pathname + location.search);
-      window.scrollTo(0, 0);
-      window.addEventListener('beforeunload', function () { window.scrollTo(0, 0); });
-
-      // Enquanto o loader aparece, bloqueia roda do mouse, toque e teclas de rolagem.
-      var keys = { ' ': 1, PageUp: 1, PageDown: 1, End: 1, Home: 1, ArrowUp: 1, ArrowDown: 1, ArrowLeft: 1, ArrowRight: 1 };
-      function block(e) {
-        if (!root.classList.contains('is-loading')) return;
-        if (e.type === 'keydown' && !keys[e.key]) return;
-        e.preventDefault();
-      }
-      window.addEventListener('wheel', block, { passive: false });
-      window.addEventListener('touchmove', block, { passive: false });
-      window.addEventListener('keydown', block);
-
-      // Libera a rolagem (chamado pelo main.js quando o loader termina).
-      window.__sekronUnlock = function () {
-        window.scrollTo(0, 0);
-        root.classList.remove('is-loading');
-        if (document.body) document.body.classList.remove('is-loading');
-      };
-
-      // Garante saída do preloader se algo falhar.
-      window.__sekronFailsafe = setTimeout(function () {
-        root.classList.remove('js');
-        window.__sekronUnlock();
-        var p = document.getElementById('preloader'); if (p) p.remove();
-      }, 9000);
-    })();
-  </script>
+  <link rel="stylesheet" href="css/style.css?v=20261210s">
+  <link rel="stylesheet" href="css/atendimento.css?v=20261210q">
+  <script src="js/boot.js?v=20261209"></script>
 </head>
 <body class="is-loading page-inner">
 
@@ -74,8 +29,13 @@
         <a href="/servicos">Serviços</a>
         <a href="/eventos">Eventos</a>
         <a href="/contato">Contato</a>
+        <a href="/ouvidoria">Ouvidoria</a>
       </nav>
       <div class="header-actions">
+<a href="/funcionarios/" class="staff-btn" aria-label="Área do funcionário" title="Área do funcionário">
+          <img class="staff-ico staff-ico--img" src="assets/img/mascote-rosto.png?v=2" alt="" width="28" height="28" aria-hidden="true">
+          <span class="staff-label">Funcionário</span>
+        </a>
         <a href="/area-do-cliente" class="btn btn--ghost btn--sm">Área do cliente</a>
         <a href="https://wa.me/5541998750995" class="btn btn--gold btn--sm" target="_blank" rel="noopener">Orçamento</a>
         <button class="menu-toggle" id="menuToggle" aria-label="Abrir menu" aria-expanded="false"><span></span><span></span></button>
@@ -85,8 +45,15 @@
 
   <main>
     <!-- ============ TOPO DA PÁGINA ============ -->
-    <section class="hero hero--stage hero--photo" id="topo" data-edges>
+    <section class="hero hero--stage hero--photo" id="topo">
       <div class="hero-veil" aria-hidden="true"></div>
+      <!-- palavra gigante no fundo: só aparece onde o mouse passa (js/main.js, "Hero: SEKRON") -->
+      <div class="hero-word" aria-hidden="true">
+        <svg viewBox="0 0 1000 200" preserveAspectRatio="xMidYMid meet" focusable="false">
+          <defs><linearGradient id="heroWordGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd24d" stop-opacity=".95"/><stop offset="1" stop-color="#fabe21" stop-opacity=".85"/></linearGradient></defs>
+          <text x="0" y="172" textLength="1000" lengthAdjust="spacingAndGlyphs" fill="url(#heroWordGrad)">SEKRON</text>
+        </svg>
+      </div>
       <div class="container hero-inner">
         <div class="hero-copy">
           <p class="hero-eyebrow" data-hero><span class="eyebrow-line"></span>Quem somos<span class="eyebrow-line"></span></p>
@@ -112,6 +79,30 @@
 
       <div class="hero-media" id="heroMedia">
         <img src="assets/img/quem-somos-img.png" alt="Sede do Grupo Sekron com viaturas e motos da equipe" fetchpriority="high" width="826" height="826">
+      </div>
+      <!-- faixa de serviços no pé da hero -->
+      <div class="hero-strip" data-hero>
+        <p class="hero-strip-title">Serviços que protegem empresas e condomínios em Curitiba</p>
+        <div class="hero-strip-track">
+          <ul class="hero-strip-list">
+            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14v4"/><path d="M18 5a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h7"/><path d="M7 18h4"/><rect x="15" y="9" width="7" height="12" rx="2"/></svg>Portaria remota</li>
+            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/><path d="M2 12a10 10 0 0 1 18-6"/><path d="M2 16h.01"/><path d="M21.8 16c.2-2 .131-5.354 0-6"/><path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/><path d="M8.65 22c.21-.66.45-1.32.57-2"/><path d="M9 6.8a6 6 0 0 1 9 5.2v2"/></svg>Identificação facial</li>
+            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z"/><circle cx="12" cy="13" r="3"/></svg>Monitoramento 24h</li>
+            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>Vigilância armada</li>
+            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 10h.01"/><path d="M12 14h.01"/><path d="M12 6h.01"/><path d="M16 10h.01"/><path d="M16 14h.01"/><path d="M16 6h.01"/><path d="M8 10h.01"/><path d="M8 14h.01"/><path d="M8 6h.01"/><path d="M9 22v-3a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3"/><rect x="4" y="2" width="16" height="20" rx="2"/></svg>Portaria 24h</li>
+            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg>Vigia e ronda</li>
+            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 21a8 8 0 0 1 13.292-6"/><circle cx="10" cy="8" r="5"/><path d="m16 19 2 2 4-4"/></svg>Software condominial</li>
+            <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/></svg>Limpeza e conservação</li>
+            <li aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14v4"/><path d="M18 5a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h7"/><path d="M7 18h4"/><rect x="15" y="9" width="7" height="12" rx="2"/></svg>Portaria remota</li>
+            <li aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/><path d="M2 12a10 10 0 0 1 18-6"/><path d="M2 16h.01"/><path d="M21.8 16c.2-2 .131-5.354 0-6"/><path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/><path d="M8.65 22c.21-.66.45-1.32.57-2"/><path d="M9 6.8a6 6 0 0 1 9 5.2v2"/></svg>Identificação facial</li>
+            <li aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z"/><circle cx="12" cy="13" r="3"/></svg>Monitoramento 24h</li>
+            <li aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></svg>Vigilância armada</li>
+            <li aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 10h.01"/><path d="M12 14h.01"/><path d="M12 6h.01"/><path d="M16 10h.01"/><path d="M16 14h.01"/><path d="M16 6h.01"/><path d="M8 10h.01"/><path d="M8 14h.01"/><path d="M8 6h.01"/><path d="M9 22v-3a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3"/><rect x="4" y="2" width="16" height="20" rx="2"/></svg>Portaria 24h</li>
+            <li aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg>Vigia e ronda</li>
+            <li aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 21a8 8 0 0 1 13.292-6"/><circle cx="10" cy="8" r="5"/><path d="m16 19 2 2 4-4"/></svg>Software condominial</li>
+            <li aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.017 2.814a1 1 0 0 1 1.966 0l1.051 5.558a2 2 0 0 0 1.594 1.594l5.558 1.051a1 1 0 0 1 0 1.966l-5.558 1.051a2 2 0 0 0-1.594 1.594l-1.051 5.558a1 1 0 0 1-1.966 0l-1.051-5.558a2 2 0 0 0-1.594-1.594l-5.558-1.051a1 1 0 0 1 0-1.966l5.558-1.051a2 2 0 0 0 1.594-1.594z"/><path d="M20 2v4"/><path d="M22 4h-4"/><circle cx="4" cy="20" r="2"/></svg>Limpeza e conservação</li>
+          </ul>
+        </div>
       </div>
     </section>
 
@@ -375,15 +366,22 @@
 
   </footer>
 
-  <a href="https://wa.me/5541998750995" class="wa-float" target="_blank" rel="noopener" aria-label="Falar no WhatsApp">
-    <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9s.7-2.1 1-2.4c.3-.3.6-.3.8-.3h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .5l-.3.5-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.4 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l2 1c.3.1.5.2.5.3.1.2.1.6-.1 1.1z" fill="currentColor" stroke="none"/></svg>
+  <a href="https://wa.me/5541998750995" class="wa-float" target="_blank" rel="noopener" aria-label="Falar com o Maurício, assistente da Sekron">
+    <span class="wa-float__balao" aria-hidden="true">Como posso ajudar?</span>
+    <img class="wa-float__img" src="assets/img/mauricio.webp?v=1" alt="" width="170" height="181">
   </a>
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
-  <script src="js/edges-shader.js?v=20261207a"></script>
-  <script src="js/main.js?v=20261207a"></script>
-  <script src="js/atendimento.js?v=20261207b"></script>
+  <script src="assets/vendor/gsap-3.12.5.min.js"></script>
+  <script src="assets/vendor/ScrollTrigger-3.12.5.min.js"></script>
+  <script src="assets/vendor/lenis-1.1.13.min.js"></script>
+  <script src="js/main.js?v=20261210h4"></script>
+  <script src="js/mauricio-base.js?v=20261210r"></script>
+  <script src="js/mauricio-idiomas.js?v=20261210b"></script>
+  <script src="js/mauricio-filtro.js?v=20261210b"></script>
+  <script src="js/mauricio-seguranca.js?v=20261210b"></script>
+  <script src="js/mauricio-cerebro.js?v=20261210b"></script>
+  <script src="js/atendimento.js?v=20261210r"></script>
+  <script src="js/cookies.js?v=20261210n"></script>
+  <script src="js/vidro.js?v=20261210k"></script>
 </body>
 </html>

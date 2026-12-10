@@ -1,82 +1,37 @@
-/* Área do funcionário — PRÉVIA VISUAL (dados de exemplo, sem servidor).
-   Na versão final, login, progresso e tutoriais vêm do PHP + MySQL. */
+/* Área do funcionário — conversa com api.php (PHP + MySQL). */
 (function () {
   'use strict';
 
-  /* ---------- Dados de exemplo ---------- */
-  var AREAS = [
-    { id: 'portaria', nome: 'Portaria' },
-    { id: 'vigilancia', nome: 'Vigilância' },
-    { id: 'limpeza', nome: 'Limpeza' },
-    { id: 'monitoramento', nome: 'Monitoramento' },
-    { id: 'geral', nome: 'Geral' }
-  ];
-
-  var ICONS = {
-    portaria: '<path d="M3 21h18M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/><path d="M9 10h.01M15 10h.01"/>',
-    vigilancia: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/>',
-    limpeza: '<path d="M14 3l-4 9"/><path d="M6 12h10l2 9H4l2-9z"/><path d="M9 16v5M13 16v5"/>',
-    monitoramento: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/><circle cx="12" cy="10" r="2.5"/>',
-    geral: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>'
-  };
-
-  var TUTORIAIS = [
-    { id: 1, area: 'geral', titulo: 'Primeiros passos na Sekron', resumo: 'Boas-vindas, quem procurar e como funciona o seu dia a dia.', video: true, min: 6,
-      texto: '## Bem-vindo ao time\nEste é o primeiro tutorial da sua trilha. Assista ao vídeo e leia os pontos abaixo.\n\n## Quem procurar\n- **Supervisor do posto:** dúvidas sobre escala e rotina\n- **RH:** documentos, ponto e benefícios\n- **Central 24h:** qualquer emergência no posto\n\n## Seu primeiro dia\n1. Chegue 15 minutos antes do horário\n2. Apresente-se ao supervisor com o uniforme completo\n3. Leia o livro de ocorrências do turno anterior\n4. Confirme os contatos de emergência do posto\n\n> Guarde o número da Central 24h no seu celular.' },
-    { id: 2, area: 'geral', titulo: 'Uniforme e postura no posto', resumo: 'Como se apresentar e se comportar com moradores e clientes.', video: false, min: 4,
-      texto: '## Uniforme\n- Sempre limpo e completo, com crachá visível\n- Calçado fechado e engraxado\n\n## Postura\n- Cumprimente todos com educação\n- Celular pessoal só no intervalo\n- Nunca deixe o posto sem rendição\n\n> Em caso de dúvida, pergunte ao supervisor antes de agir.' },
-    { id: 3, area: 'portaria', titulo: 'Controle de acesso de visitantes', resumo: 'Passo a passo para identificar, liberar e registrar visitantes.', video: true, min: 8,
-      texto: '## Antes de liberar\n1. Peça documento com foto\n2. Confirme com o morador pelo interfone\n3. Registre nome, documento e horário no sistema\n\n## Nunca faça\n- Liberar sem confirmação do morador\n- Deixar o portão aberto sem acompanhar a entrada\n\n> **Dica:** visitantes frequentes podem ser pré-cadastrados pelo morador no app.' },
-    { id: 4, area: 'portaria', titulo: 'Recebimento de encomendas', resumo: 'Como receber, registrar e entregar encomendas sem erro.', video: true, min: 5,
-      texto: '## Recebendo\n1. Confira nome e unidade na etiqueta\n2. Registre no sistema e tire foto do pacote\n3. Avise o morador pelo app\n\n## Entregando\n- Peça confirmação no app ou assinatura no livro\n- Nunca entregue para terceiros sem autorização' },
-    { id: 5, area: 'portaria', titulo: 'Interfone e abertura de portões', resumo: 'Uso correto do interfone e das eclusas de pedestres e veículos.', video: false, min: 4,
-      texto: '## Eclusa\nSó abra o segundo portão depois que o primeiro estiver **totalmente fechado**.\n\n## Interfone\n- Atenda em até 3 toques\n- Identifique-se: "Portaria, boa tarde"' },
-    { id: 6, area: 'vigilancia', titulo: 'Ronda noturna: checklist', resumo: 'Pontos obrigatórios, horários e o que observar em cada ronda.', video: true, min: 10,
-      texto: '## Antes de sair\n- Lanterna carregada e rádio testado\n- Avise a portaria que está saindo para a ronda\n\n## Durante a ronda\n1. Siga o roteiro marcado no mapa do posto\n2. Registre cada ponto no bastão/app de ronda\n3. Observe portas, janelas, luzes e cercas\n\n## Encontrou algo errado?\nNão se exponha. Afaste-se, comunique a Central 24h e registre a ocorrência.' },
-    { id: 7, area: 'vigilancia', titulo: 'Registro de ocorrências', resumo: 'Como escrever uma ocorrência clara, completa e objetiva.', video: false, min: 5,
-      texto: '## O que não pode faltar\n- Data, hora e local exato\n- O que aconteceu, em ordem\n- Pessoas envolvidas e testemunhas\n- O que foi feito e quem foi avisado\n\n> Escreva só fatos. Nada de opinião.' },
-    { id: 8, area: 'vigilancia', titulo: 'Abordagem segura', resumo: 'Distância, tom de voz e quando acionar apoio.', video: true, min: 7,
-      texto: '## Regras básicas\n1. Mantenha distância segura\n2. Fale com calma e firmeza\n3. Nunca entre em discussão\n4. Na dúvida, acione apoio pela Central' },
-    { id: 9, area: 'limpeza', titulo: 'Produtos e diluição correta', resumo: 'Quanto usar de cada produto e como evitar acidentes.', video: true, min: 6,
-      texto: '## Segurança primeiro\n- Use luvas e calçado antiderrapante\n- **Nunca misture** cloro com outros produtos\n\n## Diluição\nSiga a tabela colada no DML. Produto demais não limpa mais: só estraga o piso e desperdiça.' },
-    { id: 10, area: 'limpeza', titulo: 'Limpeza de áreas comuns', resumo: 'Ordem certa: de cima para baixo, do limpo para o sujo.', video: false, min: 5,
-      texto: '## Ordem\n1. Recolha o lixo\n2. Tire o pó de cima para baixo\n3. Varra e depois passe pano\n4. Sinalize piso molhado com a placa' },
-    { id: 11, area: 'monitoramento', titulo: 'Operação do sistema de câmeras', resumo: 'Telas, gravações e como exportar um trecho de vídeo.', video: true, min: 12,
-      texto: '## Rotina do operador\n- Confira se todas as câmeras estão online no início do turno\n- Reporte câmera fora do ar na hora\n\n## Exportar vídeo\n1. Busque data e hora\n2. Marque início e fim\n3. Exporte e registre o pedido no sistema' },
-    { id: 12, area: 'monitoramento', titulo: 'Disparo de alarme: o que fazer', resumo: 'Procedimento em caso de alarme disparado no cliente.', video: true, min: 6,
-      texto: '## Procedimento\n1. Verifique as câmeras do local\n2. Ligue para o contato responsável\n3. Se houver suspeita, acione a viatura e a polícia\n4. Registre tudo na ocorrência' }
-  ];
-
-  /* ---------- Trilhas: Geral primeiro, depois a área da pessoa (em ordem) ---------- */
-  function trilha(area) {
-    var geral = TUTORIAIS.filter(function (t) { return t.area === 'geral'; });
-    return area === 'geral' ? geral : geral.concat(TUTORIAIS.filter(function (t) { return t.area === area; }));
+  /* ---------- Servidor ---------- */
+  var CSRF = '';
+  var AREAS = {};
+  function api(acao, dados, qs) {
+    var url = 'api.php?acao=' + acao + (qs || '');
+    var op = { credentials: 'same-origin', headers: {} };
+    if (dados) {
+      op.method = 'POST';
+      op.headers['Content-Type'] = 'application/json';
+      op.headers['X-CSRF'] = CSRF;
+      op.body = JSON.stringify(dados);
+    }
+    return fetch(url, op).then(function (r) {
+      return r.json().catch(function () { return { erro: 'Servidor indisponível. Tente de novo.' }; }).then(function (j) {
+        if (j.csrf) CSRF = j.csrf;
+        if (r.status === 419 && dados && !op.__retry) { op.__retry = 1; op.headers['X-CSRF'] = CSRF; return api(acao, dados, qs); }
+        if (r.status === 401 && j.login) { location.href = './'; throw j; }
+        if (r.status === 403 && j.trocar) { location.href = 'trocar-senha'; throw j; }
+        if (!r.ok) throw j;
+        return j;
+      });
+    }, function () { throw { erro: 'Sem conexão com o servidor.' }; });
   }
-
-  /* ---------- "Sessão" de mentira (só no navegador) ---------- */
-  var KEY = 'sekron_func_demo';
-  function sessao() { try { return JSON.parse(sessionStorage.getItem(KEY)) || null; } catch (e) { return null; } }
-  function salvar(s) { sessionStorage.setItem(KEY, JSON.stringify(s)); }
-  function sair() { sessionStorage.removeItem(KEY); location.href = './'; }
-
-  var DONE_KEY = 'sekron_func_concluidos';
-  function vistos() { try { return JSON.parse(localStorage.getItem(DONE_KEY)) || [1]; } catch (e) { return [1]; } }
-  function concluir(id) { var v = vistos(); if (v.indexOf(id) === -1) { v.push(id); localStorage.setItem(DONE_KEY, JSON.stringify(v)); } }
-  function feito(id) { return vistos().indexOf(id) > -1; }
-
-  /* Estado de cada etapa: done | current | locked */
-  function estados(lista) {
-    var achouAtual = false;
-    return lista.map(function (t) {
-      if (feito(t.id)) return 'done';
-      if (!achouAtual) { achouAtual = true; return 'current'; }
-      return 'locked';
-    });
-  }
+  function iniciar() { return api('sessao'); }
+  function sair() { api('sair', {}).then(function () { location.href = './'; }, function () { location.href = './'; }); }
+  function zap(tel) { return tel ? 'https://wa.me/' + tel : ''; }
 
   function $(s, r) { return (r || document).querySelector(s); }
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
-  function areaNome(id) { var a = AREAS.filter(function (x) { return x.id === id; })[0]; return a ? a.nome : ''; }
+  function areaNome(id) { return AREAS[id] || ''; }
   function iniciais(nome) { return nome.split(/\s+/).slice(0, 2).map(function (p) { return p[0]; }).join('').toUpperCase(); }
   function pad(n) { return (n < 10 ? '0' : '') + n; }
 
@@ -115,47 +70,96 @@
     });
   }
 
+  /* Depois do login: senha nova (1º acesso) e depois o e-mail confirmado */
+  function destino(u) { return u.trocar ? 'trocar-senha' : (!u.emailOk ? 'trocar-senha?email=1' : 'tutoriais'); }
+
   /* ---------- Login ---------- */
   function paginaLogin() {
     var form = $('#loginForm'), user = $('#cpf'), pass = $('#senha'), err = $('#loginErro');
+    var rec = $('#recForm'), recCpf = $('#recCpf'), recErr = $('#recErro'), recBtn = $('#recBtn'), modo = 'cpf';
     olho($('#olho'), pass);
-    $('#esqueci').addEventListener('click', function () { this.textContent = 'Peça ao seu supervisor ou ao RH para redefinir a sua senha.'; });
-    user.addEventListener('input', function () {
-      if (/^[\d.\-\s]*$/.test(user.value)) user.value = mascaraCpf(user.value);
-      user.classList.remove('is-error'); err.hidden = true;
-    });
+    iniciar().then(function (j) {
+      if (j.usuario) location.href = destino(j.usuario);
+    }, function (j) { erro(j.erro || 'Servidor indisponível.'); });
+
+    function erro(msg) { err.textContent = msg; err.hidden = false; user.classList.add('is-error'); }
+    function mask(inp) {
+      inp.addEventListener('input', function () {
+        if (/^[\d.\-\s]*$/.test(inp.value)) inp.value = mascaraCpf(inp.value);
+        inp.classList.remove('is-error'); err.hidden = true; recErr.hidden = true;
+      });
+    }
+    mask(user); mask(recCpf);
+
     form.addEventListener('submit', function (e) {
       e.preventDefault();
-      var u = user.value.trim(), s = pass.value;
-      function erro(msg) { err.textContent = msg; err.hidden = false; user.classList.add('is-error'); }
-      // Acesso de administrador (prévia): admin / admin
-      if (u.toLowerCase() === 'admin') {
-        if (s !== 'admin') return erro('Usuário ou senha incorretos.');
-        salvar({ nome: 'Administrador', area: 'portaria', admin: true });
-        location.href = 'tutoriais';
-        return;
-      }
+      var u = user.value.trim(), s = pass.value, btn = form.querySelector('[type=submit]');
       if (!cpfValido(u)) return erro('Confira o CPF digitado.');
       if (!s) return erro('Digite a sua senha.');
-      // Primeiro acesso: senha = CPF -> obriga a trocar
-      if (digitos(s) === digitos(u) && s.length === digitos(s).length) {
-        salvar({ nome: 'João da Silva', area: 'portaria', cpf: digitos(u), trocar: true });
-        location.href = 'trocar-senha';
-        return;
+      btn.disabled = true;
+      api('login', { cpf: digitos(u), senha: s }).then(function (j) {
+        location.href = destino(j.usuario);
+      }, function (j) { btn.disabled = false; pass.value = ''; erro(j.erro || 'Não foi possível entrar.'); });
+    });
+
+    /* Esqueci a senha */
+    function mostrarRec(on) {
+      form.hidden = on; rec.hidden = !on;
+      if (on) { recCpf.value = user.value; modo = 'cpf'; $('#recCodigo').hidden = true; recBtn.textContent = 'Continuar'; $('#recSub').textContent = 'Digite o seu CPF.'; recCpf.focus(); }
+    }
+    function recErro(msg) { recErr.textContent = msg; recErr.hidden = false; }
+    $('#esqueci').addEventListener('click', function () { mostrarRec(true); });
+    $('#recVoltar').addEventListener('click', function () { mostrarRec(false); });
+    rec.addEventListener('submit', function (e) {
+      e.preventDefault();
+      recErr.hidden = true;
+      if (!cpfValido(recCpf.value)) return recErro('Confira o CPF digitado.');
+      recBtn.disabled = true;
+      if (modo === 'cpf') {
+        api('esqueci', { cpf: digitos(recCpf.value) }).then(function (j) {
+          recBtn.disabled = false;
+          if (j.tipo === 'email') {
+            modo = 'codigo';
+            $('#recSub').textContent = j.enviado ? 'Enviamos um código para ' + j.email + '. Ele vale por 15 minutos.' : 'Não conseguimos enviar o e-mail agora. Tente de novo em instantes.';
+            $('#recCodigo').hidden = !j.enviado; recBtn.textContent = j.enviado ? 'Salvar nova senha' : 'Tentar de novo';
+            if (!j.enviado) modo = 'cpf';
+          } else {
+            $('#recSub').innerHTML = j.telefone
+              ? 'Fale com o administrador pelo WhatsApp para redefinir a sua senha. Depois, entre com o seu CPF como senha e crie uma nova.'
+              : 'Peça ao seu supervisor ou ao RH para redefinir a sua senha.';
+            if (j.telefone) { recBtn.outerHTML = '<a class="btn btn--gold btn--lg btn--block" href="' + zap(j.telefone) + '?text=' + encodeURIComponent('Olá! Esqueci a minha senha da área do funcionário.') + '" target="_blank" rel="noopener">Chamar no WhatsApp</a>'; }
+            else recBtn.hidden = true;
+          }
+        }, function (j) { recBtn.disabled = false; recErro(j.erro || 'Tente de novo.'); });
+      } else {
+        api('redefinir', { cpf: digitos(recCpf.value), codigo: $('#codigo').value, nova: $('#recNova').value }).then(function () {
+          mostrarRec(false); pass.value = ''; err.hidden = true;
+          var ok = document.createElement('p'); ok.className = 'alert alert--ok'; ok.textContent = 'Senha nova salva. Entre com ela.';
+          form.insertBefore(ok, err);
+        }, function (j) { recBtn.disabled = false; recErro(j.erro || 'Tente de novo.'); });
       }
-      salvar({ nome: 'João da Silva', area: 'portaria', cpf: digitos(u) });
-      location.href = 'tutoriais';
     });
   }
 
   /* ---------- Troca de senha ---------- */
   function paginaTrocar() {
-    var s = sessao();
-    if (!s) { location.href = './'; return; }
-    $('#nomeTroca').textContent = s.nome.split(' ')[0];
-    var nova = $('#nova'), conf = $('#confirma'), btn = $('#salvar'), bar = $('#meter');
+    var nova = $('#nova'), conf = $('#confirma'), btn = $('#salvar'), bar = $('#meter'), err = $('#trocaErro'), cpf = '', voluntaria = false;
     olho($('#olho1'), nova); olho($('#olho2'), conf);
-    var cpf = s.cpf || '';
+    iniciar().then(function (j) {
+      var s = j.usuario;
+      if (!s) { location.href = './'; return; }
+      cpf = s.cpf; voluntaria = !s.trocar;
+      if (!s.trocar && /[?&]email=1/.test(location.search) && !s.emailOk) return etapaEmail(s);
+      $('#nomeTroca').textContent = s.nome.split(' ')[0];
+      if (voluntaria) {
+        $('#campoAtual').hidden = false;
+        $('.form-card .kicker').textContent = 'Minha conta';
+        $('.form-card h2').textContent = 'Trocar a senha';
+        $('.form-card .sub').textContent = 'Digite a senha atual e escolha uma nova.';
+        btn.textContent = 'Salvar nova senha';
+      }
+      checar();
+    });
     function checar() {
       var v = nova.value, r = {
         tam: v.length >= 8,
@@ -173,22 +177,60 @@
     $('#trocaForm').addEventListener('submit', function (e) {
       e.preventDefault();
       if (btn.disabled) return;
-      delete s.trocar; salvar(s);
-      location.href = 'tutoriais?senha=ok';
+      btn.disabled = true; err.hidden = true;
+      api('trocar_senha', { nova: nova.value, atual: voluntaria ? $('#atual').value : undefined }).then(function () {
+        if (voluntaria) { location.href = 'tutoriais?senha=ok'; return; }
+        iniciar().then(function (j) { if (j.usuario && !j.usuario.emailOk) etapaEmail(j.usuario); else location.href = 'tutoriais?senha=ok'; });
+      }, function (j) { btn.disabled = false; err.textContent = j.erro || 'Não foi possível salvar.'; err.hidden = false; });
     });
-    checar();
+  }
+
+  /* 1º acesso, etapa 2: cadastrar o e-mail e confirmar com o código que chega nele */
+  function etapaEmail(s) {
+    $('#trocaForm').hidden = true;
+    var f = $('#emailForm'), em = $('#eEmail'), cod = $('#eCodigo'), err = $('#emailErro'), ok = $('#emailOk'), btn = $('#eEnviar'), btnC = $('#eConfirmar');
+    f.hidden = false; em.value = s.email || ''; em.focus();
+    function erro(m) { ok.hidden = true; err.textContent = m; err.hidden = false; }
+    function enviar() {
+      var v = em.value.trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return erro('Digite um e-mail válido.');
+      btn.disabled = true; err.hidden = true;
+      api('email_enviar', { email: v }).then(function (j) {
+        cor();
+        if (!j.enviado) { erro('Não consegui enviar o e-mail agora. Confira o endereço ou tente mais tarde.'); $('#ePular').hidden = false; return; }
+        ok.textContent = 'Enviamos um código de 6 números para ' + j.email + '. Veja também a caixa de spam.'; ok.hidden = false;
+        $('#eEtapaCodigo').hidden = false; btn.textContent = 'Reenviar código'; cod.focus();
+      }, function (j) { cor(); erro(j.erro || 'Não foi possível enviar.'); });
+    }
+    // Botão fica dourado assim que o e-mail estiver completo (algo@algo.algo)
+    function cor() { btn.disabled = !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em.value.trim()); }
+    em.addEventListener('input', cor); cor();
+    btn.addEventListener('click', enviar);
+    em.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); enviar(); } });
+    cod.addEventListener('input', function () { cod.value = digitos(cod.value).slice(0, 6); btnC.disabled = cod.value.length !== 6; });
+    f.addEventListener('submit', function (e) {
+      e.preventDefault(); if (btnC.disabled) return;
+      btnC.disabled = true; err.hidden = true;
+      api('email_confirmar', { codigo: cod.value }).then(function () { location.href = 'tutoriais?senha=ok'; },
+        function (j) { btnC.disabled = false; erro(j.erro || 'Código incorreto.'); });
+    });
   }
 
   /* ---------- Topo comum ---------- */
-  function exigirLogin() {
-    var s = sessao();
-    if (!s) { location.href = './'; return null; }
-    if (s.trocar) { location.href = 'trocar-senha'; return null; }
+  function topo(j) {
+    var s = j.usuario;
+    AREAS = j.areas || AREAS;
     $('#userNome').textContent = s.nome;
-    $('#userArea').textContent = s.admin ? 'Acesso de admin' : areaNome(s.area);
+    $('#userArea').textContent = s.dono ? 'Administrador 00' : s.admin ? 'Administrador' : s.areaNome;
     $('#avatar').textContent = iniciais(s.nome);
-    $('#sair').addEventListener('click', sair);
+    $('#painelLink').hidden = !s.admin;
+    var b = $('#sair'); if (!b.__ok) { b.__ok = 1; b.addEventListener('click', sair); }
     return s;
+  }
+  function falha(j) {
+    if (!j || !j.erro) return;
+    var m = document.querySelector('main') || document.body;
+    m.innerHTML = '<div class="container" style="padding:80px 0;text-align:center"><p class="alert alert--error">' + esc(j.erro) + '</p><p><a class="btn btn--ghost" href="tutoriais">Voltar à trilha</a></p></div>';
   }
 
   function meta(t) {
@@ -208,34 +250,43 @@
 
   /* ---------- Início: a trilha ---------- */
   function paginaLista() {
-    var s = exigirLogin(); if (!s) return;
+    var TRILHA_KEY = 'sekron_func_trilha';
+    var area = sessionStorage.getItem(TRILHA_KEY) || '';
+    var s = null, lista = [];
     if (/senha=ok/.test(location.search)) { $('#senhaOk').hidden = false; history.replaceState(null, '', 'tutoriais'); }
-    $('#ola').textContent = 'Olá, ' + s.nome.split(' ')[0] + '.';
+    brilho($('#path'));
 
-    var area = sessionStorage.getItem('sekron_func_trilha') || s.area;
+    function carregar() {
+      return api('trilha', null, area ? '&area=' + encodeURIComponent(area) : '').then(function (j) {
+        var primeira = !s;
+        s = topo(j); area = j.area; lista = j.tutoriais;
+        if (primeira) montarTopo();
+        render();
+      }, falha);
+    }
 
-    // Admin pode ver a trilha de cada área
-    if (s.admin) {
+    function montarTopo() {
+      $('#ola').textContent = 'Olá, ' + s.nome.split(' ')[0] + '.';
+      if (!s.admin) return;
+      $('#pathFoot').hidden = false;
+      $('#reiniciar').addEventListener('click', function () { api('reiniciar', {}).then(carregar); });
       var sw = $('#trackSwitch');
       sw.hidden = false;
-      sw.innerHTML = '<span>Ver trilha de</span>' + AREAS.filter(function (a) { return a.id !== 'geral'; }).map(function (a) {
-        return '<button class="chip' + (a.id === area ? ' is-on' : '') + '" data-area="' + a.id + '">' + a.nome + '</button>';
+      sw.innerHTML = '<span>Ver trilha de</span>' + Object.keys(AREAS).map(function (id) {
+        return '<button class="chip' + (id === area ? ' is-on' : '') + '" data-area="' + id + '">' + esc(AREAS[id]) + '</button>';
       }).join('');
       sw.addEventListener('click', function (e) {
         var b = e.target.closest('.chip'); if (!b) return;
-        area = b.dataset.area; sessionStorage.setItem('sekron_func_trilha', area);
+        area = b.dataset.area; sessionStorage.setItem(TRILHA_KEY, area);
         sw.querySelectorAll('.chip').forEach(function (c) { c.classList.toggle('is-on', c === b); });
-        render();
+        carregar();
       });
     }
 
-    $('#reiniciar').addEventListener('click', function () { localStorage.setItem(DONE_KEY, '[]'); render(); });
-    brilho($('#path'));
-
     function render() {
-      var lista = trilha(area), est = estados(lista);
+      var est = lista.map(function (t) { return t.estado; });
       var feitos = est.filter(function (x) { return x === 'done'; }).length, total = lista.length;
-      var pct = Math.round(feitos / total * 100);
+      var pct = total ? Math.round(feitos / total * 100) : 0;
       var atual = est.indexOf('current');
 
       $('#trilhaNome').textContent = areaNome(area);
@@ -243,7 +294,11 @@
       var C = 2 * Math.PI * 40;
       $('#ringFg').style.strokeDasharray = C;
       requestAnimationFrame(function () { $('#ringFg').style.strokeDashoffset = C * (1 - pct / 100); });
-      if (atual > -1) {
+      if (!total) {
+        $('#progStep').textContent = 'Nenhum tutorial ainda';
+        $('#progSub').textContent = 'Os tutoriais da sua área vão aparecer aqui.';
+        $('#progBtn').hidden = true;
+      } else if (atual > -1) {
         $('#progStep').textContent = 'Etapa ' + (atual + 1) + ' de ' + total;
         $('#progSub').textContent = feitos + ' concluída' + (feitos === 1 ? '' : 's') + ' · faltam ' + (total - feitos);
         $('#progBtn').href = 'tutorial?id=' + lista[atual].id;
@@ -258,6 +313,7 @@
       var html = '<div class="path-line"><span id="pathFill"></span></div>';
       html += lista.map(function (t, i) {
         var st = est[i], lado = i % 2 ? 'right' : 'left';
+        var aberto = st !== 'locked' || s.admin;
         var badge = st === 'done' ? '<span class="badge badge--done">' + IC.check + 'Concluído</span>'
           : st === 'current' ? '<span class="badge badge--now">Você está aqui</span>'
           : '<span class="badge badge--lock">' + IC.lock + 'Bloqueado</span>';
@@ -265,13 +321,13 @@
           '<h3>' + esc(t.titulo) + '</h3><p>' + esc(t.resumo) + '</p>' + meta(t) +
           (st === 'current' ? '<span class="step-cta">' + (feitos ? 'Continuar' : 'Começar') + IC.arrow + '</span>' : '') +
           (st === 'done' ? '<span class="step-cta">Rever' + IC.arrow + '</span>' : '');
-        var card = st === 'locked'
+        var card = !aberto
           ? '<div class="step-card" title="Conclua a etapa anterior para liberar">' + corpo + '</div>'
           : '<a class="step-card" href="tutorial?id=' + t.id + '">' + corpo + '</a>';
         var node = '<span class="step-node">' + (st === 'done' ? IC.check : st === 'locked' ? IC.lock : (i + 1)) + '</span>';
         return '<li class="step ' + lado + ' is-' + st + '">' + node + card + '</li>';
       }).join('');
-      var fim = atual === -1;
+      var fim = total && atual === -1;
       html += '<li class="step step--goal' + (fim ? ' is-done' : '') + '"><span class="step-node">' + IC.trophy + '</span>' +
         '<div class="goal-card"><h3>' + (fim ? 'Trilha concluída!' : 'Fim da trilha') + '</h3><p>' +
         (fim ? 'Parabéns! Você está pronto para o posto.' : 'Conclua todas as etapas para terminar a trilha de ' + areaNome(area) + '.') + '</p></div></li>';
@@ -287,8 +343,8 @@
         setTimeout(function () { $('#pathFill').style.height = Math.max(0, r.top + r.height / 2 - top) + 'px'; }, 60);
       });
     }
-    render();
-    window.addEventListener('resize', function () { clearTimeout(window.__rt); window.__rt = setTimeout(render, 200); });
+    carregar();
+    window.addEventListener('resize', function () { clearTimeout(window.__rt); window.__rt = setTimeout(function () { if (s) render(); }, 200); });
   }
 
   /* ---------- Texto simples -> HTML ---------- */
@@ -297,7 +353,7 @@
     function inl(s) { return esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>'); }
     function fp() { if (par.length) { out += '<p>' + par.map(inl).join('<br>') + '</p>'; par = []; } }
     function fl() { if (lista) { out += '</' + lista + '>'; lista = null; } }
-    txt.split('\n').forEach(function (l) {
+    String(txt || '').split('\n').forEach(function (l) {
       var t = l.trim(), m;
       if (!t) { fp(); fl(); return; }
       if ((m = t.match(/^##\s+(.+)/))) { fp(); fl(); out += '<h2>' + inl(m[1]) + '</h2>'; }
@@ -309,56 +365,72 @@
     fp(); fl();
     return out;
   }
+  window.SekronTexto = renderTexto;
 
   /* ---------- Página do tutorial ---------- */
   function paginaTutorial() {
-    var s = exigirLogin(); if (!s) return;
-    var id = +(new URLSearchParams(location.search).get('id')) || 1;
-    var t = TUTORIAIS.filter(function (x) { return x.id === id; })[0] || TUTORIAIS[0];
-    var area = t.area === 'geral' ? (sessionStorage.getItem('sekron_func_trilha') || s.area) : t.area;
-    var lista = trilha(area);
-    var i = lista.indexOf(t);
+    var id = +(new URLSearchParams(location.search).get('id')) || 0;
+    var area = sessionStorage.getItem('sekron_func_trilha') || '';
+    var montado = false;
 
-    document.title = t.titulo + ' | Área do funcionário';
-    $('#crumbArea').textContent = 'Trilha ' + areaNome(area);
-    $('#crumbTitulo').textContent = t.titulo;
+    function carregar() {
+      return api('tutorial', null, '&id=' + id + (area ? '&area=' + encodeURIComponent(area) : '')).then(montar, falha);
+    }
 
-    function lateral() {
-      var est = estados(lista), feitos = est.filter(function (x) { return x === 'done'; }).length;
+    function montar(j) {
+      var s = topo(j), lista = j.trilha, i = j.pos, t = j.tutorial || lista[i];
+      area = j.area;
+      if (j.telefone) $('#helpZap').href = zap(j.telefone); else $('#helpZap').hidden = true;
+      document.title = t.titulo + ' | Área do funcionário';
+      $('#crumbArea').textContent = 'Trilha ' + areaNome(area);
+      $('#crumbTitulo').textContent = t.titulo;
+
+      var est = lista.map(function (x) { return x.estado; }), feitos = est.filter(function (x) { return x === 'done'; }).length;
       $('#trilhaTitulo').textContent = 'Trilha: ' + areaNome(area);
       $('#trilhaInfo').textContent = feitos + ' de ' + lista.length + ' etapas concluídas';
-      $('#trilhaBar').style.width = Math.round(feitos / lista.length * 100) + '%';
+      $('#trilhaBar').style.width = (lista.length ? Math.round(feitos / lista.length * 100) : 0) + '%';
       $('#trilha').innerHTML = lista.map(function (x, n) {
         var st = est[n], cls = 'is-' + st + (x.id === t.id ? ' is-current' : '');
         var num = '<span class="n">' + (st === 'done' ? IC.check : st === 'locked' ? IC.lock : n + 1) + '</span>';
-        return st === 'locked' ? '<div class="' + cls + '">' + num + '<span>' + esc(x.titulo) + '</span></div>'
+        return st === 'locked' && !s.admin ? '<div class="' + cls + '">' + num + '<span>' + esc(x.titulo) + '</span></div>'
           : '<a class="' + cls + '" href="tutorial?id=' + x.id + '">' + num + '<span>' + esc(x.titulo) + '</span></a>';
       }).join('');
-      return est;
-    }
-    var est = lateral();
 
-    // Etapa ainda bloqueada?
-    if (est[i] === 'locked') {
-      var atual = est.indexOf('current');
-      $('#aula').hidden = true;
-      $('#bloqueado').hidden = false;
-      $('#bloqTexto').textContent = 'Esta é a etapa ' + (i + 1) + ' da trilha. Conclua a etapa ' + (atual + 1) + ' (' + lista[atual].titulo + ') para liberar.';
-      $('#bloqBtn').href = 'tutorial?id=' + lista[atual].id;
-      return;
-    }
+      if (j.bloqueado) {
+        var atual = est.indexOf('current');
+        $('#aula').hidden = true;
+        $('#bloqueado').hidden = false;
+        $('#bloqTexto').textContent = 'Esta é a etapa ' + (i + 1) + ' da trilha. Conclua a etapa ' + (atual + 1) + ' (' + lista[atual].titulo + ') para liberar.';
+        $('#bloqBtn').href = 'tutorial?id=' + lista[atual].id;
+        return;
+      }
 
-    $('#etapa').textContent = 'Etapa ' + pad(i + 1) + ' de ' + pad(lista.length) + ' · ' + areaNome(t.area);
-    $('#titulo').textContent = t.titulo;
-    $('#lead').textContent = t.resumo;
-    $('#meta').innerHTML = meta(t);
-    $('#conteudo').innerHTML = renderTexto(t.texto);
-    if (!t.video) $('#video').hidden = true;
+      if (!montado) {
+        montado = true;
+        $('#etapa').textContent = 'Etapa ' + pad(i + 1) + ' de ' + pad(lista.length) + ' · ' + areaNome(t.area);
+        $('#titulo').textContent = t.titulo;
+        $('#lead').textContent = t.resumo;
+        $('#meta').innerHTML = meta(t);
+        $('#conteudo').innerHTML = renderTexto(t.texto);
+        if (t.youtube) {
+          $('#video').innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/' + encodeURIComponent(t.youtube) + '?rel=0&modestbranding=1" title="' + esc(t.titulo) + '" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe>';
+        } else $('#video').hidden = true;
+        $('#concluir').addEventListener('click', function () {
+          if (t.estado === 'done') return;
+          this.disabled = true;
+          api('concluir', { id: t.id }).then(function () {
+            var prox = lista[i + 1];
+            var u = $('#unlock');
+            u.innerHTML = prox
+              ? '<span><strong>Etapa ' + (i + 2) + ' liberada!</strong> ' + esc(prox.titulo) + '</span><a class="btn btn--gold btn--sm" href="tutorial?id=' + prox.id + '">Ir para a próxima ' + IC.arrow + '</a>'
+              : '<span><strong>Trilha concluída!</strong> Você terminou todas as etapas.</span><a class="btn btn--gold btn--sm" href="tutoriais">Ver a trilha ' + IC.arrow + '</a>';
+            u.classList.add('is-on');
+            return carregar();
+          }, function (e) { $('#concluir').disabled = false; alertar(e.erro); });
+        });
+      }
 
-    var prox = lista[i + 1];
-    var btn = $('#concluir');
-    function pintar() {
-      var on = feito(t.id);
+      var prox = lista[i + 1], on = t.estado === 'done', btn = $('#concluir');
       btn.classList.toggle('is-done', on);
       btn.classList.toggle('btn--gold', !on);
       btn.disabled = false;
@@ -367,21 +439,44 @@
         ? (prox ? '<a class="btn btn--ghost" href="tutorial?id=' + prox.id + '">Próxima etapa ' + IC.arrow + '</a>' : '<a class="btn btn--ghost" href="tutoriais">Ver a trilha ' + IC.arrow + '</a>')
         : '<a class="btn btn--ghost" href="tutoriais">Voltar à trilha</a>';
     }
-    btn.addEventListener('click', function () {
-      if (feito(t.id)) return;
-      concluir(t.id); pintar(); lateral();
-      var u = $('#unlock');
-      u.innerHTML = prox
-        ? '<span><strong>Etapa ' + (i + 2) + ' liberada!</strong> ' + esc(prox.titulo) + '</span><a class="btn btn--gold btn--sm" href="tutorial?id=' + prox.id + '">Ir para a próxima ' + IC.arrow + '</a>'
-        : '<span><strong>Trilha concluída!</strong> Você terminou todas as etapas.</span><a class="btn btn--gold btn--sm" href="tutoriais">Ver a trilha ' + IC.arrow + '</a>';
-      u.classList.add('is-on');
-    });
-    pintar();
+    function alertar(msg) { var u = $('#unlock'); u.innerHTML = '<span>' + esc(msg || 'Não foi possível concluir.') + '</span>'; u.classList.add('is-on'); }
+    carregar();
   }
+
+  /* ---------- Minha conta ---------- */
+  function telFmt(t) {
+    t = digitos(t || '').replace(/^55(?=\d{10,11}$)/, '');
+    return t.length === 11 ? '(' + t.slice(0, 2) + ') ' + t.slice(2, 7) + '-' + t.slice(7)
+      : t.length === 10 ? '(' + t.slice(0, 2) + ') ' + t.slice(2, 6) + '-' + t.slice(6) : t;
+  }
+  function paginaConta() {
+    var av = $('#aviso');
+    function aviso(m, ok) { av.textContent = m; av.className = 'alert ' + (ok ? 'alert--ok' : 'alert--error'); av.hidden = false; }
+    iniciar().then(function (j) {
+      if (!j.usuario) { location.href = './'; return; }
+      if (j.usuario.trocar) { location.href = 'trocar-senha'; return; }
+      var s = topo(j);
+      $('#mNome').textContent = s.nome;
+      $('#mCpf').textContent = mascaraCpf(s.cpf);
+      $('#mArea').textContent = s.dono ? 'Administrador 00' : s.admin ? 'Administrador' : s.areaNome;
+      $('#mEmail').value = s.email; $('#mTel').value = telFmt(s.telefone);
+    });
+    $('#mTel').addEventListener('blur', function () { this.value = telFmt(this.value); });
+    $('#formMinha').addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!$('#mSenha').value) return aviso('Digite a sua senha atual para confirmar.');
+      api('minha_conta', { email: $('#mEmail').value, telefone: $('#mTel').value, senha: $('#mSenha').value }).then(function () {
+        $('#mSenha').value = ''; aviso('Dados salvos.', true);
+      }, function (j) { aviso(j.erro || 'Não foi possível salvar.'); });
+    });
+  }
+
+  window.Sekron = { api: api, iniciar: iniciar, sair: sair, esc: esc, digitos: digitos, mascaraCpf: mascaraCpf, cpfValido: cpfValido, iniciais: iniciais, telFmt: telFmt, setAreas: function (a) { AREAS = a; } };
 
   var p = document.body.dataset.page;
   if (p === 'login') paginaLogin();
   else if (p === 'trocar') paginaTrocar();
   else if (p === 'lista') paginaLista();
   else if (p === 'tutorial') paginaTutorial();
+  else if (p === 'conta') paginaConta();
 })();
