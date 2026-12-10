@@ -21,6 +21,9 @@ return [
     // Remetente dos e-mails de recuperação de senha (use um e-mail do domínio do site)
     'email_remetente' => 'nao-responda@gruposekron.com.br',
 
+    // E-mail por SMTP (recomendado): crie o arquivo smtp.php nesta pasta com
+    // <?php return ['host' => 'smtp.hostinger.com', 'porta' => 465, 'usuario' => 'caixa@dominio', 'senha' => '...'];
+
     // Domínios extras que podem chamar a API (o próprio domínio do site já é liberado).
     // Ex.: ['gruposekron.com.br', 'www.gruposekron.com.br']
     'dominios' => [],
