@@ -291,7 +291,8 @@
     ronda: "Vigia e ronda", como_funciona: "Como funciona?", contato: "Telefone e WhatsApp", software: "App do condomínio",
     diferenciais: "Por que a Sekron?", legalidade: "É autorizada pela PF?", remota_vs_presencial: "Remota ou presencial?", vigia_vs_vigilante: "Vigia ou vigilante?",
     lgpd: "E meus dados?", vagas_req: "Requisitos e benefícios", app_condominios: "App Sekron Condomínios",
-    funcionario_senha: "Senha e primeiro acesso", eventos: "Segurança para eventos", golpe: "Cuidado com golpes" };
+    funcionario_senha: "Senha e primeiro acesso", eventos: "Segurança para eventos", golpe: "Cuidado com golpes",
+    cookies: "Cookies do site", dicas: "Dicas de segurança", ouvidoria: "Ouvidoria", contato: "Telefone e WhatsApp" };
 
   /* ---------- Busca da resposta ---------- */
   function norm(s) {
@@ -363,7 +364,8 @@
     input.setAttribute("aria-label", "Mensagem");
     var b = h("button", null, "Enviar"); b.type = "submit";
     form.appendChild(input); form.appendChild(b);
-    foot.appendChild(ops); foot.appendChild(form);
+    var priv = h("p", "sk-priv", "🔒 A conversa fica só no seu navegador. Não envie CPF, senha ou cartão.");
+    foot.appendChild(ops); foot.appendChild(form); foot.appendChild(priv);
     el.appendChild(head); el.appendChild(body); el.appendChild(foot);
     document.body.appendChild(el);
     form.onsubmit = function (e) { e.preventDefault(); enviarTexto(); };

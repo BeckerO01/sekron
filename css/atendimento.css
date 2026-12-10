@@ -30,7 +30,9 @@
 .sk-ops--grade { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .sk-ops--grade .sk-op { flex-direction: column; align-items: flex-start; gap: 10px; padding: 12px 12px 11px; border-radius: 16px; text-align: left; font-weight: 600; background: linear-gradient(160deg, rgba(250,190,33,.12), rgba(255,255,255,.02)); border-color: rgba(255,255,255,.1); }
 .sk-ops--grade .sk-op__ic { width: 30px; height: 30px; padding: 6px; border-radius: 10px; background: rgba(250,190,33,.16); box-sizing: border-box; }
-.sk-ops--grade .sk-op:hover .sk-op__ic { background: rgba(17,17,17,.12); }
+/* hover dos cartões: clareia com brilho branco suave (como o vidro do site), texto sempre legível */
+.sk-ops--grade .sk-op:hover, .sk-ops--grade .sk-op:focus-visible { background: linear-gradient(160deg, rgba(255,255,255,.2), rgba(255,255,255,.08)); color: #fff; border-color: rgba(255,255,255,.45); box-shadow: 0 6px 22px -8px rgba(255,255,255,.3); }
+.sk-ops--grade .sk-op:hover .sk-op__ic, .sk-ops--grade .sk-op:focus-visible .sk-op__ic { stroke: #fabe21; background: rgba(250,190,33,.22); }
 .sk-in { display: flex; gap: 8px; }
 .sk-in input { flex: 1; min-width: 0; background: #07080a; color: #f3f1ea; border: 1px solid rgba(255,255,255,.12); border-radius: 12px; padding: 10px 12px; font: inherit; }
 .sk-in input:focus { outline: none; border-color: #fabe21; }
@@ -41,3 +43,6 @@
 @keyframes skIn { from { opacity: 0; transform: translateY(6px); } }
 @keyframes skDots { 50% { opacity: .35; } }
 @media (max-width: 520px) { .sk-bot { right: 10px; bottom: 136px; max-height: calc(100vh - 156px); } }
+
+/* aviso de privacidade (LGPD) embaixo do campo de mensagem */
+.sk-priv { margin: 6px 2px 0; font-size: 11px; line-height: 1.35; color: rgba(255,255,255,.55); text-align: center; }

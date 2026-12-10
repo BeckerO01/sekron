@@ -396,6 +396,19 @@
     var buscar = W.SekronBot && W.SekronBot.buscar;
 
     try {
+      // 0) Filtro: ódio, assédio, crime, ameaça, LGPD e perguntas bizarras (antes de tudo)
+      var F = W.MauricioFiltro, orig = norm(texto);
+      var fx = F && (F.checar(t, texto) || (orig !== t ? F.checar(orig, texto) : null));
+      if (fx) {
+        if (fx.apagar) { MEM.nome = ""; MEM.apelido = ""; MEM.assunto = ""; MEM.assuntoTexto = ""; MEM.ultimoTrecho = null; MEM.avisos = 0;
+          try { W.sessionStorage.removeItem("sekron_mau"); } catch (e) {} }
+        if (fx.bloqueio) {
+          MEM.avisos = (MEM.avisos || 0) + 1;
+          if (MEM.avisos >= 3) { var enc = F.R.encerrar; return fim({ msgs: (enc[LANG] || enc.pt).slice(), botoes: ["faq:contato", "faq:ouvidoria"], traduzido: true }, "bloq_encerrar"); }
+        }
+        return fim({ msgs: (fx.m[LANG] || fx.m.pt).slice(), botoes: fx.botoes || [], traduzido: true }, fx.id);
+      }
+
       // 1) Respondendo a uma pergunta do Maurício
       var roteiro = buscar ? buscar(q) : null, ehAssunto = roteiro && !roteiro.conversa;
       var ehNome = /(meu nome e|me chamo|pode me chamar de|eu sou o|eu sou a) /.test(t);
@@ -415,6 +428,15 @@
         if (NAO.test(t)) return fim({ msgs: [L(sorteio(["Tranquilo! Se precisar, é só chamar 😊", "Sem problemas! Fico por aqui se precisar."]), "No problem! I'm here if you need me 😊", "¡Sin problema! Aquí estoy si me necesitas 😊")], menu: true }, "nao");
       }
       if (MEM.pendente == null && SIM.test(t) && !pend) return fim({ msgs: [L("Show! 😄 Me conta o que você precisa que eu te ajudo.", "Great! 😄 Tell me what you need and I'll help.", "¡Genial! 😄 Cuéntame qué necesitas y te ayudo.")], menu: true }, "sim");
+
+      // 2a) Guia de segurança (perguntas comuns da internet sobre segurança)
+      var G = W.MauricioGuia || [];
+      for (var gi = 0; gi < G.length; gi++) {
+        if (G[gi].re.test(t) || G[gi].re.test(orig)) {
+          MEM.assunto = ""; MEM.assuntoTexto = "";
+          return fim({ msgs: (G[gi][LANG] || G[gi].pt).slice(), botoes: G[gi].botoes || [], traduzido: true }, G[gi].id);
+        }
+      }
 
       // 2) Contas e conversa
       var c = conta(t); if (c) return fim(c, "conta");

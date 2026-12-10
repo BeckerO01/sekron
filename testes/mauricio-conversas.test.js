@@ -13,7 +13,7 @@ function novaConversa() {
     location: {}, setTimeout, Promise, console, Date
   };
   ctx.window = ctx; vm.createContext(ctx);
-  ["js/atendimento.js", "js/mauricio-base.js", "js/mauricio-idiomas.js", "js/mauricio-cerebro.js"].forEach(f => vm.runInContext(fs.readFileSync(path.join(R, f), "utf8"), ctx));
+  ["js/atendimento.js", "js/mauricio-base.js", "js/mauricio-idiomas.js", "js/mauricio-filtro.js", "js/mauricio-seguranca.js", "js/mauricio-cerebro.js"].forEach(f => vm.runInContext(fs.readFileSync(path.join(R, f), "utf8"), ctx));
   return texto => {
     const r = ctx.MauricioCerebro.pensar(texto);
     if (!r) { const it = ctx.SekronBot.buscar(texto); return "[roteiro:" + (it ? it.id : "nao_sei") + "]"; }
