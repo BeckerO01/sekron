@@ -661,8 +661,7 @@
 
   // Hero: a palavra SEKRON gigante do fundo só aparece num círculo que segue o mouse.
   // No celular aparece onde a pessoa toca e, parada, o círculo passeia devagar sozinho.
-  const heroWord = $("#heroWord");
-  if (heroWord) {
+  $$(".hero-word").forEach((heroWord) => {
     const host = heroWord.parentElement;
     const canHover = matchMedia("(hover: hover)").matches;
     const target = { x: -999, y: -999 }, pos = { x: -999, y: -999 };
@@ -696,7 +695,7 @@
       requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);
-  }
+  });
 
   // Home: ao rolar, o topo fica parado e o bloco 2 (Sobre) sobe por cima dele com os cantos arredondados;
   // enquanto isso a frase se apaga devagar e o topo escurece (sem encolher, para não abrir borda nas laterais).

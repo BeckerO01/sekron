@@ -1507,3 +1507,9 @@ html:not(.js) .route-svg, html:not(.js) .route-dot { display: none; }
   background: #fabe21; color: #0a0a0a; clip-path: inset(0 100% 0 0); }
 .hero-swap span { font: 700 clamp(80px, 16vw, 240px)/1 var(--f-display); letter-spacing: -.05em; }
 @media (max-width: 640px) { .hero-vswitch { top: calc(var(--header-h) + 8px); right: 16px; } }
+
+/* ---------- Hero nova nas outras páginas (SEKRON no fundo, sem a luz das bordas) ---------- */
+.hero--word { isolation: isolate; background: #000; }
+.hero--word .hero-word { z-index: 0; }
+.hero--photo .hero-strip { margin-top: 40px; }
+@media (min-width: 861px) { .hero--photo .hero-lead { max-width: 900px; } }
