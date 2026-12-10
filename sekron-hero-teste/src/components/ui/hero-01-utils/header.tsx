@@ -1,5 +1,4 @@
-import { useEffect, useState } from "react";
-import { Menu } from "lucide-react";
+import { ArrowUpRight, Menu } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -35,55 +34,61 @@ type HeaderProps = {
   logo?: string;
   staffHref?: string;
   staffIcon?: string;
-  clientArea?: HeaderAction;
   cta?: HeaderAction;
 };
 
 const ext = (a?: HeaderAction) =>
   a?.external ? { target: "_blank", rel: "noopener" } : {};
 
+/** Botão claro em pílula com círculo escuro e seta (estilo do print) */
+export function PillButton({
+  href,
+  label,
+  external,
+  className,
+}: HeaderAction & { className?: string }) {
+  return (
+    <a
+      href={href}
+      {...(external ? { target: "_blank", rel: "noopener" } : {})}
+      className={cn(
+        "group inline-flex items-center gap-3 rounded-full bg-[#e9e7e2] py-1.5 pl-5 pr-1.5 text-sm font-medium text-neutral-900 ring-2 ring-white/10 transition-colors hover:bg-white",
+        className,
+      )}
+    >
+      {label}
+      <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#0b0b0c] text-white transition-transform duration-300 group-hover:rotate-45">
+        <ArrowUpRight className="h-4 w-4" />
+      </span>
+    </a>
+  );
+}
+
 export default function Header({
   navigationData,
   logo = "/img/logo.png",
   staffHref,
   staffIcon,
-  clientArea,
   cta,
 }: HeaderProps) {
-  const [scrolled, setScrolled] = useState(false);
-
-  useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 12);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
   return (
-    <header
-      className={cn(
-        "fixed inset-x-0 top-0 z-40 transition-all duration-300",
-        scrolled
-          ? "border-b border-white/5 bg-background/80 backdrop-blur-md"
-          : "bg-transparent",
-      )}
-    >
-      <div className="container flex h-20 items-center justify-between gap-4">
+    <header className="absolute inset-x-0 top-0 z-40">
+      <div className="mx-auto flex h-20 max-w-[1240px] items-center justify-between gap-4 px-6 lg:px-10">
         <a href="/" aria-label="Grupo Sekron, página inicial" className="shrink-0">
-          <img src={logo} alt="Grupo Sekron" width={52} height={52} className="h-12 w-12" />
+          <img src={logo} alt="Grupo Sekron" width={48} height={48} className="h-11 w-11" />
         </a>
 
-        {/* Menu desktop */}
-        <NavigationMenu className="hidden lg:flex">
-          <NavigationMenuList>
+        {/* Nav em pílula, no centro */}
+        <NavigationMenu className="absolute left-1/2 hidden -translate-x-1/2 lg:flex">
+          <NavigationMenuList className="space-x-0 rounded-full bg-white/[0.08] p-0.5 ring-1 ring-white/5">
             {navigationData.map((item) => (
               <NavigationMenuItem key={item.title}>
                 <NavigationMenuLink
                   href={item.href}
                   active={item.isActive}
                   className={cn(
-                    "inline-flex h-9 items-center rounded-btn px-4 text-sm font-medium text-foreground/75 transition-colors hover:text-gold",
-                    item.isActive && "text-gold",
+                    "inline-flex h-7 items-center rounded-full px-4 text-sm font-medium text-white/55 transition-colors hover:text-white",
+                    item.isActive && "bg-[#0b0b0c] text-white",
                   )}
                 >
                   {item.title}
@@ -93,37 +98,27 @@ export default function Header({
           </NavigationMenuList>
         </NavigationMenu>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-3">
           {staffHref && (
             <a
               href={staffHref}
               title="Área do funcionário"
               aria-label="Área do funcionário"
-              className="hidden items-center gap-2 rounded-btn px-2 py-1.5 text-sm text-foreground/80 transition-transform hover:scale-105 hover:text-gold sm:inline-flex"
+              className="hidden h-10 w-10 items-center justify-center rounded-full bg-white/[0.08] ring-1 ring-white/5 transition-transform hover:scale-105 sm:flex"
             >
-              {staffIcon && <img src={staffIcon} alt="" width={28} height={28} className="h-7 w-7" />}
-              <span className="hidden xl:inline">Funcionário</span>
+              {staffIcon && <img src={staffIcon} alt="" width={26} height={26} className="h-6 w-6" />}
             </a>
           )}
-          {clientArea && (
-            <Button asChild variant="outline" size="sm" className="hidden border-white/15 bg-transparent md:inline-flex">
-              <a href={clientArea.href} {...ext(clientArea)}>{clientArea.label}</a>
-            </Button>
-          )}
-          {cta && (
-            <Button asChild size="sm" className="hidden font-semibold sm:inline-flex">
-              <a href={cta.href} {...ext(cta)}>{cta.label}</a>
-            </Button>
-          )}
+          {cta && <PillButton {...cta} className="hidden sm:inline-flex" />}
 
           {/* Menu celular */}
           <Sheet>
             <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" className="lg:hidden" aria-label="Abrir menu">
+              <Button variant="ghost" size="icon" className="rounded-full lg:hidden" aria-label="Abrir menu">
                 <Menu className="h-6 w-6" />
               </Button>
             </SheetTrigger>
-            <SheetContent side="right" className="border-white/10 bg-background">
+            <SheetContent side="right" className="border-white/10 bg-[#0b0b0c]">
               <SheetHeader>
                 <SheetTitle className="flex items-center gap-3">
                   <img src={logo} alt="" className="h-9 w-9" /> Grupo Sekron
@@ -136,8 +131,8 @@ export default function Header({
                     key={item.title}
                     href={item.href}
                     className={cn(
-                      "rounded-btn px-3 py-3 text-lg font-medium hover:bg-accent",
-                      item.isActive && "text-gold",
+                      "rounded-btn px-3 py-3 text-lg font-medium text-white/70 hover:bg-white/5 hover:text-white",
+                      item.isActive && "text-white",
                     )}
                   >
                     {item.title}
@@ -146,13 +141,8 @@ export default function Header({
               </nav>
               <div className="mt-8 flex flex-col gap-3">
                 {staffHref && (
-                  <Button asChild variant="outline" className="border-white/15">
+                  <Button asChild variant="outline" className="border-white/15 bg-transparent">
                     <a href={staffHref}>Área do funcionário</a>
-                  </Button>
-                )}
-                {clientArea && (
-                  <Button asChild variant="outline" className="border-white/15">
-                    <a href={clientArea.href} {...ext(clientArea)}>{clientArea.label}</a>
                   </Button>
                 )}
                 {cta && (

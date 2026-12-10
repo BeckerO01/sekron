@@ -5,7 +5,7 @@
 /* Tema Sekron: preto + dourado (#fabe21) */
 @layer base {
   :root {
-    --background: 220 18% 3%;        /* #07080a */
+    --background: 240 4% 4%;         /* #07080a */
     --foreground: 45 33% 94%;        /* #f3f1ea */
     --card: 216 17% 6%;
     --card-foreground: 45 33% 94%;
