@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="preload" as="image" href="assets/img/logo.png">
-  <link rel="stylesheet" href="css/style.css?v=20261210h2">
+  <link rel="stylesheet" href="css/style.css?v=20261210h3">
   <link rel="stylesheet" href="css/atendimento.css?v=20261210q">
   <script src="js/boot.js?v=20261209"></script>
 </head>
@@ -55,10 +55,13 @@
 
   <main>
     <!-- ============ HERO ============ -->
-    <section class="hero hero--stage" id="topo">
+    <section class="hero hero--stage" id="topo" data-edges data-v="1">
       <div class="hero-veil" aria-hidden="true"></div>
+      <!-- comparação V1 (hero antiga, luz dourada nas bordas) x V2 (hero nova): botão no canto, escolha fica na sessão -->
+      <button type="button" class="btn btn--ghost btn--sm hero-vswitch" id="heroSwitch" aria-label="Trocar para a hero V2">V2</button>
+      <div class="hero-swap" id="heroSwap" aria-hidden="true"><span id="heroSwapLabel">V2</span></div>
       <!-- palavra gigante no fundo: só aparece onde o mouse passa (js/main.js, "Hero: SEKRON") -->
-      <div class="hero-word" id="heroWord" aria-hidden="true">
+      <div class="hero-word hero-v2" id="heroWord" aria-hidden="true">
         <svg viewBox="0 0 1000 200" preserveAspectRatio="xMidYMid meet" focusable="false">
           <defs><linearGradient id="heroWordGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd24d" stop-opacity=".95"/><stop offset="1" stop-color="#fabe21" stop-opacity=".85"/></linearGradient></defs>
           <text x="0" y="172" textLength="1000" lengthAdjust="spacingAndGlyphs" fill="url(#heroWordGrad)">SEKRON</text>
@@ -82,7 +85,8 @@
               <span class="am-label">Solicitar orçamento</span>
               <span class="am-accent" data-chevrons aria-hidden="true"></span>
             </a>
-            <a href="#depoimentos" class="hero-proof" aria-label="Mais de 1.589 clientes confiam na Sekron: ver depoimentos">
+            <a href="#servicos" class="btn btn--ghost btn--lg hero-v1">Conheça os serviços</a>
+            <a href="#depoimentos" class="hero-proof hero-v2" aria-label="Mais de 1.589 clientes confiam na Sekron: ver depoimentos">
               <span class="hero-proof-faces" aria-hidden="true">
                 <img src="assets/img/depoimentos/allana-almeida.png" alt="" width="40" height="40">
                 <img src="assets/img/depoimentos/carolina-colin.png" alt="" width="40" height="40">
@@ -99,7 +103,7 @@
       </div>
 
       <!-- faixa de serviços no pé da hero -->
-      <div class="hero-strip" data-hero>
+      <div class="hero-strip hero-v2" data-hero>
         <p class="hero-strip-title">Serviços que protegem empresas e condomínios em Curitiba</p>
         <div class="hero-strip-track">
           <ul class="hero-strip-list">
@@ -481,8 +485,8 @@
   <script src="assets/vendor/gsap-3.12.5.min.js"></script>
   <script src="assets/vendor/ScrollTrigger-3.12.5.min.js"></script>
   <script src="assets/vendor/lenis-1.1.13.min.js"></script>
-
-  <script src="js/main.js?v=20261210h1"></script>
+  <script src="js/edges-shader.js?v=20261207a"></script>
+  <script src="js/main.js?v=20261210h3"></script>
   <script src="js/mauricio-base.js?v=20261210a"></script>
   <script src="js/mauricio-idiomas.js?v=20261210b"></script>
   <script src="js/mauricio-filtro.js?v=20261210b"></script>
