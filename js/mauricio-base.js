@@ -1,6 +1,6 @@
 /* Base de conhecimento do Maurício. GERADA AUTOMATICAMENTE por ferramentas/treinar-mauricio.js:
    não edite à mão, rode o treinador de novo. */
-window.MauricioBase = {"gerado":"2026-12-10T02:50:30.118Z","paginas":9,"trechos":[{"p":"Área do cliente","u":"/area-do-cliente","t":"Área do cliente","x":"Área do cliente Grupo Sekron: baixe o app certo para você na App Store ou no Google Play."},
+window.MauricioBase = {"gerado":"2026-12-10T03:03:17.071Z","paginas":9,"trechos":[{"p":"Área do cliente","u":"/area-do-cliente","t":"Área do cliente","x":"Área do cliente Grupo Sekron: baixe o app certo para você na App Store ou no Google Play."},
 {"p":"Área do cliente","u":"/area-do-cliente","t":"Seu acesso na palma da mão.","x":"Área do cliente. Seu acesso. na palma da mão. Escolha o seu app. No celular, a gente leva você direto para a loja. Apps Sekron. Qual app você usa? ← Voltar. App oficial. App. Baixar na App Store. Disponível no Google Play. No computador? Aponte a câmera do celular para o QR code."},
 {"p":"Contato","u":"/contato","t":"Contato","x":"Fale com o Grupo Sekron: orçamentos, vagas de emprego e outros assuntos. Telefone (41) 3344-1642, WhatsApp (41) 99875-0995 e bases no Boqueirão e no Hauer, em Curitiba."},
 {"p":"Contato","u":"/contato","t":"Vamos conversar.","x":"Contato. Vamos. conversar. Orçamentos, vagas de emprego ou outros assuntos: preencha o formulário ou fale direto com a nossa equipe. Telefone. (41) 3344-1642. WhatsApp. (41) 99875-0995. Atendimento. Central 24h, todos os dias. Ver vagas. Ouvidoria"},

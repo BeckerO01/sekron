@@ -13,7 +13,7 @@ function novaConversa() {
     location: {}, setTimeout, Promise, console, Date
   };
   ctx.window = ctx; vm.createContext(ctx);
-  ["js/atendimento.js", "js/mauricio-base.js", "js/mauricio-cerebro.js"].forEach(f => vm.runInContext(fs.readFileSync(path.join(R, f), "utf8"), ctx));
+  ["js/atendimento.js", "js/mauricio-base.js", "js/mauricio-idiomas.js", "js/mauricio-cerebro.js"].forEach(f => vm.runInContext(fs.readFileSync(path.join(R, f), "utf8"), ctx));
   return texto => {
     const r = ctx.MauricioCerebro.pensar(texto);
     if (!r) { const it = ctx.SekronBot.buscar(texto); return "[roteiro:" + (it ? it.id : "nao_sei") + "]"; }
@@ -50,7 +50,7 @@ const CONVERSAS = [
   [["estou triste", /188/], ["ouvi um barulho estranho lá fora", /190/]],
   [["que horas são?", /Agora são/], ["que dia é hoje?", /Hoje é/], ["vai chover hoje?", /previsão/]],
   [["o que significa sekron?", /ainda não aprendi/], ["qual o cnpj?", /equipe passa/], ["quem é o dono da sekron?", /familiar/]],
-  [["qual a capital da frança?", /\[roteiro:nao_sei\]/]],
+  [["qual a capital da frança?", /devendo|não entendo|foge/]],
   [["vou te chamar de quanto custa", /./], ["oi", /./]],
   [["vocês usam cookies?", /cookies/], ["o site é seguro?", /HTTPS/], ["eu trabalho na sekron e esqueci minha senha", /Esqueci/]]
 ];

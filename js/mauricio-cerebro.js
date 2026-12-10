@@ -141,6 +141,8 @@
     for (var i = 0; i < ws.length; i++) if (ws[i] && norm(ws[i]).trim() === n) return ws[i];
     return n;
   }
+  var LANG = "pt";
+  function L(pt, en, es) { return LANG === "en" && en != null ? en : LANG === "es" && es != null ? es : pt; }
   function capitalizar(s) { return s.split(" ").map(function (w) { return w.charAt(0).toUpperCase() + w.slice(1); }).join(" "); }
   function sorteio(lista) { return lista[Math.floor(Math.random() * lista.length)]; }
   var giro = {};
@@ -179,26 +181,30 @@
     { id: "apelido_pergunta", re: /apelido|como (eu )?(posso|devo|vou|poderia) (te )?chamar|como te chamo|posso te chamar|como (eu )?te chamo|nome carinhoso/,
       r: function () {
         if (/qual|como/.test(ultimoNorm) && MEM.apelido && /(seu|teu|meu) apelido|como eu te chamo|como te chamo/.test(ultimoNorm) && !/posso|dar/.test(ultimoNorm))
-          return { msgs: ["Você me chama de " + MEM.apelido + " 🥰 Eu adorei!"] };
+          return { msgs: [L("Você me chama de " + MEM.apelido + " 🥰 Eu adorei!", "You call me " + MEM.apelido + " 🥰 I love it!", "Me llamas " + MEM.apelido + " 🥰 ¡Me encanta!")] };
         MEM.pendente = { tipo: "apelido" };
-        return { msgs: [sorteio(["Claro que pode! 😄", "Ahh, eu adoro apelido! 🥰", "Pode sim, fico até feliz! 😊"]),
-          "Meu nome é Maurício, mas pode me chamar de Mau, Maumau ou do jeito que achar mais simpático. Qual vai ser?"] };
+        return { msgs: [L(sorteio(["Claro que pode! 😄", "Ahh, eu adoro apelido! 🥰", "Pode sim, fico até feliz! 😊"]), "Of course you can! 😄", "¡Claro que puedes! 😄"),
+          L("Meu nome é Maurício, mas pode me chamar de Mau, Maumau ou do jeito que achar mais simpático. Qual vai ser?",
+            "My name is Maurício, but you can call me Mau, Maumau or whatever nickname you like. What will it be?",
+            "Me llamo Maurício, pero puedes llamarme Mau, Maumau o como te parezca más simpático. ¿Cuál será?")] };
       } },
     { id: "nome_usuario", re: /(meu nome e|me chamo|pode me chamar de|podes me chamar de|me chama de|aqui e o|aqui e a|aqui quem fala e o|aqui quem fala e a|eu sou o|eu sou a) ([a-z]+)/,
       r: function (m) {
         var n = m[2]; if (NAO_NOMES[n] || n.length < 2) return null;
         MEM.nome = capitalizar(original(n).toLowerCase());
-        return { msgs: [sorteio(["Prazer, " + MEM.nome + "! 😊", "Muito prazer, " + MEM.nome + "! 🤝", "Que nome bonito, " + MEM.nome + "! 😄"]),
-          "Pode contar comigo. Em que posso te ajudar?"], menu: true };
+        return { msgs: [L(sorteio(["Prazer, " + MEM.nome + "! 😊", "Muito prazer, " + MEM.nome + "! 🤝", "Que nome bonito, " + MEM.nome + "! 😄"]), "Nice to meet you, " + MEM.nome + "! 😊", "¡Mucho gusto, " + MEM.nome + "! 😊"),
+          L("Pode contar comigo. Em que posso te ajudar?", "How can I help you?", "¿En qué te puedo ayudar?")], menu: true };
       } },
     { id: "lembra_nome", re: /(qual e|qual o|sabe|lembra|lembra do|lembra o) (o )?meu nome|como eu me chamo|quem sou eu/,
-      r: function () { if (!MEM.nome) MEM.pendente = { tipo: "nome" }; return { msgs: [MEM.nome ? "Claro! Você é " + MEM.nome + " 😄" : "Ainda não sei seu nome 😅 Como você se chama?"] }; } },
+      r: function () { if (!MEM.nome) MEM.pendente = { tipo: "nome" }; return { msgs: [MEM.nome ? L("Claro! Você é " + MEM.nome + " 😄", "Sure! You're " + MEM.nome + " 😄", "¡Claro! Eres " + MEM.nome + " 😄") : L("Ainda não sei seu nome 😅 Como você se chama?", "I don't know your name yet 😅 What's your name?", "Todavía no sé tu nombre 😅 ¿Cómo te llamas?")] }; } },
     { id: "chamou", re: /^ (mau|maumau|mauzinho|mauricio|mauricinho|maurico|mauri) ?\?? $/,
-      r: function () { return { msgs: [sorteio(["Chamou? 😄 Tô aqui!", "Oi, tô aqui! 👋 Pode falar.", "Presente! 🙋 Em que posso ajudar?"])] }; } },
+      r: function () { return { msgs: [L(sorteio(["Chamou? 😄 Tô aqui!", "Oi, tô aqui! 👋 Pode falar.", "Presente! 🙋 Em que posso ajudar?"]), "You called? 😄 I'm here!", "¿Me llamaste? 😄 ¡Aquí estoy!")] }; } },
     { id: "saudacao", re: /^ (oi+|ola|opa|eae|e ai|salve|hey|hello|alo|oie|bom dia|boa tarde|boa noite|boa madrugada)( (mau|maumau|mauricio|tudo bem|tudo bom|td bem|como vai|pessoal))*( [a-z]+)? $/,
       r: function () {
         var apl = ultimoNorm.match(/ (mau|maumau|mauzinho|mauri) /);
-        if (apl && !MEM.apelido) { MEM.apelido = capitalizar(apl[1]); return { msgs: ["Oi! " + MEM.apelido + "? Já gostei do apelido 🥰", "Em que posso te ajudar hoje?"], menu: true }; }
+        if (apl && !MEM.apelido) { MEM.apelido = capitalizar(apl[1]); return { msgs: [L("Oi! " + MEM.apelido + "? Já gostei do apelido 🥰", "Hi! " + MEM.apelido + "? I already love the nickname 🥰", "¡Hola! ¿" + MEM.apelido + "? Ya me encanta el apodo 🥰"), L("Em que posso te ajudar hoje?", "How can I help you today?", "¿En qué te puedo ayudar hoy?")], menu: true }; }
+        if (LANG !== "pt") return { msgs: [L("", "Hi" + nomeOuVazio(", ") + "! 👋 I'm Maurício, Grupo Sekron's virtual assistant.", "¡Hola" + nomeOuVazio(", ") + "! 👋 Soy Maurício, el asistente virtual del Grupo Sekron."),
+          L("", "I can answer questions about security, concierge, monitoring, cleaning and jobs, or pass you to our team. How can I help?", "Puedo responder dudas sobre seguridad, portería, monitoreo, limpieza y empleo, o pasarte con el equipo. ¿En qué te ayudo?")], menu: true };
         var c = /bom dia|boa tarde|boa noite/.test(ultimoNorm) ? cumprimentoDe(ultimoNorm) : cumprimentoAgora(), quem = nomeOuVazio(", ");
         if (MEM.n > 2) return { msgs: [sorteio(["Oi de novo" + quem + "! 😄", "Opa" + quem + ", tô aqui!"]) + " Em que mais posso ajudar?"], menu: true };
         if (/bom dia/.test(ultimoNorm) && hora() >= 18) return { msgs: ["Bom dia? Por aqui já é noite 😄 Mas tudo bem, a Sekron trabalha 24h!", "Sou o Maurício, assistente virtual do Grupo Sekron. Em que posso ajudar?"], menu: true };
@@ -218,6 +224,47 @@
       r: function () { return { msgs: ["Depende do local, mas posso te dar uma ideia:", "• Condomínio: portaria (remota ou 24 horas) com monitoramento 24h e identificação facial.\n• Empresa ou galpão: vigilância armada ou vigia e ronda, junto com o monitoramento.\n• Casa: monitoramento de câmeras e alarmes.", "Para indicar o ideal, a equipe faz uma avaliação do seu local, sem compromisso. Quer pedir?"], botoes: ["fluxo:orcamento", "faq:servicos", "faq:remota_vs_presencial"], pend: "fluxo:orcamento" }; } },
     { id: "risada", re: /^ (k{3,}|(ha){2,}h?|(rs){2,}|(he){2,}|(hu){2,}|lol|kk|kkk+ .*|(ha){2,} .*) $/,
       r: function () { return { msgs: [sorteio(["😄😄", "Haha! 😄", "Rsrs 😄"]) + " Posso te ajudar com mais alguma coisa?"] }; } },
+    { id: "fato", re: /(quant[oa]s (semanas|dias|meses|horas|minutos|segundos) (tem|ha|existem|tem no|tem em) (um |o |uma |a )?(ano|dia|hora|semana|mes))|((um|o|uma) (ano|dia|hora|semana) tem quant[oa]s (semanas|dias|meses|horas|minutos))/,
+      r: function () {
+        var t = ultimoNorm, a = new Date().getFullYear(), bis = (a % 4 === 0 && a % 100 !== 0) || a % 400 === 0;
+        var f = /semanas/.test(t) && /ano/.test(t) ? L("Um ano tem 52 semanas (e mais 1 dia, ou 2 nos anos bissextos).", "A year has 52 weeks (plus 1 day, or 2 in leap years).", "Un año tiene 52 semanas (y 1 día más, o 2 en años bisiestos).")
+          : /dias/.test(t) && /ano/.test(t) ? L(a + " tem " + (bis ? 366 : 365) + " dias.", a + " has " + (bis ? 366 : 365) + " days.", a + " tiene " + (bis ? 366 : 365) + " días.")
+          : /meses/.test(t) ? L("Um ano tem 12 meses.", "A year has 12 months.", "Un año tiene 12 meses.")
+          : /horas/.test(t) && /dia/.test(t) ? L("Um dia tem 24 horas. E a central da Sekron trabalha todas elas 😎", "A day has 24 hours. And Sekron's control center works all of them 😎", "Un día tiene 24 horas. Y la central de Sekron trabaja todas 😎")
+          : /dias/.test(t) && /semana/.test(t) ? L("Uma semana tem 7 dias.", "A week has 7 days.", "Una semana tiene 7 días.")
+          : /minutos/.test(t) ? L("Uma hora tem 60 minutos.", "An hour has 60 minutes.", "Una hora tiene 60 minutos.") : null;
+        return f ? { msgs: [f + " 📅"] } : null;
+      } },
+    { id: "data_festa", re: /(pascoa|natal(?! sekron)|ano novo|reveillon|dia dos namorados)/,
+      r: function () {
+        var t = ultimoNorm; if (!/quando|que dia|data|falta|cai|dia e|dia dos namorados/.test(t)) return null;
+        var hoje = new Date(); hoje.setHours(0, 0, 0, 0);
+        function prox(fn) { var d = fn(hoje.getFullYear()); if (d < hoje) d = fn(hoje.getFullYear() + 1); return d; }
+        function pascoa(y) { var a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3),
+          h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+          return new Date(y, Math.floor((h + l - 7 * m + 114) / 31) - 1, ((h + l - 7 * m + 114) % 31) + 1); }
+        var nome, d;
+        if (/pascoa/.test(t)) { nome = L("A Páscoa", "Easter", "Pascua"); d = prox(pascoa); }
+        else if (/natal/.test(t)) { nome = L("O Natal", "Christmas", "Navidad"); d = prox(function (y) { return new Date(y, 11, 25); }); }
+        else if (/ano novo|reveillon/.test(t)) { nome = L("O Ano Novo", "New Year's Day", "Año Nuevo"); d = prox(function (y) { return new Date(y + (new Date(y, 0, 1) < hoje ? 1 : 0), 0, 1); }); }
+        else if (/valentine/.test(t) || LANG !== "pt") { nome = L("O Valentine's Day (dia dos namorados nos EUA e Europa)", "Valentine's Day", "San Valentín"); d = prox(function (y) { return new Date(y, 1, 14); }); }
+        else { nome = "O Dia dos Namorados no Brasil"; d = prox(function (y) { return new Date(y, 5, 12); }); }
+        var dias = Math.round((d - hoje) / 864e5), loc = L("pt-BR", "en-US", "es-ES");
+        var quando = d.toLocaleDateString(loc, { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+        var falta = dias === 0 ? L(" É hoje! 🎉", " It's today! 🎉", " ¡Es hoy! 🎉") : L(" Faltam " + dias + " dias.", " That's " + dias + " days away.", " Faltan " + dias + " días.");
+        return { msgs: [L(nome + " cai em " + quando + ".", nome + " is on " + quando + ".", nome + " es el " + quando + ".") + falta + " 📅",
+          L("E nas datas especiais a central da Sekron continua 24h de olho 😉", "And on holidays, Sekron's control center keeps watching 24/7 😉", "Y en las fiestas la central de Sekron sigue 24 h atenta 😉")] };
+      } },
+    { id: "fora_ip", re: / (meu ip|endereco de ip|endereco ip|meu endereco ip) /,
+      r: function () { return { msgs: [L("Daqui do chat eu não consigo ver o seu IP 😅 Uma busca por \"meu ip\" no Google mostra na hora.", "I can't see your IP from this chat 😅 Searching \"what is my ip\" on Google shows it right away.", "Desde este chat no puedo ver tu IP 😅 Si buscas \"cuál es mi ip\" en Google aparece al instante."),
+        L("Agora, se for sobre segurança, aí é comigo!", "But if it's about security, I'm your guy!", "¡Pero si es sobre seguridad, cuenta conmigo!")], botoes: ["faq:servicos"] }; } },
+    { id: "vida", re: /sentido da vida|significado da vida|razao de viver/,
+      r: function () { return { msgs: ["Opa, pergunta profunda 😄 Acho que é cuidar de quem a gente ama, e manter todo mundo seguro!"] }; } },
+    { id: "amor", re: /(o )?que (e|significa) (o )?(amor|amar)|sabe o que e (o )?amor/,
+      r: function () { return { msgs: [L("Ih, essa é difícil até pra mim 😄 Mas acho que amor é cuidar de quem a gente gosta.", "Oh, that's a hard one even for me 😄 But I think love is taking care of the people you care about.", "Uy, esa es difícil hasta para mí 😄 Pero creo que el amor es cuidar a quien queremos."),
+        L("Aliás, é o que a Sekron faz: \"nossa família cuidando da sua\" 💛", "That's actually Sekron's motto: \"our family taking care of yours\" 💛", "De hecho, es el lema de Sekron: \"nuestra familia cuidando de la tuya\" 💛")] }; } },
+    { id: "teste", re: /tem alguem (ai|aqui)|^ alguem ai |(ta|esta|isso) funcionando|isso funciona|ta ligado|^ teste $|^ testando |^ alo /,
+      r: function () { return { msgs: [L("Estou aqui! 👋 Pode mandar sua dúvida.", "I'm here! 👋 Go ahead and ask.", "¡Aquí estoy! 👋 Puedes preguntar.")] }; } },
     { id: "idade", re: /quantos anos (voce|vc|tu) tem|(sua|tua) idade|(voce|vc) e (novo|velho|novinho)|quando (voce|vc) nasceu|seu aniversario/,
       r: function () { return { msgs: ["Sou novinho: nasci junto com o site novo da Sekron! 😄", "Já a Sekron tem 23 anos de estrada em segurança. Experiência não falta por aqui."] }; } },
     { id: "onde_mora", re: /onde (voce|vc|tu) mora|(voce|vc) mora onde|de onde (voce|vc) e|onde (voce|vc) fica|onde (voce|vc) esta/,
@@ -226,7 +273,7 @@
       r: function () { return { msgs: ["Não durmo não! Fico de plantão 24h, igual à nossa central de monitoramento 😎"] }; } },
     { id: "comida", re: /(comida|prato|lanche|bebida|doce) (favorit|preferid)|(voce|vc) (come|bebe|gosta de comer)|(voce|vc) gosta de (pizza|cafe|chocolate|churrasco)/,
       r: function () { return { msgs: ["Se eu comesse, seria um cafezinho de plantão ☕😄", "E você, qual é a sua comida favorita?"] }; } },
-    { id: "futebol", re: /futebol|(qual|seu|teu) time|(voce|vc) torce|coxa|athletico|atletico|parana clube|flamengo|corinthians|palmeiras/,
+    { id: "futebol", re: /futebol|(qual|seu|teu) time|(voce|vc) torce|coxa|athletico|atletico|parana clube|flamengo|corinthians|palmeiras|onde (assistir|passa|vai passar|ver) .*(jogo|partida|x|vs)|qual canal (vai passar|passa|que passa)|onde assistir/,
       r: function () { return { msgs: ["Aqui eu sou neutro: torço pela segurança de todos os times ⚽😄", "Mas em dia de jogo grande, a central fica de olho do mesmo jeito!"] }; } },
     { id: "favorito", re: /(cor|musica|filme|serie|animal|lugar|esporte|livro) (favorit|preferid)|(qual|o que) (voce|vc) (mais )?gosta/,
       r: function () { return { msgs: [sorteio(["Minha cor favorita é o dourado da Sekron ✨", "Gosto mesmo é de ver tudo seguro e tranquilo por aí 😄"]), "E você, me conta: posso te ajudar com algo?"] }; } },
@@ -256,10 +303,10 @@
       r: function () { return { msgs: ["Poxa" + nomeOuVazio(", ") + ", sinto muito que esteja assim 💛", "Se quiser conversar sobre algo em que eu possa ajudar, tô aqui. E se for algo mais sério, procure alguém de confiança ou o CVV no 188, que atende 24h."] }; } },
     { id: "medo", re: /(estou|to|tou) com medo|ouvi (um )?barulho|barulho estranho|(alguem|pessoa|carro|moto|homem) (estranh|suspeit)|tem alguem (no|na|rondando|tentando)|me seguindo|tentando entrar/,
       r: function () { return { msgs: ["Se você sente que há risco agora, ligue já para a Polícia Militar no 190 e fique em um lugar seguro.", "Se você é cliente Sekron, avise também a nossa central 24h no (41) 3344-1642."], botoes: ["faq:contato"] }; } },
-    { id: "hora", re: /que horas (sao|e)|qual (a )?hora|me diz a hora|horas agora/,
-      r: function () { var d = new Date(); return { msgs: ["Agora são " + d.getHours() + "h" + String(d.getMinutes()).padStart(2, "0") + " ⏰ E a central da Sekron está funcionando, como sempre, 24h."] }; } },
+    { id: "hora", re: /que horas (sao|e)|qual (a )?hora|me (diz|diga|fala) (a|as) hora|horas agora|hora agora/,
+      r: function () { var d = new Date(), hm = d.getHours() + ":" + String(d.getMinutes()).padStart(2, "0"); return { msgs: [L("Agora são " + d.getHours() + "h" + String(d.getMinutes()).padStart(2, "0") + " ⏰ E a central da Sekron está funcionando, como sempre, 24h.", "It's " + hm + " right now ⏰ And Sekron's control center is working 24/7, as always.", "Ahora son las " + hm + " ⏰ Y la central de Sekron funciona 24 h, como siempre.")] }; } },
     { id: "data", re: /que dia (e|eh) hoje|qual (a )?data|dia de hoje|hoje e que dia/,
-      r: function () { var d = new Date(); return { msgs: ["Hoje é " + d.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long", year: "numeric" }) + " 📅"] }; } },
+      r: function () { var d = new Date(), loc = L("pt-BR", "en-US", "es-ES"); return { msgs: [L("Hoje é ", "Today is ", "Hoy es ") + d.toLocaleDateString(loc, { weekday: "long", day: "numeric", month: "long", year: "numeric" }) + " 📅"] }; } },
     { id: "clima", re: /vai chover|previsao do tempo|como (esta|ta) o tempo|(esta|ta) (frio|calor|chovendo)|temperatura (hoje|agora)/,
       r: function () { return { msgs: ["Daqui do site não consigo ver a previsão do tempo 😅", "Mas chuva ou sol, a central da Sekron trabalha 24h do mesmo jeito ☔☀️"] }; } },
     { id: "curiosidade", re: /curiosidade|me conta (algo|uma coisa)|fato interessante|me ensina algo/,
@@ -279,11 +326,13 @@
     if (!ap || NAO_NOMES[ap] || ap.length < 2) return null;
     var bt = W.SekronBot && W.SekronBot.buscar && W.SekronBot.buscar(ap);
     if (bt && !bt.conversa) return null;
-    if (PALAVRAO.test(" " + ap + " ")) { MEM.pendente = null; return { msgs: ["Hmm, esse eu vou deixar passar 😅", "Mas Mau ou Maumau eu aceito com carinho!"] }; }
+    if (PALAVRAO.test(" " + ap + " ")) { MEM.pendente = null; return { msgs: [L("Hmm, esse eu vou deixar passar 😅", "Hmm, I'll pass on that one 😅", "Mmm, ese lo voy a dejar pasar 😅"), L("Mas Mau ou Maumau eu aceito com carinho!", "But Mau or Maumau I'll happily take!", "¡Pero Mau o Maumau los acepto con cariño!")] }; }
     MEM.apelido = capitalizar(ap.split(" ").map(original).join(" ").toLowerCase()); MEM.pendente = null;
     var fofo = /mau|mauzinho|maumau|mauri/i.test(ap);
-    var msgs = [fofo ? MEM.apelido + "? Que fofo, adorei! 🥰" : sorteio([MEM.apelido + "? Adorei! 😄", "Fechado, a partir de agora sou o " + MEM.apelido + " pra você 😄"])];
-    msgs.push(MEM.nome ? "Pode contar com o seu " + MEM.apelido + ", " + MEM.nome + "! Em que posso ajudar?" : "E você, como gosta de ser chamado?");
+    var msgs = [L(fofo ? MEM.apelido + "? Que fofo, adorei! 🥰" : sorteio([MEM.apelido + "? Adorei! 😄", "Fechado, a partir de agora sou o " + MEM.apelido + " pra você 😄"]),
+      MEM.apelido + "? So cute, I love it! 🥰", "¿" + MEM.apelido + "? ¡Qué tierno, me encanta! 🥰")];
+    msgs.push(MEM.nome ? L("Pode contar com o seu " + MEM.apelido + ", " + MEM.nome + "! Em que posso ajudar?", "Your " + MEM.apelido + " is here for you, " + MEM.nome + "! How can I help?", "¡Tu " + MEM.apelido + " está aquí para ti, " + MEM.nome + "! ¿En qué te ayudo?")
+      : L("E você, como gosta de ser chamado?", "And you, what should I call you?", "¿Y tú, cómo te gusta que te llamen?"));
     if (!MEM.nome) MEM.pendente = { tipo: "nome" };
     return { msgs: msgs };
   }
@@ -296,8 +345,9 @@
     var a = parseFloat(m[1]), b = parseFloat(m[3]), op = m[2], r;
     if (op === "mais" || op === "+") r = a + b; else if (op === "menos" || op === "-") r = a - b;
     else if (op === "vezes" || op === "x" || op === "*" || op === "×") r = a * b; else r = b === 0 ? null : a / b;
-    if (r == null || !isFinite(r)) return { msgs: ["Dividir por zero nem a central da Sekron consegue 😅"] };
-    return { msgs: ["Dá " + String(Math.round(r * 100) / 100).replace(".", ",") + " 🧮", "Contas eu faço, mas meu forte mesmo é segurança 😄"] };
+    if (r == null || !isFinite(r)) return { msgs: [L("Dividir por zero nem a central da Sekron consegue 😅", "Not even Sekron's control center can divide by zero 😅", "Ni la central de Sekron puede dividir por cero 😅")] };
+    var v = String(Math.round(r * 100) / 100);
+    return { msgs: [L("Dá " + v.replace(".", ",") + " 🧮", "That's " + v + " 🧮", "Da " + v.replace(".", ",") + " 🧮"), L("Contas eu faço, mas meu forte mesmo é segurança 😄", "I can do math, but my real thing is security 😄", "Hago cuentas, pero lo mío es la seguridad 😄")] };
   }
 
   /* ---------------- Decisão principal ---------------- */
@@ -316,7 +366,7 @@
     var botoes = item.botoes || [], ult = msgs[msgs.length - 1];
     if (/\?$/.test(ult) && botoes[0] && /^fluxo:/.test(botoes[0]) && /quer|posso|deseja/i.test(ult)) MEM.pendente = { tipo: "sim", acao: botoes[0] };
     if (!item.conversa) { MEM.assunto = item.id; MEM.assuntoTexto = ""; }
-    return { msgs: msgs, botoes: botoes };
+    return { msgs: msgs, botoes: botoes, _id: item.id };
   }
   function doSite(pergunta, achados) {
     var a = achados[0], frases = melhoresFrases(a, pergunta);
@@ -336,47 +386,58 @@
 
   /* Recebe o texto digitado e devolve {msgs, botoes, menu, fluxo} ou null (null = usa as respostas antigas) */
   function pensar(texto) {
-    var t = norm(texto), item;
-    ultimoNorm = t; ultimoBruto = texto; MEM.n++;
+    var I = W.MauricioIdiomas;
+    LANG = I ? I.detectar(texto, MEM.lang) : "pt"; MEM.lang = LANG;
+    var t = LANG !== "pt" && I ? I.traduzir(norm(texto), LANG) : norm(texto), item;
+    ultimoNorm = t; ultimoBruto = LANG === "pt" ? texto : t; MEM.n++;
+    var q = t; // pergunta já em português
     var pend = MEM.pendente; MEM.pendente = null;
     var curto = t.trim().split(" ").length <= 3 && !/\?/.test(texto);
     var buscar = W.SekronBot && W.SekronBot.buscar;
 
     try {
       // 1) Respondendo a uma pergunta do Maurício
-      var roteiro = buscar ? buscar(texto) : null, ehAssunto = roteiro && !roteiro.conversa;
+      var roteiro = buscar ? buscar(q) : null, ehAssunto = roteiro && !roteiro.conversa;
       var ehNome = /(meu nome e|me chamo|pode me chamar de|eu sou o|eu sou a) /.test(t);
       if (pend && pend.tipo === "apelido" && curto && !SIM.test(t) && !NAO.test(t) && !roteiro && !ehNome && !/\?/.test(texto)) {
         var ap = definirApelido(t.trim().replace(/^(de|e|eh|pode ser|que tal|vai ser|seria) /, ""));
-        if (ap) return fim(ap);
+        if (ap) return fim(ap, "apelido_definir");
       }
       if (pend && pend.tipo === "nome" && curto && !SIM.test(t) && !NAO.test(t)) {
         var nm = t.trim().replace(/^(meu nome e|me chamo|sou o|sou a|e|eh|pode me chamar de) /, "").split(" ")[0];
         if (nm && !NAO_NOMES[nm] && nm.length > 1 && !roteiro && !/^(mau|maumau|mauricio)$/.test(nm)) {
           MEM.nome = capitalizar(original(nm).toLowerCase());
-          return fim({ msgs: ["Prazer, " + MEM.nome + "! 😊 Agora somos amigos.", "Me conta, como posso te ajudar?"], menu: true });
+          return fim({ msgs: [L("Prazer, " + MEM.nome + "! 😊 Agora somos amigos.", "Nice to meet you, " + MEM.nome + "! 😊 Now we're friends.", "¡Mucho gusto, " + MEM.nome + "! 😊 Ahora somos amigos."), L("Me conta, como posso te ajudar?", "How can I help you?", "¿En qué te puedo ayudar?")], menu: true }, "nome_usuario");
         }
       }
       if (pend && pend.tipo === "sim") {
-        if (SIM.test(t)) return fim({ fluxo: pend.acao.split(":")[1] });
-        if (NAO.test(t)) return fim({ msgs: [sorteio(["Tranquilo! Se precisar, é só chamar 😊", "Sem problemas! Fico por aqui se precisar."])], menu: true });
+        if (SIM.test(t)) return fim({ fluxo: pend.acao.split(":")[1] }, pend.acao);
+        if (NAO.test(t)) return fim({ msgs: [L(sorteio(["Tranquilo! Se precisar, é só chamar 😊", "Sem problemas! Fico por aqui se precisar."]), "No problem! I'm here if you need me 😊", "¡Sin problema! Aquí estoy si me necesitas 😊")], menu: true }, "nao");
       }
-      if (MEM.pendente == null && SIM.test(t) && !pend) return fim({ msgs: ["Show! 😄 Me conta o que você precisa que eu te ajudo."], menu: true });
+      if (MEM.pendente == null && SIM.test(t) && !pend) return fim({ msgs: [L("Show! 😄 Me conta o que você precisa que eu te ajudo.", "Great! 😄 Tell me what you need and I'll help.", "¡Genial! 😄 Cuéntame qué necesitas y te ayudo.")], menu: true }, "sim");
 
       // 2) Contas e conversa
-      var c = conta(t); if (c) return fim(c);
+      var c = conta(t); if (c) return fim(c, "conta");
       for (var i = 0; i < CONVERSA.length; i++) {
         var m = t.match(CONVERSA[i].re);
-        if (m) { var r = CONVERSA[i].r(m); if (r) { if (r.pend) { MEM.pendente = { tipo: "sim", acao: r.pend }; delete r.pend; } return fim(r); } }
+        if (m) { var r = CONVERSA[i].r(m); if (r) { if (r.pend) { MEM.pendente = { tipo: "sim", acao: r.pend }; delete r.pend; } return fim(r, CONVERSA[i].id); } }
       }
+
+      // 2b) Perguntas gerais (fora do assunto da Sekron): não inventa resposta
+      var GERAL = /^ (o que e|o que sao|o que significa|quem e|quem foi|quem sao|por que|porque|como (fazer|faco|faz|dar|tirar|emagrecer|ganhar|perder|aprender|cozinhar|limpar o|consertar)|qual (e )?a capital|quando foi|quem ganhou|quem descobriu|qual o maior|qual a maior)/;
+      var dom = DOMINIO.test(t);
+      if (GERAL.test(t) && !dom) return fim(foraDoTema(), "fora");
+      var pf = t.match(/(quanto custa|quanto vale|preco d[oae]s?|quanto (e|sai|fica) (um|uma|o|a)) (.+?) $/);
+      if (pf && pf[4] && !DOMINIO.test(" " + pf[4] + " ") && palavras(pf[4]).length) return fim({ msgs: [L("Do preço disso eu não sei 😅 Aqui eu só conheço os serviços da Sekron.", "I don't know the price of that 😅 I only know about Sekron's services.", "No sé el precio de eso 😅 Solo conozco los servicios de Sekron."),
+        L("E o valor deles a equipe passa numa proposta sob medida, sem compromisso.", "Their price comes in a custom proposal from our team, with no commitment.", "Su precio lo da el equipo en una propuesta a medida, sin compromiso.")], botoes: ["faq:servicos", "fluxo:orcamento"] }, "fora_preco");
 
       // 3) "Fala mais" / "não entendi": continua o assunto anterior
       if (MAIS.test(t) && (MEM.assunto || MEM.assuntoTexto)) {
         var it0 = itemPorId(MEM.assunto);
         var base = MEM.assuntoTexto || (it0 && !/^(preco|contrato|prazo|visita|cliente|contato)$/.test(it0.id) ? it0.chaves.slice(0, 3).join(" ") : "");
         var ach = base ? procurarNoSite(base, 4).filter(function (a) { return a.x !== MEM.ultimoTrecho; }) : [];
-        if (ach.length && confiavel(ach, base)) { var d = doSite(base, ach); d.msgs[0] = "Claro! Mais um pouco sobre isso:"; return fim(d); }
-        if (it0 && it0.botoes && it0.botoes.length) return fim({ msgs: ["Posso te contar mais sobre estes pontos, ou te passar para a equipe:"], botoes: it0.botoes.concat(it0.botoes.indexOf("fluxo:outro") < 0 ? ["fluxo:outro"] : []) });
+        if (ach.length && confiavel(ach, base)) { var d = doSite(base, ach); if (LANG === "pt") d.msgs[0] = "Claro! Mais um pouco sobre isso:"; return fim(d, "site"); }
+        if (it0 && it0.botoes && it0.botoes.length) return fim({ msgs: [L("Posso te contar mais sobre estes pontos, ou te passar para a equipe:", "I can tell you more about these, or pass you to the team:", "Puedo contarte más sobre esto, o pasarte con el equipo:")], botoes: it0.botoes.concat(it0.botoes.indexOf("fluxo:outro") < 0 ? ["fluxo:outro"] : []) }, "mais");
       }
 
       // 4) Roteiro da Sekron (respostas aprovadas em atendimento.js)
@@ -389,6 +450,8 @@
         var it3 = palavras(r2).length ? buscar(r2) : null;
         if (it3 && !it3.conversa && it3.id !== "servicos") item = it3;
       }
+      if (/ quanto (voces )?(custa|custam|cobram|cobra|sai|fica)|qual (e )?o valor|quais (sao )?os precos| preco /.test(t) && !/ (salario|paga|ganha) /.test(t)) item = itemPorId("preco") || item;
+      if (/como (eu )?(falo|entro em contato|faco contato|contato) com voces|como (contatar|contato)|falar com voces|como (eu )?(ligo|chamo) (pra|para) voces/.test(t)) item = itemPorId("contato") || item;
       if (/ (elogi|reclama|denunci|sugest)/.test(t) && !/ouvidoria/.test(t)) item = itemPorId("ouvidoria") || item;
       if (/(valores|missao|visao|principios) (da|do|de) (empresa|sekron|grupo|voces)|quais (sao )?(os )?(seus |teus )?valores|valores da sekron/.test(t)) item = itemPorId("valores") || item;
       if (item && item.id === "como_funciona") {
@@ -396,30 +459,56 @@
         if (palavras(resto).length && !/central|monitor|alarme|camera|intelig|sensor|dispar/.test(resto)) {
           var it2 = buscar(resto);
           if (it2 && !it2.conversa && it2.id !== "como_funciona" && it2.id !== "horario") item = it2;
-          else { var a2 = procurarNoSite(resto, 3); if (confiavel(a2, resto)) return fim(doSite(resto, a2)); }
+          else { var a2 = procurarNoSite(resto, 3); if (confiavel(a2, resto)) return fim(doSite(resto, a2), "site"); }
         }
       }
       if (/ quant[oa]s /.test(t) && !/custa|cobra|valor|preco|pag/.test(t)) {
-        var aq = procurarNoSite(texto, 6).filter(function (a) { return /\d{2,}/.test(a.x); });
-        if (aq.length && aq[0].bateu >= 1 && aq[0].s >= 2) return fim(doSite(texto, aq));
+        var aq = procurarNoSite(q, 6).filter(function (a) { return /\d{2,}/.test(a.x); });
+        if (aq.length && aq[0].bateu >= 1 && aq[0].s >= 2) return fim(doSite(q, aq), "site");
       }
       if (item && !item.conversa) {
         var resp = deItem(item);
-        if (SAUDA_ANTES.test(t)) resp.msgs.unshift(cumprimentoDe(t) + nomeOuVazio(", ") + "! 😊");
-        return fim(resp);
+        if (SAUDA_ANTES.test(t) && LANG === "pt") resp.msgs.unshift(cumprimentoDe(t) + nomeOuVazio(", ") + "! 😊");
+        return fim(resp, item.id);
       }
 
       // 5) Procura no conteúdo do site
-      var achados = procurarNoSite(texto, 3);
-      if (confiavel(achados, texto)) return fim(doSite(texto, achados));
+      var achados = procurarNoSite(q, 3);
+      if (confiavel(achados, q)) return fim(doSite(q, achados), "site");
 
       // 6) Conversa do roteiro antigo (obrigado, risada, ofensa...)
-      if (item) return fim(deItem(item));
+      if (item) return fim(deItem(item), item.id);
+
+      // 7) Não achou: assunto da Sekron -> oferece a equipe; outro assunto -> resposta simpática
+      if (dom) { MEM.pendente = { tipo: "sim", acao: "fluxo:outro" };
+        return fim({ msgs: [L("Essa eu não sei responder com certeza, mas a equipe da Sekron te responde rapidinho. Quer que eu encaminhe sua pergunta?", "I'm not sure about that one, but Sekron's team will answer you quickly. Want me to forward your question?", "Esa no la sé con certeza, pero el equipo de Sekron te responde rápido. ¿Quieres que envíe tu pregunta?")], botoes: ["fluxo:outro", "fluxo:orcamento", "faq:contato"] }, "nao_sei"); }
+      return fim(foraDoTema(), "fora");
     } catch (e) { if (W.console) console.warn("Maurício:", e); }
     guardar();
     return null;
   }
-  function fim(r) { guardar(); return r; }
+  var DOMINIO = /sekron|segur|portaria|porteir|vigil|vigia|ronda|monitor|camera|cftv|alarm|condomin|predio|empresa|servic|limpeza|conserva|acesso|facial|biometr|orcament|proposta|vaga|emprego|curricul|client|funcionari|ouvidoria| app |aplicativo|software|cookie|lgpd| site |senha|login| voce| vc |mauricio| mau |outubro rosa|maio amarelo|natal sekron|evento|armad|escolta|central|contrato|sindic|guarita|tutorial|area do|portao|invas|assalt|roub|furt|instagram|facebook|linkedin|redes sociais|whatsapp|telefone|endereco/;
+  var FORA = [
+    ["Essa eu fico devendo 😅 Sou especialista em segurança e nos serviços da Sekron, então prefiro não chutar.", "I'll have to pass on that one 😅 I'm a specialist in security and Sekron's services, so I'd rather not guess.", "Esa te la debo 😅 Soy especialista en seguridad y en los servicios de Sekron, así que prefiero no inventar."],
+    ["Hmm, disso eu não entendo muito 😅 Mas se for sobre segurança para sua casa, empresa ou condomínio, estou aqui!", "Hmm, I don't know much about that 😅 But if it's about security for your home, business or building, I'm here!", "Mmm, de eso no sé mucho 😅 Pero si es sobre seguridad para tu casa, empresa o condominio, ¡aquí estoy!"],
+    ["Boa pergunta, mas essa foge do que eu sei 😄 Aqui eu entendo de portaria, vigilância, monitoramento e limpeza.", "Good question, but that's outside what I know 😄 I know about concierge, security guards, monitoring and cleaning.", "Buena pregunta, pero se sale de lo que sé 😄 Yo sé de portería, vigilancia, monitoreo y limpieza."]
+  ];
+  function foraDoTema() {
+    var f = proximo("fora", FORA);
+    return { msgs: [L(f[0], f[1], f[2]) + (MEM.apelido ? L(" Ass.: seu " + MEM.apelido + " 😉", "", "") : ""), L("Posso te ajudar com algo disso?", "Can I help you with any of that?", "¿Te ayudo con algo de eso?")], botoes: ["faq:servicos", "fluxo:orcamento", "fluxo:outro"] };
+  }
+  // Coloca o assunto (id) e, em inglês/espanhol, troca o texto pela tradução
+  function fim(r, id) {
+    r._id = r._id || id || "";
+    var I = W.MauricioIdiomas;
+    if (LANG !== "pt" && I && r.msgs && !r.traduzido) {
+      var tr = I.RESP[LANG] && I.RESP[LANG][r._id];
+      if (tr) r.msgs = typeof tr === "function" ? tr() : tr.slice();
+      else if (r._id === "site") r.msgs[0] = I.INTRO_SITE[LANG];
+      else if (I.detectar(r.msgs.join(" "), null) === "pt") r.msgs.unshift(I.AVISO[LANG]);
+    }
+    guardar(); return r;
+  }
 
   W.MauricioCerebro = { pensar: pensar, procurarNoSite: procurarNoSite, memoria: MEM, _norm: norm, _raiz: raiz };
 })();
