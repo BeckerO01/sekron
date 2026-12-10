@@ -83,8 +83,8 @@ export default function SpotlightWord({ word = "SEKRON", radius = 240 }: Spotlig
       <svg viewBox="0 0 1000 200" preserveAspectRatio="xMidYMid meet" className="h-auto w-full">
         <defs>
           <linearGradient id="sk-word" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stopColor="#ffdd7a" stopOpacity=".55" />
-            <stop offset="1" stopColor="#fabe21" stopOpacity=".18" />
+            <stop offset="0" stopColor="#ffd24d" stopOpacity=".95" />
+            <stop offset="1" stopColor="#fabe21" stopOpacity=".85" />
           </linearGradient>
         </defs>
         <text
@@ -93,9 +93,6 @@ export default function SpotlightWord({ word = "SEKRON", radius = 240 }: Spotlig
           textLength="1000"
           lengthAdjust="spacingAndGlyphs"
           fill="url(#sk-word)"
-          stroke="#fabe21"
-          strokeOpacity=".6"
-          strokeWidth="1.2"
           style={{ font: "700 220px 'Space Grotesk', system-ui, sans-serif", letterSpacing: "-0.02em" }}
         >
           {word}
