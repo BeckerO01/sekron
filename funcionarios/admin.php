@@ -20,7 +20,7 @@ header('X-Frame-Options: DENY');
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="area.css?v=20261209d">
+  <link rel="stylesheet" href="area.css?v=20261210a">
 </head>
 <body data-page="admin">
   <header class="header">
@@ -157,6 +157,7 @@ header('X-Frame-Options: DENY');
 
   <script src="area.js?v=20261209d"></script>
   <script src="admin.js?v=20261209d"></script>
-  <script src="../js/cookies.js?v=20261210h"></script>
+  <script src="../js/cookies.js?v=20261210i"></script>
+  <script src="../js/vidro.js?v=1"></script>
 </body>
 </html>

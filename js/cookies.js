@@ -16,7 +16,7 @@
   var base = (document.currentScript && document.currentScript.src.replace(/js\/cookies\.js.*$/, '')) || '/';
   function addCss(href) { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; document.head.appendChild(l); }
   // Vidro líquido estilo Apple: biblioteca liquid-glass (MIT, Asimov Academy), servida pelo próprio site
-  addCss(base + 'assets/vendor/liquid-glass/liquid-glass.min.css?v=1');
+  if (!document.querySelector('link[href*="liquid-glass.min.css"]')) addCss(base + 'assets/vendor/liquid-glass/liquid-glass.min.css?v=1');
   addCss(base + 'css/cookies.css?v=20261210h');
   var lg = document.createElement('script');
   lg.src = base + 'assets/vendor/liquid-glass/liquid-glass.min.js?v=1';
@@ -53,7 +53,7 @@
   });
   function mostrar() {
     document.body.appendChild(box);
-    document.head.appendChild(lg);
+    if (!document.querySelector('script[src*="liquid-glass.min.js"]')) document.head.appendChild(lg);
     requestAnimationFrame(function () { requestAnimationFrame(function () { box.classList.add('is-in'); }); });
   }
   if (document.body) setTimeout(mostrar, 600); else document.addEventListener('DOMContentLoaded', function () { setTimeout(mostrar, 600); });
