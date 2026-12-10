@@ -4,6 +4,8 @@
   box-shadow: 0 30px 70px -20px rgba(0,0,0,.8); font-family: "Inter", system-ui, sans-serif; font-size: 14.5px; overflow: hidden;
   opacity: 0; transform: translateY(14px) scale(.98); transform-origin: bottom right; transition: opacity .25s, transform .3s cubic-bezier(.16,1,.3,1); }
 .sk-bot.is-open { opacity: 1; transform: none; }
+/* fechado: sai da tela de verdade (sem isso o display:flex anulava o hidden e a caixa invisível tampava o mascote e o lado direito) */
+.sk-bot[hidden] { display: none !important; }
 .sk-bot__head { display: flex; align-items: center; gap: 12px; padding: 14px 16px; background: #12151a; border-bottom: 1px solid rgba(255,255,255,.07); }
 .sk-bot__av { width: 44px; height: 44px; flex-shrink: 0; border-radius: 50%; object-fit: cover; object-position: center; background: radial-gradient(circle at 50% 35%, #2a2f37, #15181d); box-shadow: 0 0 0 2px rgba(250,190,33,.55); }
 .sk-bot__t { flex: 1; display: flex; flex-direction: column; line-height: 1.3; }

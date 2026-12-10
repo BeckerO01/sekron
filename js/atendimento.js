@@ -481,6 +481,7 @@
     if (!el) montar();
     if (!el.hidden && typeof msg !== "string") return fechar();
     var jaAberto = !el.hidden;
+    clearTimeout(timerFecha);
     if (!jaAberto) { el.hidden = false; requestAnimationFrame(function () { el.classList.add("is-open"); }); }
     if (typeof msg === "string" && msg) {
       iniciou = true;
@@ -497,7 +498,8 @@
     if (/trabalh|vaga|curricul/.test(t)) return "Olá, tudo bem? Quero trabalhar na Sekron.";
     return "";
   }
-  function fechar() { el.classList.remove("is-open"); setTimeout(function () { el.hidden = true; }, 250); mascoteVolta(); }
+  var timerFecha;
+  function fechar() { el.classList.remove("is-open"); clearTimeout(timerFecha); timerFecha = setTimeout(function () { el.hidden = true; }, 250); mascoteVolta(); }
 
   /* Mascote: ao clicar, dá tchau e some num "puf" de vento (com barulhinho); volta quando o chat fecha */
   var audioCtx;

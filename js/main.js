@@ -672,9 +672,16 @@
       if (pos.x < -900) { pos.x = target.x; pos.y = target.y; }
       want = 1; lastInput = performance.now();
     };
-    host.addEventListener("pointermove", (e) => aim(e.clientX, e.clientY), { passive: true });
-    host.addEventListener("pointerdown", (e) => aim(e.clientX, e.clientY), { passive: true });
-    host.addEventListener("pointerleave", () => { want = 0; });
+    // escuta na janela toda e confere se o ponteiro está dentro da hero: assim o efeito não some
+    // quando passa por cima de algo fixo (mascote, cookies, botão V1/V2), principalmente no lado direito
+    const onMove = (e) => {
+      const r = host.getBoundingClientRect();
+      if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) aim(e.clientX, e.clientY);
+      else want = 0;
+    };
+    addEventListener("pointermove", onMove, { passive: true });
+    addEventListener("pointerdown", onMove, { passive: true });
+    document.documentElement.addEventListener("pointerleave", () => { want = 0; });
     new IntersectionObserver(([en]) => { onScreen = en.isIntersecting; }).observe(host);
     const tick = (t) => {
       if (onScreen) {
