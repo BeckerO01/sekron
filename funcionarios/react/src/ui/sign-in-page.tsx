@@ -582,10 +582,12 @@ const SIP_CSS = `
 
 .sip__hero-col { position: relative; display: none; flex: 1 1 0%; min-width: 0; padding: 16px; }
 @container (min-width: 768px) { .sip__hero-col { display: block; } }
-.sip-hero { position: absolute; inset: 16px; border-radius: 24px; background-position: center; background-size: cover; background-repeat: no-repeat; }
+.sip-hero { position: absolute; inset: 16px; border-radius: 24px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .07); background-position: center; background-size: cover; background-repeat: no-repeat; }
 .sip-hero::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(180deg, rgba(7, 8, 10, 0) 45%, rgba(7, 8, 10, .55) 100%); }
 
-.sip-testimonials { position: absolute; bottom: 32px; left: 50%; display: flex; justify-content: center; gap: 16px; width: 100%; padding: 0 32px; translate: -50% 0; }
+.sip-testimonials { position: absolute; bottom: 32px; left: 50%; display: flex; align-items: stretch; justify-content: center; gap: 16px; width: 100%; padding: 0 40px; translate: -50% 0; }
+.sip-testimonials > * { flex: 1 1 0; min-width: 0; max-width: 300px; }
+.sip-testimonials__more > .sip-testimonial { width: 100%; }
 .sip-testimonials__more { display: none; }
 @container (min-width: 1280px) { .sip-testimonials__more--xl { display: flex; } }
 @container (min-width: 1536px) { .sip-testimonials__more--2xl { display: flex; } }
@@ -594,9 +596,9 @@ const SIP_CSS = `
   display: flex;
   align-items: flex-start;
   gap: 12px;
-  width: 256px;
+  width: 100%;
   margin: 0;
-  padding: 20px;
+  padding: 18px;
   border: 1px solid rgba(255, 255, 255, .1);
   border-radius: 24px;
   background: var(--sip-card);

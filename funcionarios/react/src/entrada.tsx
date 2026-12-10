@@ -29,10 +29,10 @@ const MARCA_CSS = `
 `
 
 // depoimentos reais do site (os mesmos da página inicial)
+// depoimentos reais do site (curtos, para os cartões ficarem iguais)
 const DEPOIMENTOS: Testimonial[] = [
-  { avatarSrc: "../assets/img/depoimentos/tassi-almeida.png", name: "Tassi Almeida", handle: "★★★★★", text: "Super equipe operacional, com qualidade e agilidade. Melhor empresa para se trabalhar em Curitiba." },
-  { avatarSrc: "../assets/img/depoimentos/matheus-feitoza.png", name: "Matheus Feitoza", handle: "★★★★★", text: "Excelentes profissionais, sempre garantindo atendimento com qualidade e comprometimento com a segurança." },
-  { avatarSrc: "../assets/img/depoimentos/jefferson-ferreira.png", name: "Jefferson Ferreira", handle: "★★★★★", text: "Empresa top. Se você quer segurança, conte com os serviços da Sekron." },
+  { avatarSrc: "../assets/img/depoimentos/tassi-almeida.png", name: "Tassi Almeida", handle: "★★★★★", text: "Melhor empresa para se trabalhar em Curitiba." },
+  { avatarSrc: "../assets/img/depoimentos/genilda-oliveira.png", name: "Genilda Oliveira", handle: "★★★★★", text: "Ótimo atendimento, organização impecável." },
 ]
 
 export function montarLogin(el: HTMLElement, o: { api: Api; destino: (u: any) => string; esqueci: (cpf: string) => void }) {
@@ -51,7 +51,7 @@ export function montarLogin(el: HTMLElement, o: { api: Api; destino: (u: any) =>
           </>
         }
         description="Entre com o seu CPF e a sua senha para ver a sua trilha de tutoriais."
-        heroImageSrc="../assets/img/hero-vigilante.jpg"
+        heroImageSrc="react/login-fundo.svg"
         testimonials={DEPOIMENTOS}
         onCheckCpf={async (cpf) => {
           try {
