@@ -17,7 +17,7 @@
   function addCss(href) { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; document.head.appendChild(l); }
   // Vidro líquido estilo Apple: biblioteca liquid-glass (MIT, Asimov Academy), servida pelo próprio site
   if (!document.querySelector('link[href*="liquid-glass.min.css"]')) addCss(base + 'assets/vendor/liquid-glass/liquid-glass.min.css?v=1');
-  addCss(base + 'css/cookies.css?v=20261210h');
+  addCss(base + 'css/cookies.css?v=20261210i');
   var lg = document.createElement('script');
   lg.src = base + 'assets/vendor/liquid-glass/liquid-glass.min.js?v=1';
   lg.defer = true;
@@ -44,8 +44,26 @@
         '<button type="button" class="sk-cookies__btn" data-v="essenciais">Só os essenciais</button>' +
       '</div>' +
     '</div>';
+  // "Nhac, nhac, nhac": som de mordida no cookie, gerado na hora (sem arquivo de áudio)
+  function mastigar() {
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+      var ctx = new AC(), t0 = ctx.currentTime + 0.02;
+      for (var i = 0; i < 4; i++) {
+        var t = t0 + i * 0.19 + (i ? Math.random() * 0.04 : 0), dur = 0.11;
+        var buf = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * dur), ctx.sampleRate), d = buf.getChannelData(0);
+        for (var j = 0; j < d.length; j++) { var x = j / d.length; d[j] = (Math.random() * 2 - 1) * Math.pow(1 - x, 2.2) * (Math.random() < 0.35 ? 1 : 0.45); }
+        var src = ctx.createBufferSource(); src.buffer = buf;
+        var f = ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1700 + Math.random() * 900; f.Q.value = 0.9;
+        var g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(i ? 0.55 : 0.75, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        src.connect(f); f.connect(g); g.connect(ctx.destination); src.start(t); src.stop(t + dur + 0.02);
+      }
+      setTimeout(function () { ctx.close && ctx.close(); }, 1400);
+    } catch (e) {}
+  }
   box.addEventListener('click', function (e) {
     var b = e.target.closest('[data-v]'); if (!b) return;
+    if (b.getAttribute('data-v') === 'todos') mastigar();
     set(b.getAttribute('data-v'));
     if (b.getAttribute('data-v') === 'essenciais') { limparExtras(); window.addEventListener('pagehide', limparExtras); }
     box.classList.add('is-out');

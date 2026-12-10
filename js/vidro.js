@@ -13,7 +13,7 @@
     var s = document.createElement('script'); s.src = base + 'assets/vendor/liquid-glass/liquid-glass.min.js?v=1'; s.defer = true; document.head.appendChild(s);
   }
 
-  var ALVOS = '.btn--ghost, .staff-btn, .socials a, .f-top, .menu-toggle';
+  var ALVOS = '.btn--ghost, .staff-btn, .socials a, .f-top';
   function vidro(el, extra) {
     if (el.classList.contains('glass')) return;
     el.classList.add('glass', 'sk-vidro');
