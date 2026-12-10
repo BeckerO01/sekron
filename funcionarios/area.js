@@ -154,8 +154,11 @@
         $('.form-card .sub').textContent = 'Digite a senha atual e escolha uma nova.';
         btn.textContent = 'Salvar nova senha';
       }
+      if (!voluntaria) { $('#campoEmail').hidden = false; $('#emailNovo').value = s.email || ''; $('.form-card .kicker').textContent = 'Primeiro acesso · passo 1 de 2'; btn.textContent = 'Salvar e continuar'; }
       checar();
     });
+    var emailOk = function () { return voluntaria || /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test($('#emailNovo').value.trim()); };
+    $('#emailNovo').addEventListener('input', function () { checar(); });
     function checar() {
       var v = nova.value, r = {
         tam: v.length >= 8,
@@ -167,16 +170,53 @@
       var pts = (r.tam ? 1 : 0) + (r.mix ? 1 : 0) + (v.length >= 12 ? 1 : 0) + (/[^a-z0-9]/i.test(v) ? 1 : 0);
       bar.style.width = (v ? Math.max(12, pts * 25) : 0) + '%';
       bar.style.background = pts >= 3 ? '#1f9d5c' : pts === 2 ? '#fabe21' : '#d8402f';
-      btn.disabled = !(r.tam && r.mix && r.cpf && r.igual);
+      btn.disabled = soEmail ? !emailOk() : !(r.tam && r.mix && r.cpf && r.igual && emailOk());
     }
     nova.addEventListener('input', checar); conf.addEventListener('input', checar);
+    var soEmail = false;
     $('#trocaForm').addEventListener('submit', function (e) {
       e.preventDefault();
+      if (soEmail) {
+        if (!emailOk()) { err.textContent = 'Digite um e-mail válido.'; err.hidden = false; return; }
+        err.hidden = true; $('#trocaForm').hidden = true; $('#confForm').hidden = false; enviarCodigo($('#emailNovo').value.trim());
+        return;
+      }
       if (btn.disabled) return;
       btn.disabled = true; err.hidden = true;
-      api('trocar_senha', { nova: nova.value, atual: voluntaria ? $('#atual').value : undefined }).then(function () {
-        location.href = 'tutoriais?senha=ok';
+      var email = voluntaria ? undefined : $('#emailNovo').value.trim();
+      api('trocar_senha', { nova: nova.value, atual: voluntaria ? $('#atual').value : undefined, email: email }).then(function () {
+        if (voluntaria) { location.href = 'tutoriais?senha=ok'; return; }
+        $('#trocaForm').hidden = true; $('#confForm').hidden = false;
+        enviarCodigo(email);
       }, function (j) { btn.disabled = false; err.textContent = j.erro || 'Não foi possível salvar.'; err.hidden = false; });
+    });
+
+    /* Passo 2: confirmar o e-mail com o código */
+    var cErr = $('#confErro'), cOk = $('#confOk'), cBtn = $('#confBtn'), emailAtual = '';
+    function aviso(el, txt) { cErr.hidden = cOk.hidden = true; if (el) { el.textContent = txt; el.hidden = false; } }
+    function enviarCodigo(email) {
+      emailAtual = email; $('#confEmail').textContent = email; aviso(null);
+      return api('enviar_confirmacao', { email: email }).then(function (j) {
+        $('#confEmail').textContent = j.email || email; aviso(cOk, 'Código enviado. Confira também a caixa de spam.'); $('#confCodigo').focus();
+      }, function (j) { aviso(cErr, j.erro || 'Não foi possível enviar o código.'); if (j.falhou) $('#confPular').hidden = false; });
+    }
+    $('#confReenviar').addEventListener('click', function () { enviarCodigo(emailAtual); });
+    $('#confTrocar').addEventListener('click', function () {
+      $('#confForm').hidden = true; $('#trocaForm').hidden = false;
+      // a senha já foi criada: agora só o e-mail importa
+      ['#campoAtual', '.meter', '.rules'].forEach(function (q) { var e = $(q); if (e) e.hidden = true; });
+      $('#nova').closest('.field').hidden = true; $('#confirma').closest('.field').hidden = true;
+      $('.form-card .kicker').textContent = 'Primeiro acesso · corrigir e-mail'; $('.form-card h2').textContent = 'Qual é o seu e-mail?';
+      $('.form-card .sub').textContent = 'Digite o e-mail certo e mandamos um código novo.';
+      btn.textContent = 'Enviar código'; btn.disabled = false; soEmail = true; $('#emailNovo').focus();
+    });
+    $('#confCodigo').addEventListener('input', function () { this.value = digitos(this.value).slice(0, 6); });
+    $('#confForm').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var c = $('#confCodigo').value; if (c.length !== 6) { aviso(cErr, 'Digite os 6 números do código.'); return; }
+      cBtn.disabled = true;
+      api('confirmar_email', { codigo: c }).then(function () { location.href = 'tutoriais?senha=ok'; },
+        function (j) { cBtn.disabled = false; aviso(cErr, j.erro || 'Não foi possível confirmar.'); });
     });
   }
 

@@ -106,6 +106,11 @@ function migrar(PDO $pdo): void
             if (preg_match('/CREATE TABLE IF NOT EXISTS ' . $t . ' \(.*?\)[^;]*;/s', $sql, $m)) $pdo->exec(adaptar_sql($m[0]));
         }
     }
+    try { $pdo->query('SELECT 1 FROM confirmacoes_email LIMIT 1'); }
+    catch (PDOException $e) {
+        $sql = file_get_contents(__DIR__ . '/schema.sql');
+        if (preg_match('/CREATE TABLE IF NOT EXISTS confirmacoes_email \(.*?\)[^;]*;/s', $sql, $m)) $pdo->exec(adaptar_sql($m[0]));
+    }
     $cpf = so_digitos((string)(config()['admin_cpf'] ?? ''));
     $pdo->prepare('UPDATE usuarios SET dono = CASE WHEN cpf = ? THEN 1 ELSE 0 END')->execute([$cpf]);
     $pdo->prepare('UPDATE usuarios SET admin = 1, ativo = 1 WHERE dono = 1')->execute();

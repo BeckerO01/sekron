@@ -53,6 +53,19 @@ CREATE TABLE IF NOT EXISTS redefinicoes (
   FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+-- Confirmação do e-mail no primeiro acesso (código enviado ao e-mail informado)
+CREATE TABLE IF NOT EXISTS confirmacoes_email (
+  id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  usuario_id INT UNSIGNED NOT NULL,
+  email VARCHAR(160) NOT NULL,
+  codigo_hash VARCHAR(255) NOT NULL,
+  criado_em DATETIME NOT NULL,
+  expira_em DATETIME NOT NULL,
+  tentativas INT UNSIGNED NOT NULL DEFAULT 0,
+  usado TINYINT(1) NOT NULL DEFAULT 0,
+  FOREIGN KEY (usuario_id) REFERENCES usuarios(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 -- Configurações gerais (ex.: WhatsApp de suporte que aparece para os funcionários)
 CREATE TABLE IF NOT EXISTS config (
   chave VARCHAR(40) NOT NULL PRIMARY KEY,

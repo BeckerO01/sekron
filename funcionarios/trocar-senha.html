@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="area.css?v=20261210b">
+  <link rel="stylesheet" href="area.css?v=20261210c">
 </head>
 <body data-page="trocar">
   <section class="auth">
@@ -50,6 +50,11 @@
             <button class="eye" id="olho2" type="button" aria-label="Mostrar senha"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
           </div>
         </div>
+        <div class="field" id="campoEmail" hidden>
+          <label for="emailNovo">Seu e-mail</label>
+          <div class="input"><input id="emailNovo" type="email" autocomplete="email" inputmode="email" maxlength="160" placeholder="voce@exemplo.com"></div>
+          <small class="field-hint">Vamos mandar um código para confirmar. É por ele que você recupera a senha se esquecer.</small>
+        </div>
         <ul class="rules">
           <li data-rule="tam">Pelo menos 8 caracteres</li>
           <li data-rule="mix">Letras e números</li>
@@ -58,9 +63,26 @@
         </ul>
         <button class="btn btn--gold btn--lg btn--block" id="salvar" type="submit" disabled>Salvar e começar</button>
       </form>
+      <form class="form-card" id="confForm" hidden novalidate>
+        <p class="kicker">Primeiro acesso · passo 2 de 2</p>
+        <h2>Confirme o seu e-mail</h2>
+        <p class="sub">Senha criada! Enviamos um código de 6 números para <strong id="confEmail"></strong>. Ele vale por 15 minutos.</p>
+        <p class="alert alert--error" id="confErro" role="alert" hidden></p>
+        <p class="alert alert--ok" id="confOk" role="status" hidden></p>
+        <div class="field">
+          <label for="confCodigo">Código recebido no e-mail</label>
+          <div class="input"><input id="confCodigo" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000"></div>
+        </div>
+        <button class="btn btn--gold btn--lg btn--block" id="confBtn" type="submit">Confirmar e começar</button>
+        <div class="conf-links">
+          <button type="button" class="link-btn" id="confReenviar">Reenviar código</button>
+          <button type="button" class="link-btn" id="confTrocar">Corrigir o e-mail</button>
+          <a class="link-btn" id="confPular" href="tutoriais?senha=ok" hidden>Confirmar depois</a>
+        </div>
+      </form>
     </div>
   </section>
-  <script src="area.js?v=20261209d"></script>
+  <script src="area.js?v=20261210a"></script>
   <script src="../js/cookies.js?v=20261210j"></script>
   <script src="../js/vidro.js?v=3"></script>
 </body>

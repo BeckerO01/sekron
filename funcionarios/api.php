@@ -27,6 +27,8 @@ try {
         case 'sair':        exigir_post($post); $_SESSION = ['csrf' => bin2hex(random_bytes(32))]; session_regenerate_id(true); responder(['ok' => true, 'csrf' => $_SESSION['csrf']]); break;
         case 'trocar_senha':exigir_post($post); acao_trocar_senha($in); break;
         case 'minha_conta': exigir_post($post); acao_minha_conta($in); break;
+        case 'enviar_confirmacao': exigir_post($post); acao_enviar_confirmacao($in); break;
+        case 'confirmar_email':    exigir_post($post); acao_confirmar_email($in); break;
         case 'esqueci':     exigir_post($post); acao_esqueci($in); break;
         case 'redefinir':   exigir_post($post); acao_redefinir($in); break;
         case 'trilha':      acao_trilha(); break;
@@ -154,8 +156,60 @@ function acao_trocar_senha(array $in): void
         if (!password_verify((string)($in['atual'] ?? ''), (string)$st->fetchColumn())) { limite_falha('cpf:' . $u['cpf']); responder(['erro' => 'Senha atual incorreta.'], 422); }
     }
     if ($e = senha_ok($nova, $u['cpf'])) responder(['erro' => $e], 422);
+    // primeiro acesso: o e-mail é obrigatório (é por ele que a pessoa recupera a senha)
+    if ($u['trocar_senha']) {
+        $email = mb_strtolower(texto_limpo($in['email'] ?? '', 160));
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) responder(['erro' => 'Digite um e-mail válido.'], 422);
+    }
     db()->prepare('UPDATE usuarios SET senha_hash = ?, trocar_senha = 0, provisoria_ate = NULL WHERE id = ?')->execute([password_hash($nova, PASSWORD_DEFAULT), $u['id']]);
     responder(['ok' => true]);
+}
+
+/* Confirmação do e-mail: manda um código de 6 dígitos para o e-mail informado.
+   O e-mail só vai para a conta depois que a pessoa digita o código. */
+function acao_enviar_confirmacao(array $in): void
+{
+    $u = exigir_login();
+    $chave = 'conf:' . $u['id'];
+    if ($min = limite_bloqueado($chave)) responder(['erro' => "Muitos envios. Tente de novo em $min min."], 429);
+    $email = mb_strtolower(texto_limpo($in['email'] ?? '', 160));
+    if (!filter_var($email, FILTER_VALIDATE_EMAIL)) responder(['erro' => 'Digite um e-mail válido.'], 422);
+    $st = db()->prepare('SELECT COUNT(*) FROM confirmacoes_email WHERE usuario_id = ? AND usado = 0 AND criado_em > ?');
+    $st->execute([$u['id'], date('Y-m-d H:i:s', time() - 60)]);
+    if ((int)$st->fetchColumn() > 0) responder(['erro' => 'Um código acabou de ser enviado. Aguarde 1 minuto para pedir outro.'], 429);
+    limite_falha($chave); // no máx. 10 envios a cada 10 min por pessoa
+
+    $codigo = str_pad((string)random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+    db()->prepare('UPDATE confirmacoes_email SET usado = 1 WHERE usuario_id = ?')->execute([$u['id']]);
+    db()->prepare('INSERT INTO confirmacoes_email (usuario_id, email, codigo_hash, criado_em, expira_em) VALUES (?,?,?,?,?)')
+        ->execute([$u['id'], $email, password_hash($codigo, PASSWORD_DEFAULT), agora(), date('Y-m-d H:i:s', time() + 15 * 60)]);
+    $enviou = enviar_email_codigo($email, $u['nome'], $codigo, 15, 'email');
+    if (eh_sqlite()) { error_log("[area-funcionario] (teste local) código de confirmação: $codigo"); $enviou = true; }
+    if (!$enviou) {
+        db()->prepare('UPDATE confirmacoes_email SET usado = 1 WHERE usuario_id = ?')->execute([$u['id']]);
+        responder(['erro' => 'Não conseguimos enviar o e-mail agora. Confira o endereço ou tente mais tarde.', 'falhou' => true], 502);
+    }
+    responder(['ok' => true, 'email' => mascarar_email($email)]);
+}
+
+function acao_confirmar_email(array $in): void
+{
+    $u = exigir_login();
+    if ($min = limite_bloqueado('cpf:' . $u['cpf'])) responder(['erro' => "Muitas tentativas. Tente de novo em $min min."], 429);
+    $codigo = so_digitos(texto_limpo($in['codigo'] ?? '', 10));
+    $st = db()->prepare('SELECT * FROM confirmacoes_email WHERE usuario_id = ? AND usado = 0 AND expira_em > ? ORDER BY id DESC LIMIT 1');
+    $st->execute([$u['id'], agora()]);
+    $r = $st->fetch();
+    if (!$r || $r['tentativas'] >= 5) responder(['erro' => 'Código vencido. Peça um novo.'], 422);
+    if (!password_verify($codigo, $r['codigo_hash'])) {
+        db()->prepare('UPDATE confirmacoes_email SET tentativas = tentativas + 1 WHERE id = ?')->execute([$r['id']]);
+        limite_falha('cpf:' . $u['cpf']);
+        responder(['erro' => 'Código incorreto.'], 422);
+    }
+    db()->prepare('UPDATE confirmacoes_email SET usado = 1 WHERE usuario_id = ?')->execute([$u['id']]);
+    db()->prepare('UPDATE usuarios SET email = ? WHERE id = ?')->execute([$r['email'], $u['id']]);
+    registrar_acesso((int)$u['id'], $u['cpf'], 'email_confirmado', 'E-mail confirmado pelo código');
+    responder(['ok' => true, 'email' => $r['email']]);
 }
 
 /* Esqueci a senha: quem tem e-mail cadastrado recebe um código nele;

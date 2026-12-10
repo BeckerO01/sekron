@@ -344,3 +344,8 @@ body[data-page="admin"] .container { max-width: 1440px; }
 .tbl .acoes .btn--sm { --h: 34px; padding: 0 12px; font-size: 13px; }
 .tbl .mini-bar { min-width: 100px; }
 .tbl tr.is-susp td { background: rgba(255,90,78,.05); }
+/* Primeiro acesso: confirmação do e-mail */
+.field-hint { display: block; margin-top: 6px; color: #77736a; font-size: 12.5px; line-height: 1.45; }
+.conf-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px; margin-top: 16px; }
+.link-btn { background: none; border: 0; padding: 4px 0; color: #6b4e00; font: 600 13.5px var(--f-body, sans-serif); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.link-btn:hover { color: #15161a; }
