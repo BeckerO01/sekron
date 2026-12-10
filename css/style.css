@@ -1430,16 +1430,26 @@ html:not(.js) .route-svg, html:not(.js) .route-dot { display: none; }
     radial-gradient(circle at 50% 75%, rgba(255,255,255,.7) 0 14%, transparent 15%), radial-gradient(circle at 75% 65%, rgba(255,255,255,.8) 0 11%, transparent 12%), radial-gradient(circle at 40% 30%, rgba(255,255,255,.6) 0 10%, transparent 11%);
   filter: blur(6px); opacity: 0; animation: mauPuf .9s ease-out forwards; }
 .wa-float.is-fora { opacity: 0; visibility: hidden; pointer-events: none; }
-.wa-float.is-volta .wa-float__img { animation: mauVolta .6s cubic-bezier(.16,1,.3,1) both; }
+.wa-float.is-volta .wa-float__img { animation: mauVolta 1.1s linear both; }
 @keyframes mauTchau {
   0% { transform: rotate(0); } 12% { transform: rotate(-7deg); } 24% { transform: rotate(5deg); } 36% { transform: rotate(-7deg); } 48% { transform: rotate(4deg); }
   60% { transform: rotate(0) scale(1); opacity: 1; filter: drop-shadow(-6px 0 18px rgba(0,0,0,.45)) blur(0); }
   100% { transform: translate(-60px, -30px) rotate(-12deg) scale(.25); opacity: 0; filter: blur(10px); }
 }
 @keyframes mauPuf { 0%, 50% { opacity: 0; transform: scale(.4); } 70% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: translate(-50px, -20px) scale(1.5); } }
-@keyframes mauVolta { from { opacity: 0; transform: translateY(30px) scale(.9); } to { opacity: 1; transform: none; } }
+/* volta: cai de cima num movimento só, bate no chão e dá uma tremidinha leve */
+@keyframes mauVolta {
+  0% { opacity: 0; transform: translateY(-110vh); animation-timing-function: cubic-bezier(.55,0,1,.45); }
+  8% { opacity: 1; }
+  62% { transform: translateY(0) scaleY(1); animation-timing-function: ease-out; }
+  68% { transform: translateY(0) scaleX(1.04) scaleY(.95); }
+  76% { transform: translateY(-6px) rotate(-1.5deg); }
+  84% { transform: translateY(0) rotate(1.2deg); }
+  92% { transform: translateY(-1px) rotate(-.5deg); }
+  100% { opacity: 1; transform: none; }
+}
 /* o tchau do mascote roda mesmo com animações reduzidas no sistema (pedido do dono) */
 @media (prefers-reduced-motion: reduce) {
   .wa-float.is-tchau .wa-float__img, .wa-float.is-tchau::after { animation-duration: .9s !important; }
-  .wa-float.is-volta .wa-float__img { animation-duration: .6s !important; }
+  .wa-float.is-volta .wa-float__img { animation-duration: 1.1s !important; }
 }

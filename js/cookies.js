@@ -47,25 +47,10 @@
   box.addEventListener('click', function (e) {
     var b = e.target.closest('[data-v]'); if (!b) return;
     set(b.getAttribute('data-v'));
-    if (b.getAttribute('data-v') === 'todos') { quack(); box.classList.add('is-comendo'); }
     if (b.getAttribute('data-v') === 'essenciais') { limparExtras(); window.addEventListener('pagehide', limparExtras); }
-    var esperar = box.classList.contains('is-comendo') ? 800 : 0;
-    setTimeout(function () { box.classList.add('is-out'); setTimeout(function () { box.remove(); }, 400); }, esperar);
+    box.classList.add('is-out');
+    setTimeout(function () { box.remove(); }, 400);
   });
-  // "Quack, quack, quack, quack": barulhinho de quem está comendo o cookie (gerado no navegador, sem arquivo)
-  function quack() {
-    try {
-      var c = new (window.AudioContext || window.webkitAudioContext)(), t0 = c.currentTime + 0.02;
-      for (var k = 0; k < 4; k++) {
-        var t = t0 + k * 0.19, o = c.createOscillator(), f = c.createBiquadFilter(), g = c.createGain();
-        o.type = 'sawtooth'; o.frequency.setValueAtTime(380 + (k % 2) * 30, t); o.frequency.exponentialRampToValueAtTime(240, t + 0.13);
-        f.type = 'bandpass'; f.frequency.setValueAtTime(1100, t); f.frequency.linearRampToValueAtTime(800, t + 0.13); f.Q.value = 4;
-        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.35, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.14);
-        o.connect(f); f.connect(g); g.connect(c.destination); o.start(t); o.stop(t + 0.15);
-      }
-      setTimeout(function () { try { c.close(); } catch (e) {} }, 1200);
-    } catch (e) {}
-  }
   function mostrar() {
     document.body.appendChild(box);
     if (!document.querySelector('script[src*="liquid-glass.min.js"]')) document.head.appendChild(lg);
