@@ -659,6 +659,20 @@
     });
   }
 
+  // Hero: pontos de luz bem fracos espalhados no fundo, piscando devagar em tempos diferentes
+  $$(".hero-glow").forEach((g) => {
+    const n = innerWidth < 700 ? 18 : 36;
+    for (let i = 0; i < n; i++) {
+      const b = document.createElement("b");
+      const ouro = Math.random() < 0.45;
+      b.style.cssText = "left:" + (Math.random() * 100).toFixed(2) + "%;top:" + (Math.random() * 100).toFixed(2) + "%;" +
+        "--s:" + (1.5 + Math.random() * 2).toFixed(1) + "px;--o:" + (0.25 + Math.random() * 0.35).toFixed(2) + ";" +
+        "--c:" + (ouro ? "rgba(250,190,33,.9)" : "rgba(255,255,255,.85)") + ";" +
+        "--d:" + (4 + Math.random() * 5).toFixed(1) + "s;--atraso:" + (-Math.random() * 9).toFixed(1) + "s";
+      g.appendChild(b);
+    }
+  });
+
   // Hero: a palavra SEKRON gigante do fundo só aparece num círculo que segue o mouse.
   // No celular aparece onde a pessoa toca e, parada, o círculo passeia devagar sozinho.
   $$(".hero-word").forEach((heroWord) => {
