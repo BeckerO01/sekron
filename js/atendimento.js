@@ -522,8 +522,7 @@
   }
   function mascoteTchau(depois) {
     var fab = document.querySelector(".wa-float");
-    var calmo = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!fab || calmo) { if (fab) fab.classList.add("is-fora"); return depois(); }
+    if (!fab) return depois(); // o dono pediu o tchau sempre, mesmo com "animações do Windows" desligadas
     if (fab.classList.contains("is-tchau")) return;
     fab.classList.remove("is-volta"); fab.classList.add("is-tchau"); somPuf();
     setTimeout(function () { fab.classList.add("is-fora"); fab.classList.remove("is-tchau"); depois(); }, 900);

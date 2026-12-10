@@ -1438,3 +1438,8 @@ html:not(.js) .route-svg, html:not(.js) .route-dot { display: none; }
 }
 @keyframes mauPuf { 0%, 50% { opacity: 0; transform: scale(.4); } 70% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: translate(-50px, -20px) scale(1.5); } }
 @keyframes mauVolta { from { opacity: 0; transform: translateY(30px) scale(.9); } to { opacity: 1; transform: none; } }
+/* o tchau do mascote roda mesmo com animações reduzidas no sistema (pedido do dono) */
+@media (prefers-reduced-motion: reduce) {
+  .wa-float.is-tchau .wa-float__img, .wa-float.is-tchau::after { animation-duration: .9s !important; }
+  .wa-float.is-volta .wa-float__img { animation-duration: .6s !important; }
+}
