@@ -87,7 +87,7 @@ export default function Header({
                   href={item.href}
                   active={item.isActive}
                   className={cn(
-                    "inline-flex h-7 items-center rounded-full px-4 text-sm font-medium text-white/55 transition-colors hover:text-white",
+                    "inline-flex h-7 items-center whitespace-nowrap rounded-full px-4 text-sm font-medium text-white/55 transition-colors hover:text-white",
                     item.isActive && "bg-[#0b0b0c] text-white",
                   )}
                 >
