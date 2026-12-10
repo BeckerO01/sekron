@@ -70,13 +70,16 @@
     });
   }
 
+  /* Depois do login: senha nova (1º acesso) e depois o e-mail confirmado */
+  function destino(u) { return u.trocar ? 'trocar-senha' : (!u.emailOk ? 'trocar-senha?email=1' : 'tutoriais'); }
+
   /* ---------- Login ---------- */
   function paginaLogin() {
     var form = $('#loginForm'), user = $('#cpf'), pass = $('#senha'), err = $('#loginErro');
     var rec = $('#recForm'), recCpf = $('#recCpf'), recErr = $('#recErro'), recBtn = $('#recBtn'), modo = 'cpf';
     olho($('#olho'), pass);
     iniciar().then(function (j) {
-      if (j.usuario) location.href = j.usuario.trocar ? 'trocar-senha' : 'tutoriais';
+      if (j.usuario) location.href = destino(j.usuario);
     }, function (j) { erro(j.erro || 'Servidor indisponível.'); });
 
     function erro(msg) { err.textContent = msg; err.hidden = false; user.classList.add('is-error'); }
@@ -95,7 +98,7 @@
       if (!s) return erro('Digite a sua senha.');
       btn.disabled = true;
       api('login', { cpf: digitos(u), senha: s }).then(function (j) {
-        location.href = j.usuario.trocar ? 'trocar-senha' : 'tutoriais';
+        location.href = destino(j.usuario);
       }, function (j) { btn.disabled = false; pass.value = ''; erro(j.erro || 'Não foi possível entrar.'); });
     });
 
@@ -146,6 +149,7 @@
       var s = j.usuario;
       if (!s) { location.href = './'; return; }
       cpf = s.cpf; voluntaria = !s.trocar;
+      if (!s.trocar && /[?&]email=1/.test(location.search) && !s.emailOk) return etapaEmail(s);
       $('#nomeTroca').textContent = s.nome.split(' ')[0];
       if (voluntaria) {
         $('#campoAtual').hidden = false;
@@ -175,8 +179,37 @@
       if (btn.disabled) return;
       btn.disabled = true; err.hidden = true;
       api('trocar_senha', { nova: nova.value, atual: voluntaria ? $('#atual').value : undefined }).then(function () {
-        location.href = 'tutoriais?senha=ok';
+        if (voluntaria) { location.href = 'tutoriais?senha=ok'; return; }
+        iniciar().then(function (j) { if (j.usuario && !j.usuario.emailOk) etapaEmail(j.usuario); else location.href = 'tutoriais?senha=ok'; });
       }, function (j) { btn.disabled = false; err.textContent = j.erro || 'Não foi possível salvar.'; err.hidden = false; });
+    });
+  }
+
+  /* 1º acesso, etapa 2: cadastrar o e-mail e confirmar com o código que chega nele */
+  function etapaEmail(s) {
+    $('#trocaForm').hidden = true;
+    var f = $('#emailForm'), em = $('#eEmail'), cod = $('#eCodigo'), err = $('#emailErro'), ok = $('#emailOk'), btn = $('#eEnviar'), btnC = $('#eConfirmar');
+    f.hidden = false; em.value = s.email || ''; em.focus();
+    function erro(m) { ok.hidden = true; err.textContent = m; err.hidden = false; }
+    function enviar() {
+      var v = em.value.trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) return erro('Digite um e-mail válido.');
+      btn.disabled = true; err.hidden = true;
+      api('email_enviar', { email: v }).then(function (j) {
+        btn.disabled = false;
+        if (!j.enviado) { erro('Não consegui enviar o e-mail agora. Confira o endereço ou tente mais tarde.'); $('#ePular').hidden = false; return; }
+        ok.textContent = 'Enviamos um código de 6 números para ' + j.email + '. Veja também a caixa de spam.'; ok.hidden = false;
+        $('#eEtapaCodigo').hidden = false; btn.textContent = 'Reenviar código'; cod.focus();
+      }, function (j) { btn.disabled = false; erro(j.erro || 'Não foi possível enviar.'); });
+    }
+    btn.addEventListener('click', enviar);
+    em.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); enviar(); } });
+    cod.addEventListener('input', function () { cod.value = digitos(cod.value).slice(0, 6); btnC.disabled = cod.value.length !== 6; });
+    f.addEventListener('submit', function (e) {
+      e.preventDefault(); if (btnC.disabled) return;
+      btnC.disabled = true; err.hidden = true;
+      api('email_confirmar', { codigo: cod.value }).then(function () { location.href = 'tutoriais?senha=ok'; },
+        function (j) { btnC.disabled = false; erro(j.erro || 'Código incorreto.'); });
     });
   }
 

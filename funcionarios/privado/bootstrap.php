@@ -106,6 +106,12 @@ function migrar(PDO $pdo): void
             if (preg_match('/CREATE TABLE IF NOT EXISTS ' . $t . ' \(.*?\)[^;]*;/s', $sql, $m)) $pdo->exec(adaptar_sql($m[0]));
         }
     }
+    try { $pdo->query('SELECT email_confirmado FROM usuarios LIMIT 1'); }
+    catch (PDOException $e) { try { $pdo->exec('ALTER TABLE usuarios ADD COLUMN email_confirmado TINYINT(1) NOT NULL DEFAULT 0'); } catch (PDOException $e2) {} }
+    try { $pdo->query('SELECT 1 FROM confirmacoes_email LIMIT 1'); }
+    catch (PDOException $e) {
+        if (preg_match('/CREATE TABLE IF NOT EXISTS confirmacoes_email \(.*?\)[^;]*;/s', file_get_contents(__DIR__ . '/schema.sql'), $m)) $pdo->exec(adaptar_sql($m[0]));
+    }
     $cpf = so_digitos((string)(config()['admin_cpf'] ?? ''));
     $pdo->prepare('UPDATE usuarios SET dono = CASE WHEN cpf = ? THEN 1 ELSE 0 END')->execute([$cpf]);
     $pdo->prepare('UPDATE usuarios SET admin = 1, ativo = 1 WHERE dono = 1')->execute();
@@ -186,7 +192,7 @@ function iniciar_sessao(): void
 function usuario_atual(): ?array
 {
     if (empty($_SESSION['uid'])) return null;
-    $st = db()->prepare('SELECT id, cpf, nome, area, email, telefone, trocar_senha, admin, dono FROM usuarios WHERE id = ? AND ativo = 1');
+    $st = db()->prepare('SELECT id, cpf, nome, area, email, email_confirmado, telefone, trocar_senha, admin, dono FROM usuarios WHERE id = ? AND ativo = 1');
     $st->execute([$_SESSION['uid']]);
     $u = $st->fetch();
     if (!$u) { $_SESSION = ['csrf' => $_SESSION['csrf']]; return null; }

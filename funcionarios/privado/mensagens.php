@@ -3,8 +3,10 @@
 declare(strict_types=1);
 
 /* ---------- E-mail ---------- */
-function email_codigo_html(string $nome, string $codigo, int $minutos, string $logoSrc): string
+function email_codigo_html(string $nome, string $codigo, int $minutos, string $logoSrc, string $para = 'senha'): string
 {
+    $uso = $para === 'email' ? 'confirmar o seu e-mail na área do funcionário do Grupo Sekron' : 'criar uma senha nova na área do funcionário do Grupo Sekron';
+    $naoFoi = $para === 'email' ? 'Ignore este e-mail. Ninguém vai usar este endereço sem o código' : 'Ignore este e-mail. Sua senha continua a mesma';
     $primeiro = htmlspecialchars(explode(' ', trim($nome))[0] ?: 'tudo bem', ENT_QUOTES, 'UTF-8');
     $digitos = '';
     foreach (str_split($codigo) as $d) {
@@ -27,11 +29,11 @@ function email_codigo_html(string $nome, string $codigo, int $minutos, string $l
       <div style="height:3px;width:40px;background:#fabe21;border-radius:3px;margin-bottom:22px"></div>
       <div style="font:600 12px Arial,Helvetica,sans-serif;letter-spacing:2px;text-transform:uppercase;color:#fabe21">Área do funcionário</div>
       <h1 style="margin:10px 0 14px;font:700 26px/1.2 Arial,Helvetica,sans-serif;color:#f3f1ea">Olá, $primeiro. Aqui está o seu código.</h1>
-      <p style="margin:0 0 26px;font:400 15px/1.6 Arial,Helvetica,sans-serif;color:#b9b6ab">Use este código para criar uma senha nova na área do funcionário do Grupo Sekron.</p>
+      <p style="margin:0 0 26px;font:400 15px/1.6 Arial,Helvetica,sans-serif;color:#b9b6ab">Use este código para $uso.</p>
       <table role="presentation" cellpadding="0" cellspacing="0" align="center" style="margin:0 auto 26px"><tr>$digitos</tr></table>
       <p style="margin:0 0 24px;text-align:center;font:400 13px Arial,Helvetica,sans-serif;color:#9b998f">Vale por <strong style="color:#f3f1ea">$minutos minutos</strong> e só pode ser usado uma vez.</p>
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td style="background:#15130c;border:1px solid #3a3220;border-radius:12px;padding:14px 16px;font:400 13.5px/1.55 Arial,Helvetica,sans-serif;color:#d9d4c2">
-        <strong style="color:#fabe21">Não foi você?</strong> Ignore este e-mail. Sua senha continua a mesma, e a Sekron nunca pede este código por telefone.
+        <strong style="color:#fabe21">Não foi você?</strong> $naoFoi, e a Sekron nunca pede este código por telefone.
       </td></tr></table>
     </td></tr>
     <tr><td align="center" style="padding:22px 8px 0;font:400 12px/1.6 Arial,Helvetica,sans-serif;color:#6f6d66">
@@ -78,6 +80,13 @@ function enviar_email(string $para, string $assuntoTxt, string $html, string $te
     $ok = @mail($para, $assunto, $corpo, $hdr, $de ? '-f' . $de : '');
     if (!$ok) error_log('[area-funcionario] falha ao enviar e-mail: ' . $assuntoTxt);
     return $ok;
+}
+
+function enviar_email_confirmacao(string $para, string $nome, string $codigo, int $minutos): bool
+{
+    $primeiro = explode(' ', trim($nome))[0] ?: '';
+    $txt = "Olá, $primeiro.\n\nSeu código para confirmar este e-mail na área do funcionário do Grupo Sekron é: $codigo\n\nVale por $minutos minutos.\n\nNão foi você? Ignore este e-mail.\n\nGrupo Sekron";
+    return enviar_email($para, "$codigo é o código para confirmar seu e-mail | Grupo Sekron", email_codigo_html($nome, $codigo, $minutos, 'cid:logo-sekron', 'email'), $txt);
 }
 
 function enviar_email_codigo(string $para, string $nome, string $codigo, int $minutos): bool
