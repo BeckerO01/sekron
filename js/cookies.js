@@ -16,7 +16,7 @@
   var base = (document.currentScript && document.currentScript.src.replace(/js\/cookies\.js.*$/, '')) || '/';
   var css = document.createElement('link');
   css.rel = 'stylesheet';
-  css.href = base + 'css/cookies.css?v=20261210c';
+  css.href = base + 'css/cookies.css?v=20261210e';
   document.head.appendChild(css);
 
   var box = document.createElement('div');
