@@ -1495,3 +1495,5 @@ html:not(.js) .route-svg, html:not(.js) .route-dot { display: none; }
   .hero-word { -webkit-mask-image: radial-gradient(circle 150px at var(--x) var(--y), #000 0%, rgba(0,0,0,.6) 45%, transparent 100%);
     mask-image: radial-gradient(circle 150px at var(--x) var(--y), #000 0%, rgba(0,0,0,.6) 45%, transparent 100%); }
 }
+/* subtítulo da hero em 2 linhas no desktop */
+@media (min-width: 861px) { .hero--stage .hero-lead { max-width: 900px; } }
