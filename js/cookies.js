@@ -17,7 +17,7 @@
   function addCss(href) { var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = href; document.head.appendChild(l); }
   // Vidro líquido estilo Apple: biblioteca liquid-glass (MIT, Asimov Academy), servida pelo próprio site
   addCss(base + 'assets/vendor/liquid-glass/liquid-glass.min.css?v=1');
-  addCss(base + 'css/cookies.css?v=20261210g');
+  addCss(base + 'css/cookies.css?v=20261210h');
   var lg = document.createElement('script');
   lg.src = base + 'assets/vendor/liquid-glass/liquid-glass.min.js?v=1';
   lg.defer = true;
@@ -25,12 +25,17 @@
   var box = document.createElement('div');
   box.className = 'sk-cookies glass';
   box.setAttribute('data-glass-appearance', 'dark');
-  box.setAttribute('data-glass-refraction', '28');
+  // lente de verdade: a borda curva puxa e distorce o que está em volta
+  box.setAttribute('data-glass', 'clear');
+  box.setAttribute('data-glass-dim', '');
+  box.setAttribute('data-glass-refraction', '60');
+  box.setAttribute('data-glass-bezel', '32');
+  box.setAttribute('data-glass-dispersion', '0.12');
   box.setAttribute('role', 'dialog');
   box.setAttribute('aria-live', 'polite');
   box.setAttribute('aria-labelledby', 'skCookiesTit');
   box.innerHTML =
-    '<div class="sk-cookies__foto"><img src="' + base + 'assets/img/cookie-vigilante.webp" alt="Vigilante da Sekron oferecendo um cookie" width="340" height="420" decoding="async"></div>' +
+    '<div class="sk-cookies__foto"><img src="' + base + 'assets/img/cookie-vigilante.webp?v=2" alt="Vigilante da Sekron oferecendo um cookie" width="340" height="420" decoding="async"></div>' +
     '<div class="sk-cookies__corpo">' +
       '<h2 class="sk-cookies__tit" id="skCookiesTit">Aceita um cookie?</h2>' +
       '<p class="sk-cookies__txt">Os cookies são usados somente para melhorar o site.</p>' +
