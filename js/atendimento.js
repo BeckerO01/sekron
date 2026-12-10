@@ -397,6 +397,7 @@
   function acoes(ids) {
     return ids.map(function (id) {
       var p = id.split(":");
+      if (p[0] === "url") { var U = id.slice(4).split("|"); return { ic: "link", label: U[1], acao: function () { location.href = U[0]; } }; }
       if (p[0] === "link") { var L = LINKS[p[1]]; return { ic: "link", label: L[1], acao: function () { location.href = L[0]; } }; }
       if (p[0] === "fluxo") return { ic: p[1], label: FLUXOS[p[1]].label, acao: function () { iniciarFluxo(p[1]); } };
       return { ic: p[1] === "servicos" || p[1] === "contato" ? p[1] : "faq", label: ROTULOS_FAQ[p[1]] || p[1], acao: function () { responder(CONTEXTO.filter(function (i) { return i.id === p[1]; })[0]); } };
@@ -431,7 +432,15 @@
       if (achou) { var f = estado.escolher; estado.opcoes = null; f(achou); return; }
     }
     ultimaPergunta = v;
+    // Cérebro (js/mauricio-cerebro.js): conversa, memória e busca no conteúdo do site
+    var r = window.MauricioCerebro ? window.MauricioCerebro.pensar(v) : null;
+    if (r) { mostrar(r); return; }
     responder(buscar(v));
+  }
+  function mostrar(r) {
+    estado = null; input.placeholder = "Escreva sua dúvida...";
+    if (r.fluxo && FLUXOS[r.fluxo]) return iniciarFluxo(r.fluxo);
+    bot(r.msgs).then(function () { if (r.menu && !(r.botoes && r.botoes.length)) menu(); else botoes(acoes(r.botoes || [])); });
   }
 
   function iniciarFluxo(k) { estado = { fluxo: FLUXOS[k], i: 0, dados: {} }; passo(); }
@@ -481,5 +490,5 @@
     try { if (sessionStorage.getItem("sekron_balao")) fab.classList.add("is-visto"); } catch (e) {}
     fab.addEventListener("click", function () { fab.classList.add("is-visto"); try { sessionStorage.setItem("sekron_balao", "1"); } catch (e) {} });
   })();
-  window.SekronBot = { abrir: abrir, buscar: buscar };
+  window.SekronBot = { abrir: abrir, buscar: buscar, contexto: CONTEXTO };
 })();
