@@ -444,6 +444,10 @@ html.returning .preloader { opacity: 0; } /* visitante que volta: só aparece se
 .hs-progress span { display: block; height: 100%; background: var(--gold); transform: scaleX(0); transform-origin: left; }
 @keyframes hsTimer { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 
+/* Computador: painéis estreitos, em pé (formato parecido com o do celular), em vez de quadrados */
+@media (min-width: 861px) {
+  .svc { flex-basis: clamp(300px, calc((100svh - 70px) * .6), 460px); }
+}
 @media (max-width: 860px) {
   .hs { flex-direction: column; height: auto; min-height: 0; padding-top: 0; }
   .hs-intro { width: 100%; height: auto; padding: 96px 24px 40px; }
