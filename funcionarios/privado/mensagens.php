@@ -17,13 +17,11 @@ function email_codigo_html(string $nome, string $codigo, int $minutos, string $l
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark light"><title>Seu código de acesso</title></head>
 <body style="margin:0;padding:0;background:#07080a">
-<div style="display:none;max-height:0;overflow:hidden;opacity:0">Seu código é $codigo. Vale por $minutos minutos.</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#07080a">
 <tr><td align="center" style="padding:32px 16px">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px">
     <tr><td align="center" style="padding:0 0 24px">
-      <img src="$logoSrc" width="84" height="84" alt="Grupo Sekron" style="display:block;border:0">
-      <div style="margin-top:10px;font:700 13px Arial,Helvetica,sans-serif;letter-spacing:4px;color:#f3f1ea">GRUPO SEKRON</div>
+      <div style="font:700 13px Arial,Helvetica,sans-serif;letter-spacing:4px;color:#f3f1ea">GRUPO SEKRON</div>
     </td></tr>
     <tr><td style="background:#0c0e11;border:1px solid #2a2416;border-radius:20px;padding:36px 32px">
       <div style="height:3px;width:40px;background:#fabe21;border-radius:3px;margin-bottom:22px"></div>
@@ -33,7 +31,7 @@ function email_codigo_html(string $nome, string $codigo, int $minutos, string $l
       <table role="presentation" cellpadding="0" cellspacing="0" align="center" style="margin:0 auto 26px"><tr>$digitos</tr></table>
       <p style="margin:0 0 24px;text-align:center;font:400 13px Arial,Helvetica,sans-serif;color:#9b998f">Vale por <strong style="color:#f3f1ea">$minutos minutos</strong> e só pode ser usado uma vez.</p>
       <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td style="background:#15130c;border:1px solid #3a3220;border-radius:12px;padding:14px 16px;font:400 13.5px/1.55 Arial,Helvetica,sans-serif;color:#d9d4c2">
-        <strong style="color:#fabe21">Não foi você?</strong> $naoFoi, e a Sekron nunca pede este código por telefone.
+        <strong style="color:#fabe21">Não foi você?</strong> $naoFoi.
       </td></tr></table>
     </td></tr>
     <tr><td align="center" style="padding:22px 8px 0;font:400 12px/1.6 Arial,Helvetica,sans-serif;color:#6f6d66">
@@ -52,30 +50,24 @@ function email_codigo_texto(string $nome, string $codigo, int $minutos): string
         . "Vale por $minutos minutos e só pode ser usado uma vez.\n\nNão foi você? Ignore este e-mail. Sua senha continua a mesma.\n\nGrupo Sekron";
 }
 
-/* Envia HTML + texto, com o logo embutido (aparece mesmo sem o site no ar). */
+/* Envia texto + HTML simples (sem anexo). */
 function enviar_email(string $para, string $assuntoTxt, string $html, string $texto): bool
 {
     $para = trim($para);
     if (!filter_var($para, FILTER_VALIDATE_EMAIL) || preg_match('/[\r\n]/', $para)) return false; // bloqueia injeção de cabeçalho
     $de = (string)(config()['email_remetente'] ?? '');
     if (!filter_var($de, FILTER_VALIDATE_EMAIL)) $de = '';
-    $logo = __DIR__ . '/../../assets/img/logo.png';
     $b1 = 'alt_' . bin2hex(random_bytes(8));
-    $b2 = 'rel_' . bin2hex(random_bytes(8));
     $assunto = '=?UTF-8?B?' . base64_encode($assuntoTxt) . '?=';
+    $tipo = "Content-Type: multipart/alternative; boundary=\"$b1\"\r\n";
 
-    $hdr = "MIME-Version: 1.0\r\nContent-Type: multipart/related; boundary=\"$b2\"\r\n";
+    $hdr = "MIME-Version: 1.0\r\n" . $tipo;
     if ($de) $hdr .= 'From: =?UTF-8?B?' . base64_encode('Grupo Sekron') . "?= <$de>\r\nReply-To: $de\r\n";
 
-    $corpo = "--$b2\r\nContent-Type: multipart/alternative; boundary=\"$b1\"\r\n\r\n"
-        . "--$b1\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n" . chunk_split(base64_encode($texto)) . "\r\n"
+    // Só texto + HTML simples, sem imagem anexada nem texto escondido (o filtro anti-spam da Hostinger barrava)
+    $corpo = "--$b1\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n" . chunk_split(base64_encode($texto)) . "\r\n"
         . "--$b1\r\nContent-Type: text/html; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n" . chunk_split(base64_encode($html)) . "\r\n"
         . "--$b1--\r\n";
-    if (is_file($logo)) {
-        $corpo .= "--$b2\r\nContent-Type: image/png; name=\"logo.png\"\r\nContent-Transfer-Encoding: base64\r\nContent-ID: <logo-sekron>\r\nContent-Disposition: inline; filename=\"logo.png\"\r\n\r\n"
-            . chunk_split(base64_encode((string)file_get_contents($logo))) . "\r\n";
-    }
-    $corpo .= "--$b2--\r\n";
 
     $smtp = config()['smtp'] ?? null;
     if (is_array($smtp) && !empty($smtp['host']) && !empty($smtp['usuario'])) {
@@ -84,7 +76,7 @@ function enviar_email(string $para, string $assuntoTxt, string $html, string $te
         $dom = substr(strrchr($de, '@') ?: '@sekron.local', 1);
         $hdrSmtp = 'Date: ' . date('r') . "\r\nMessage-ID: <" . bin2hex(random_bytes(12)) . "@$dom>\r\n"
             . 'From: =?UTF-8?B?' . base64_encode('Grupo Sekron') . "?= <$de>\r\nReply-To: $de\r\nTo: <$para>\r\nSubject: $assunto\r\n"
-            . "MIME-Version: 1.0\r\nContent-Type: multipart/related; boundary=\"$b2\"\r\n";
+            . "MIME-Version: 1.0\r\n" . $tipo;
         $ok = smtp_enviar($smtp, $de, $para, $hdrSmtp . "\r\n" . $corpo);
     } else {
         $ok = @mail($para, $assunto, $corpo, $hdr, $de ? '-f' . $de : '');
@@ -128,13 +120,13 @@ function enviar_email_confirmacao(string $para, string $nome, string $codigo, in
 {
     $primeiro = explode(' ', trim($nome))[0] ?: '';
     $txt = "Olá, $primeiro.\n\nSeu código para confirmar este e-mail na área do funcionário do Grupo Sekron é: $codigo\n\nVale por $minutos minutos.\n\nNão foi você? Ignore este e-mail.\n\nGrupo Sekron";
-    return enviar_email($para, "$codigo é o código para confirmar seu e-mail | Grupo Sekron", email_codigo_html($nome, $codigo, $minutos, 'cid:logo-sekron', 'email'), $txt);
+    return enviar_email($para, "Confirmação de e-mail - Área do funcionário Grupo Sekron", email_codigo_html($nome, $codigo, $minutos, '', 'email'), $txt);
 }
 
 function enviar_email_codigo(string $para, string $nome, string $codigo, int $minutos): bool
 {
-    return enviar_email($para, "$codigo é o seu código | Grupo Sekron",
-        email_codigo_html($nome, $codigo, $minutos, 'cid:logo-sekron'), email_codigo_texto($nome, $codigo, $minutos));
+    return enviar_email($para, "Código para nova senha - Área do funcionário Grupo Sekron",
+        email_codigo_html($nome, $codigo, $minutos, ''), email_codigo_texto($nome, $codigo, $minutos));
 }
 
 /* Alerta de segurança (login estranho, bloqueios) */
@@ -149,7 +141,7 @@ function email_alerta_html(string $titulo, string $detalhe, string $logoSrc): st
 <body style="margin:0;padding:0;background:#07080a">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#07080a"><tr><td align="center" style="padding:32px 16px">
   <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px">
-    <tr><td align="center" style="padding:0 0 24px"><img src="$logoSrc" width="72" height="72" alt="Grupo Sekron" style="display:block;border:0"></td></tr>
+    <tr><td align="center" style="padding:0 0 24px"><div style="font:700 13px Arial,Helvetica,sans-serif;letter-spacing:4px;color:#f3f1ea">GRUPO SEKRON</div></td></tr>
     <tr><td style="background:#0c0e11;border:1px solid #4a1f1b;border-radius:20px;padding:32px">
       <div style="font:600 12px Arial,Helvetica,sans-serif;letter-spacing:2px;text-transform:uppercase;color:#ff5a4e">Alerta de segurança</div>
       <h1 style="margin:10px 0 16px;font:700 22px/1.25 Arial,Helvetica,sans-serif;color:#f3f1ea">$t</h1>
@@ -164,7 +156,7 @@ HTML;
 
 function enviar_email_alerta(string $para, string $titulo, string $detalhe): bool
 {
-    return enviar_email($para, "Alerta: $titulo | Grupo Sekron", email_alerta_html($titulo, $detalhe, 'cid:logo-sekron'), "$titulo\n\n$detalhe\n\nGrupo Sekron");
+    return enviar_email($para, "Alerta: $titulo | Grupo Sekron", email_alerta_html($titulo, $detalhe, ''), "$titulo\n\n$detalhe\n\nGrupo Sekron");
 }
 
 function mascarar_email(string $email): string
