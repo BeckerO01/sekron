@@ -156,7 +156,7 @@ header('X-Frame-Options: DENY');
   </main>
 
   <script src="area.js?v=20261209d"></script>
-  <script src="admin.js?v=20261209d"></script>
+  <script src="admin.js?v=20261210e"></script>
   <script src="../js/cookies.js?v=20261210j"></script>
   <script src="../js/vidro.js?v=3"></script>
 </body>

@@ -169,7 +169,7 @@
 
   /* ---------- Acessos ---------- */
   var ACESSOS = [];
-  var RES = { ok: ['Entrou', 'tag--ok'], senha_errada: ['Senha errada', 'tag--warn'], cpf_desconhecido: ['CPF não cadastrado', 'tag--warn'], bloqueado: ['Bloqueado', 'tag--bad'], provisoria_vencida: ['Senha provisória vencida', 'tag--off'], senha_redefinida: ['Senha redefinida', 'tag--off'] };
+  var RES = { ok: ['Entrou', 'tag--ok'], senha_errada: ['Senha errada', 'tag--warn'], cpf_desconhecido: ['CPF não cadastrado', 'tag--warn'], bloqueado: ['Bloqueado', 'tag--bad'], provisoria_vencida: ['Senha provisória vencida', 'tag--off'], senha_redefinida: ['Senha redefinida', 'tag--off'], email_confirmado: ['E-mail confirmado', 'tag--ok'] };
   function navCurto(ua) {
     var b = /Edg\//.test(ua) ? 'Edge' : /OPR\//.test(ua) ? 'Opera' : /Chrome\//.test(ua) ? 'Chrome' : /Firefox\//.test(ua) ? 'Firefox' : /Safari\//.test(ua) ? 'Safari' : 'Outro';
     var s = /Android/.test(ua) ? 'Android' : /iPhone|iPad/.test(ua) ? 'iPhone' : /Windows/.test(ua) ? 'Windows' : /Mac OS/.test(ua) ? 'Mac' : /Linux/.test(ua) ? 'Linux' : '';
