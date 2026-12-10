@@ -113,6 +113,8 @@ html.returning .preloader { opacity: 0; } /* visitante que volta: só aparece se
 /* Botão da área do funcionário (ícone do vigilante) */
 .staff-btn { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 14px 0 6px; border-radius: 999px; border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.03); color: var(--text); font-size: 14px; font-weight: 500; white-space: nowrap; transition: border-color .3s, color .3s, background .3s; }
 .staff-btn:hover, .staff-btn:focus-visible { border-color: var(--gold); color: var(--gold); background: rgba(250,190,33,.06); }
+.staff-ico--img { border-radius: 50%; background: #1a1d22; object-fit: cover; box-shadow: 0 0 0 1.5px rgba(250,190,33,.55); transition: box-shadow .3s, transform .3s; }
+.staff-btn:hover .staff-ico--img { box-shadow: 0 0 0 2px var(--gold); transform: rotate(-6deg) scale(1.05); }
 .staff-ico { width: 32px; height: 32px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .staff-ico .cap { fill: rgba(255,255,255,.06); }
 .staff-ico .star, .staff-ico .badge { fill: var(--gold); stroke: none; }
@@ -310,10 +312,18 @@ html.returning .preloader { opacity: 0; } /* visitante que volta: só aparece se
 @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(53,208,127,.6); } 70% { box-shadow: 0 0 0 10px rgba(53,208,127,0); } 100% { box-shadow: 0 0 0 0 rgba(53,208,127,0); } }
 
 /* WhatsApp float */
-.wa-float { position: fixed; right: 22px; bottom: 22px; z-index: 90; width: 58px; height: 58px; border-radius: 50%; display: grid; place-items: center; background: #25d366; color: #fff; box-shadow: 0 14px 30px -8px rgba(37,211,102,.6); transition: transform .4s var(--ease); }
-.wa-float::before { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 2px solid #25d366; animation: waRing 2.4s infinite; }
-.wa-float:hover { transform: scale(1.08); }
-.wa-float svg { width: 30px; height: 30px; }
+.wa-float { position: fixed; right: 22px; bottom: 22px; z-index: 90; width: 68px; height: 68px; border-radius: 50%; display: block; background: radial-gradient(circle at 50% 35%, #2a2d33, #0c0e11 70%); border: 2px solid var(--gold); box-shadow: 0 14px 30px -8px rgba(0,0,0,.7), 0 0 0 4px rgba(250,190,33,.14); transition: transform .4s var(--ease); }
+.wa-float::before { content: ""; position: absolute; inset: -2px; border-radius: 50%; border: 2px solid var(--gold); animation: waRing 2.4s infinite; pointer-events: none; }
+.wa-float:hover { transform: scale(1.06) translateY(-2px); }
+/* mascote saindo um pouco do círculo, como se estivesse "na janela" */
+.wa-float__img { position: absolute; left: 50%; bottom: 0; width: 86px; height: 86px; transform: translateX(-50%); border-radius: 0 0 34px 34px; object-fit: contain; object-position: bottom; -webkit-clip-path: inset(-40% 4px 0 4px round 0 0 34px 34px); clip-path: inset(-40% 4px 0 4px round 0 0 34px 34px); transition: transform .4s var(--ease); }
+.wa-float:hover .wa-float__img { transform: translateX(-50%) translateY(-3px) rotate(-3deg); }
+.wa-float__balao { position: absolute; right: calc(100% + 14px); bottom: 16px; padding: 10px 14px; border-radius: 16px 16px 4px 16px; background: #fff; color: #111; font: 600 14px/1.2 "Space Grotesk", var(--f-body, sans-serif); white-space: nowrap; box-shadow: 0 12px 30px -10px rgba(0,0,0,.6); transform-origin: right bottom; animation: balaoIn .6s var(--ease) 1.6s both; pointer-events: none; }
+.wa-float__balao::after { content: ""; position: absolute; right: -6px; bottom: 6px; width: 12px; height: 12px; background: #fff; transform: rotate(45deg); border-radius: 2px; }
+.wa-float.is-visto .wa-float__balao { display: none; }
+@keyframes balaoIn { from { opacity: 0; transform: scale(.6) translateY(6px); } to { opacity: 1; transform: none; } }
+@media (max-width: 560px) { .wa-float { width: 60px; height: 60px; right: 16px; bottom: 16px; } .wa-float__img { width: 76px; height: 76px; } .wa-float__balao { font-size: 13px; padding: 8px 12px; bottom: 12px; } }
+@media (prefers-reduced-motion: reduce) { .wa-float__balao { animation: none; } }
 @keyframes waRing { from { transform: scale(1); opacity: .8; } to { transform: scale(1.7); opacity: 0; } }
 
 /* Hidden-before-animation states (only when JS is on) */

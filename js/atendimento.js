@@ -388,5 +388,11 @@
     if (!a || a.classList.contains("sk-wa") || a.hasAttribute("data-wa-direto") || e.ctrlKey || e.metaKey) return;
     e.preventDefault(); abrir();
   });
+  // Balão "Como posso ajudar?" do mascote some depois do primeiro clique (na sessão)
+  (function () {
+    var fab = document.querySelector(".wa-float"); if (!fab) return;
+    try { if (sessionStorage.getItem("sekron_balao")) fab.classList.add("is-visto"); } catch (e) {}
+    fab.addEventListener("click", function () { fab.classList.add("is-visto"); try { sessionStorage.setItem("sekron_balao", "1"); } catch (e) {} });
+  })();
   window.SekronBot = { abrir: abrir, buscar: buscar };
 })();
