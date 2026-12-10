@@ -16,7 +16,7 @@
   var base = (document.currentScript && document.currentScript.src.replace(/js\/cookies\.js.*$/, '')) || '/';
   var css = document.createElement('link');
   css.rel = 'stylesheet';
-  css.href = base + 'css/cookies.css?v=20261210b';
+  css.href = base + 'css/cookies.css?v=20261210c';
   document.head.appendChild(css);
 
   var box = document.createElement('div');
@@ -27,12 +27,10 @@
   box.innerHTML =
     '<div class="sk-cookies__foto"><img src="' + base + 'assets/img/cookie-vigilante.webp" alt="Vigilante da Sekron oferecendo um cookie" width="340" height="420" decoding="async"></div>' +
     '<div class="sk-cookies__corpo">' +
-      '<p class="sk-cookies__eyebrow">Segurança até nos cookies</p>' +
       '<h2 class="sk-cookies__tit" id="skCookiesTit">Aceita um cookie?</h2>' +
-      '<p class="sk-cookies__txt">Aqui a gente só usa os essenciais: para o site funcionar e para o login da área do funcionário. ' +
-      'Nada de propaganda nem rastreamento.</p>' +
+      '<p class="sk-cookies__txt">Os cookies são usados somente para melhorar o site.</p>' +
       '<div class="sk-cookies__btns">' +
-        '<button type="button" class="sk-cookies__btn sk-cookies__btn--ok" data-v="todos">Aceitar o cookie <span aria-hidden="true">🍪</span></button>' +
+        '<button type="button" class="sk-cookies__btn sk-cookies__btn--ok" data-v="todos">Aceitar <span aria-hidden="true">🍪</span></button>' +
         '<button type="button" class="sk-cookies__btn" data-v="essenciais">Só os essenciais</button>' +
       '</div>' +
     '</div>';
