@@ -1225,6 +1225,9 @@ html:not(.js) .route-svg, html:not(.js) .route-dot { display: none; }
 .wf-bottom a { transition: color .2s ease; }
 .wf-bottom a:hover { color: var(--text); }
 .wf-bottom .f-top { margin-left: auto; }
+/* rodapé com razão social e CNPJ: no computador o texto quebra em 2 linhas e o "Voltar ao topo" fica na mesma linha */
+@media (min-width: 861px) { .wf-bottom .wf-copy { flex: 1 1 300px; min-width: 0; } }
+.wf-copy .wf-nw, .wf-copy a { white-space: nowrap; }
 .wf-word { margin: 0 0 -.2em; text-align: center; pointer-events: none; user-select: none; white-space: nowrap;
   font-family: var(--f-display); font-weight: 700; font-size: clamp(96px, 22vw, 360px); line-height: .9; letter-spacing: -.04em;
   color: transparent; background: linear-gradient(to bottom, rgba(250,190,33,.38), rgba(250,190,33,0) 85%); -webkit-background-clip: text; background-clip: text; }
