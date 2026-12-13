@@ -9,11 +9,67 @@
   <link rel="icon" href="assets/img/favicon.ico">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" media="print" data-async>
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap"></noscript>
   <link rel="stylesheet" href="css/style.css?v=20261210v">
-  <link rel="stylesheet" href="css/atendimento.css?v=20261210t">
+  <link rel="stylesheet" href="css/atendimento.css?v=20261210t" media="print" data-async>
+  <noscript><link rel="stylesheet" href="css/atendimento.css?v=20261210t"></noscript>
   <link rel="stylesheet" href="css/area-cliente.css?v=20261210a">
-  <script src="js/boot.js?v=20261209"></script>
+  <script>
+(function () {
+  var root = document.documentElement;
+  // Marca que o JS está ativo (esconde elementos até a animação).
+  root.classList.add('js', 'is-loading');
+
+  // Preloader só na 1ª visita. Quem já visitou começa com ele invisível;
+  // o main.js só o mostra se o site ainda estiver carregando.
+  try { if (localStorage.getItem('sekron_visitou')) root.classList.add('returning'); } catch (e) {}
+
+  // ?loader na URL força o preloader aparecer (para revisar), mesmo para quem já visitou
+  if (/[?&]loader=/.test(location.search)) root.setAttribute('data-loader-forced', '');
+
+  // Ao atualizar a página, sempre começa no topo (hero), sem restaurar rolagem nem âncora (#servicos etc.).
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  window.__sekronHash = location.hash; // guardado antes de limpar (a página Contato usa para abrir a aba certa)
+  if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+  window.scrollTo(0, 0);
+  window.addEventListener('beforeunload', function () { window.scrollTo(0, 0); });
+
+  // Enquanto o loader aparece, bloqueia roda do mouse, toque e teclas de rolagem.
+  var keys = { ' ': 1, PageUp: 1, PageDown: 1, End: 1, Home: 1, ArrowUp: 1, ArrowDown: 1, ArrowLeft: 1, ArrowRight: 1 };
+  function block(e) {
+    if (!root.classList.contains('is-loading')) return;
+    if (e.type === 'keydown' && !keys[e.key]) return;
+    e.preventDefault();
+  }
+  window.addEventListener('wheel', block, { passive: false });
+  window.addEventListener('touchmove', block, { passive: false });
+  window.addEventListener('keydown', block);
+
+  // Libera a rolagem (chamado pelo main.js quando o loader termina).
+  window.__sekronUnlock = function () {
+    window.scrollTo(0, 0);
+    root.classList.remove('is-loading');
+    if (document.body) document.body.classList.remove('is-loading');
+  };
+
+  // Garante saída do preloader se algo falhar.
+  window.__sekronFailsafe = setTimeout(function () {
+    root.classList.remove('js');
+    window.__sekronUnlock();
+    var p = document.getElementById('preloader'); if (p) p.remove();
+  }, 9000);
+})();
+
+// CSS que não desenha a primeira tela (fontes do Google, chat): baixa sem segurar a página e entra quando chega
+(function () {
+  var links = document.querySelectorAll('link[data-async]');
+  for (var i = 0; i < links.length; i++) (function (l) {
+    var on = function () { l.media = 'all'; };
+    if (l.sheet) on(); else l.addEventListener('load', on);
+  })(links[i]);
+})();
+</script>
 </head>
 <body class="is-loading page-inner">
 

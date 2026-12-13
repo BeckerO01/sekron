@@ -66,8 +66,9 @@ RedirectMatch 404 "/\.(?!well-known/)"
   Header always set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()"
   Header always set Cross-Origin-Opener-Policy "same-origin"
   Header always set Strict-Transport-Security "max-age=31536000"
-  # Só carrega scripts do próprio site (bloqueia script injetado). Fontes do Google, mapas e vídeos do YouTube liberados.
-  Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://api.qrserver.com; frame-src https://www.google.com https://www.youtube-nocookie.com; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests"
+  # Só carrega scripts do próprio site (bloqueia script injetado); o único script embutido (boot, no <head> das páginas) é liberado pelo hash.
+  # Se mudar esse script, o hash daqui tem de ser recalculado (sha256 do conteúdo entre <script> e </script>). Fontes do Google, mapas e vídeos do YouTube liberados.
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self' 'sha256-rA3c/yCNS5KSabyMtxwiCErOuPaJLjr1WloKYtNdzyc='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https://api.qrserver.com; frame-src https://www.google.com https://www.youtube-nocookie.com; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; upgrade-insecure-requests"
   Header always unset X-Powered-By
   Header unset X-Powered-By
 </IfModule>
