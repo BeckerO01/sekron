@@ -328,8 +328,8 @@ html.returning .preloader { opacity: 0; } /* visitante que volta: só aparece se
 }
 .section--light .gold-text { color: #f5b000; }
 .section--light .kicker,
-.section--light .link-arrow,
-.section--light .steps .mono { color: #d99a00; }
+.section--light .link-arrow { color: #d99a00; }
+.section--light .steps .mono { color: #946d00; }
 .section--light .number strong { color: var(--text); }
 .section--light .about-copy p { color: var(--muted); }
 .section--light .steps li { background: var(--bg-3); border-color: transparent; }
