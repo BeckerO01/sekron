@@ -293,7 +293,7 @@ html.returning .preloader { opacity: 0; } /* visitante que volta: só aparece se
 .cta-row::before { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--gold); transform: scaleY(0); transform-origin: bottom; transition: transform .5s var(--ease); }
 .cta-row:hover::before { transform: scaleY(1); }
 .cta-row:hover { padding-left: 24px; padding-right: 24px; color: #111; }
-.cta-num { font-family: var(--f-display); font-size: 14px; font-weight: 600; color: #b07c00; transition: color .3s; }
+.cta-num { font-family: var(--f-display); font-size: 14px; font-weight: 600; color: #8a6500; transition: color .3s; }
 .cta-row:hover .cta-num { color: #111; }
 .cta-text strong { display: block; font-family: var(--f-display); font-size: clamp(24px, 2.6vw, 38px); letter-spacing: -.02em; line-height: 1.1; }
 .cta-text span { color: var(--muted); font-size: 15px; transition: color .3s; }
@@ -344,8 +344,8 @@ html.returning .preloader { opacity: 0; } /* visitante que volta: só aparece se
 }
 .section--light .gold-text { color: #f5b000; }
 .section--light .kicker,
-.section--light .link-arrow,
-.section--light .steps .mono { color: #d99a00; }
+.section--light .link-arrow { color: #d99a00; }
+.section--light .steps .mono { color: #8a6500; } /* números 01/02/03: dourado escuro para ler bem no fundo claro (contraste 4,9:1) */
 .section--light .number strong { color: var(--text); }
 .section--light .about-copy p { color: var(--muted); }
 .section--light .steps li { background: var(--bg-3); border-color: transparent; }
@@ -618,7 +618,7 @@ html.returning .preloader { opacity: 0; } /* visitante que volta: só aparece se
 
 .sc-values { list-style: none; margin: 32px 0 0; padding: 28px 0 0; border-top: 1px solid rgba(21,22,26,.15); display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px 32px; }
 .sc-values li { display: flex; flex-direction: column; gap: 6px; font-size: 16px; line-height: 1.4; font-weight: 500; }
-.sc-values b { font-family: var(--f-display); font-size: 13px; color: #b07c00; letter-spacing: .06em; }
+.sc-values b { font-family: var(--f-display); font-size: 13px; color: #8a6500; letter-spacing: .06em; }
 
 @media (max-width: 860px) {
   .sc-bottom { grid-template-columns: 1fr; }
