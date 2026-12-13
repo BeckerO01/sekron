@@ -17,6 +17,7 @@
   function marca(el, bad) { el.closest(".ct-field").classList.toggle("is-invalid", bad); return !bad; }
   function abrir(form, numero, linhas) {
     window.open("https://wa.me/" + numero + "?text=" + encodeURIComponent(linhas.join("\n")), "_blank", "noopener");
+    if (window.sekronLead) window.sekronLead("formulario");
     $("[data-note]", form).hidden = true;
     $("[data-done]", form).hidden = false;
   }

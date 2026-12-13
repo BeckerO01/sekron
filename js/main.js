@@ -274,6 +274,7 @@
       if (subject === "vagas" && f.vaga.value.trim()) lines.push(`*Vaga de interesse:* ${f.vaga.value.trim()}`);
       lines.push("", f.mensagem.value.trim());
       window.open(`https://wa.me/${WA}?text=${encodeURIComponent(lines.join("\n"))}`, "_blank", "noopener");
+      if (window.sekronLead) window.sekronLead("formulario");
       $("#ctNote").hidden = true;
       $("#ctDone").hidden = false;
     });

@@ -47,6 +47,7 @@
   box.addEventListener('click', function (e) {
     var b = e.target.closest('[data-v]'); if (!b) return;
     set(b.getAttribute('data-v'));
+    try { window.dispatchEvent(new CustomEvent('sekron:cookies', { detail: b.getAttribute('data-v') })); } catch (err) {}
     if (b.getAttribute('data-v') === 'essenciais') { limparExtras(); window.addEventListener('pagehide', limparExtras); }
     box.classList.add('is-out');
     setTimeout(function () { box.remove(); }, 400);
